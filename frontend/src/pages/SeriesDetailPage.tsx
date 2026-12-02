@@ -4,8 +4,7 @@ import { Play, Star, Calendar, Clock, ChevronLeft, ChevronDown, Plus, Check, Tv,
 import { getSeriesDetails, getSeriesSeasonDetails, getSeriesVideos, getImageUrl, getBackdropUrl, getSeriesStreamingUrl } from '../services/movieService';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
-import { myListService } from '../services/myListService';
-import { watchHistoryService } from '../services/watchHistoryService';
+import { useLibraryStore } from '../store/useLibraryStore';
 import { SkeletonDetail } from '../components/ui/Skeleton';
 import { TrailerModal } from '../components/TrailerModal';
 import { Synopsis } from '../components/Synopsis';
@@ -30,15 +29,18 @@ const SeriesDetailPage: React.FC = () => {
   const [reverseEpisodes, setReverseEpisodes] = useState(false);
   const [retry, setRetry] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [inList, setInList] = useState(false);
   const [videos, setVideos] = useState<Video[]>([]);
   const [trailerOpen, setTrailerOpen] = useState(false);
 
-  useEffect(() => {
-    const update = () => setInList(myListService.isInList(Number(id), 'tv'));
-    update(); window.addEventListener('kkm-storage', update); window.addEventListener('storage', update);
-    return () => { window.removeEventListener('kkm-storage', update); window.removeEventListener('storage', update); };
-  }, [id]);
+  const seriesIdNum = id ? Number(id) : 0;
+  const inList = useLibraryStore((s) =>
+    seriesIdNum ? s.watchlist.some((item) => item.id === seriesIdNum && item.type === 'tv') : false,
+  );
+  const toggleWatchlist = useLibraryStore((s) => s.toggleWatchlist);
+  const getLastEpisode = useLibraryStore((s) => s.getLastEpisode);
+  const revision = useLibraryStore((s) => s.revision);
+  void revision;
+  const lastEp = seriesIdNum ? getLastEpisode(seriesIdNum) : null;
 
   /* Fetch series details */
   useEffect(() => {
@@ -56,10 +58,9 @@ const SeriesDetailPage: React.FC = () => {
         const filtered = allSeasons.filter((s: Season) => s.season_number > 0 || s.episode_count > 0);
         setSeasons(filtered);
         
-        const firstSeason = filtered.find((s: Season) => s.season_number === 1) || filtered[0];
+        const firstSeason = filtered.find((s: Season) => s.season_number === (lastEp?.season ?? 1)) || filtered[0];
         if (firstSeason) setSelectedSeason(firstSeason.season_number);
         
-        setInList(myListService.isInList(Number(id), 'tv'));
         document.title = `${data.name || data.title || 'Série'} — KKMovies`;
       })
       .catch((err: any) => { if (!cancelled) setError(err.message || 'Erro ao carregar série'); })
@@ -107,22 +108,15 @@ const SeriesDetailPage: React.FC = () => {
 
   const handleToggleList = () => {
     if (!series) return;
-    const movieLike = {
+    const added = toggleWatchlist({
       id: series.id,
+      type: 'tv',
       title: series.name,
-      overview: series.overview,
-      poster_path: series.poster_path,
-      backdrop_path: series.backdrop_path,
-      release_date: series.first_air_date,
-      vote_average: series.vote_average,
-      vote_count: series.vote_count,
-      popularity: series.popularity,
-      adult: false,
-      original_language: '',
-      media_type: 'tv',
-    };
-    const added = myListService.toggle(movieLike);
-    setInList(added);
+      posterPath: series.poster_path,
+      backdropPath: series.backdrop_path,
+      voteAverage: series.vote_average,
+      releaseDate: series.first_air_date,
+    });
     addToast(added ? 'Adicionado à sua lista ✓' : 'Removido da sua lista', added ? 'success' : 'info');
   };
 
@@ -210,34 +204,24 @@ const SeriesDetailPage: React.FC = () => {
             <Synopsis text={series.overview} />
 
             {/* Action buttons (Glassmorphism) */}
-            <div className="flex flex-wrap items-center gap-3">
-              {(() => {
-                const lastEp = id ? watchHistoryService.getLastEpisode(Number(id)) : undefined;
-                if (lastEp) {
-                  return (
-                    <button
-                      onClick={() => handlePlayEpisode(lastEp.season, lastEp.episode)}
-                      className="glass-button primary text-[15px] px-6 py-2.5"
-                    >
-                      <Play className="w-4 h-4 mr-2" fill="currentColor" />
-                      Continuar S{String(lastEp.season).padStart(2, '0')}E{String(lastEp.episode).padStart(2, '0')}
-                    </button>
-                  );
-                }
-                return (
-                  <button
-                    onClick={() => {
-                      const panel = document.getElementById('episode-panel');
-                      panel?.scrollIntoView({ behavior: 'auto', block: 'start' });
-                      panel?.querySelector<HTMLSelectElement>('select')?.focus({ preventScroll: true });
-                    }}
-                    className="glass-button primary text-[15px] px-6 py-2.5"
-                  >
-                    <Play className="w-4 h-4 mr-2" fill="currentColor" />
-                    Escolher episódio
-                  </button>
-                );
-              })()}
+            <div className="flex flex-wrap items-center gap-3" data-tv-row="detail-actions">
+              {lastEp ? (
+                <button
+                  onClick={() => handlePlayEpisode(lastEp.season, lastEp.episode)}
+                  className="glass-button primary text-[15px] px-6 py-2.5"
+                >
+                  <Play className="w-4 h-4 mr-2" fill="currentColor" />
+                  Continuar T{String(lastEp.season).padStart(2, '0')}E{String(lastEp.episode).padStart(2, '0')}
+                </button>
+              ) : (
+                <button
+                  onClick={() => handlePlayEpisode(seasons[0]?.season_number ?? 1, 1)}
+                  className="glass-button primary text-[15px] px-6 py-2.5"
+                >
+                  <Play className="w-4 h-4 mr-2" fill="currentColor" />
+                  Assistir T{String(seasons[0]?.season_number ?? 1).padStart(2, '0')}E01
+                </button>
+              )}
               
               <div className="w-[1px] h-8 bg-[var(--glass-separator)] mx-1 hidden sm:block" />
 

@@ -33,6 +33,8 @@ export interface Movie {
   first_air_date?: string;
   number_of_seasons?: number;
   number_of_episodes?: number;
+  season?: number;
+  episode?: number;
 }
 
 export interface Genre {
@@ -137,6 +139,7 @@ export interface TMDBResponse<T> {
   results: T[];
   total_pages: number;
   total_results: number;
+  availability_filtered?: boolean;
 }
 
 /* Watch History */

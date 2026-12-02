@@ -61,23 +61,19 @@ async function retryWithBackoff<T>(
   throw lastError;
 }
 
-function getCached<T>(key: string): T | null {
-  const mem = memCache.get(key);
+function readCacheEntry<T>(key: string): { data: T; timestamp: number; stale: boolean } | null {
   const ttl = getTTL(key);
-  if (mem && Date.now() - mem.timestamp < ttl) {
-    return mem.data as T;
+  const mem = memCache.get(key);
+  if (mem) {
+    return { data: mem.data as T, timestamp: mem.timestamp, stale: Date.now() - mem.timestamp >= ttl };
   }
-  memCache.delete(key);
 
   try {
     const raw = localStorage.getItem(LS_PREFIX + key);
     if (raw) {
       const entry = JSON.parse(raw) as { data: T; timestamp: number };
-      if (Date.now() - entry.timestamp < ttl) {
-        memCache.set(key, entry);
-        return entry.data;
-      }
-      localStorage.removeItem(LS_PREFIX + key);
+      memCache.set(key, entry);
+      return { data: entry.data, timestamp: entry.timestamp, stale: Date.now() - entry.timestamp >= ttl };
     }
   } catch {}
 
@@ -104,13 +100,34 @@ function setCache(key: string, data: unknown) {
   }
 }
 
+/**
+ * Stale-While-Revalidate cache:
+ * - Fresh hit: returns immediately.
+ * - Stale hit: returns cached data immediately and revalidates in background.
+ * - Cache miss: deduplicates concurrent network requests via inFlight.
+ */
 async function fetchCached<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
-  const cached = getCached<T>(key);
-  if (cached) return cached;
-  if (inFlight.has(key)) return inFlight.get(key) as Promise<T>;
-  const task = retryWithBackoff(fetcher, { retries: 0 }).then(data => { setCache(key, data); return data; });
-  inFlight.set(key, task);
-  try { return await task; } finally { inFlight.delete(key); }
+  const hit = readCacheEntry<T>(key);
+  if (hit && !hit.stale) return hit.data;
+
+  const revalidate = () => {
+    if (inFlight.has(key)) return inFlight.get(key) as Promise<T>;
+    const task = retryWithBackoff(fetcher, { retries: 1 }).then((data) => {
+      setCache(key, data);
+      return data;
+    });
+    inFlight.set(key, task);
+    task.finally(() => inFlight.delete(key));
+    return task;
+  };
+
+  if (hit && hit.stale) {
+    // Serve stale immediately; refresh in background without blocking the UI
+    revalidate().catch(() => {});
+    return hit.data;
+  }
+
+  return revalidate();
 }
 
 export function clearApiCache() {
@@ -321,4 +338,26 @@ export function getSeriesStreamingUrl(id: number, season?: number, episode?: num
   if (season !== undefined && (!Number.isInteger(season) || season < 0)) throw new Error('Temporada inválida');
   if (episode !== undefined && (season === undefined || !Number.isInteger(episode) || episode < 1)) throw new Error('Episódio inválido');
   return `${PLAYER_BASE}/serie/${id}${season !== undefined ? `/${season}${episode !== undefined ? `/${episode}` : ''}` : ''}#color:a78bfa`;
+}
+
+export interface ResolvedPlayerSource {
+  mode: 'hls' | 'mp4' | 'proxy' | 'direct';
+  streamUrl: string;
+  proxyUrl: string;
+  directUrl: string;
+  subtitles: Array<{ label: string; lang: string; src: string }>;
+  server: 'warezcdn';
+}
+
+export async function resolvePlayerSource(
+  type: 'movie' | 'tv',
+  id: number | string,
+  season?: number,
+  episode?: number,
+): Promise<ResolvedPlayerSource> {
+  const params: Record<string, string | number> = { type, id };
+  if (season !== undefined) params.season = season;
+  if (episode !== undefined) params.episode = episode;
+  const { data } = await api.get<ResolvedPlayerSource>('/api/streaming/resolve', { params, timeout: 9000 });
+  return data;
 }

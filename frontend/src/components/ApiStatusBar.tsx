@@ -30,7 +30,7 @@ export const ApiStatusBar: React.FC = () => {
         }}
       >
         <AlertTriangle className="w-3.5 h-3.5" style={{ color: '#FF9500' }} />
-        Aguardando API...
+        Atualizando catálogo…
         <span
           className="inline-block w-3 h-3 rounded-full animate-spin"
           style={{ border: '2px solid var(--accent-blue)', borderTopColor: 'transparent' }}

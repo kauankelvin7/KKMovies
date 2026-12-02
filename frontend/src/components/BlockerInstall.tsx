@@ -1,8 +1,11 @@
 import { ShieldCheck, ExternalLink } from 'lucide-react';
 import { getBlockerInstall } from '../utils/blockerInstall';
+import { useTVMode } from '../hooks/useTVMode';
 import './blocker-install.css';
 
 export function BlockerInstall() {
+  const { isTV } = useTVMode();
+  if (isTV) return null;
   const option = getBlockerInstall(navigator.userAgent);
   return <section className="blocker-install" aria-label="Instalar bloqueador de anúncios">
     <h3><ShieldCheck size={22} aria-hidden="true"/>Bloqueador de anúncios</h3>

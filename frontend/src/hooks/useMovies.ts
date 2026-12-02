@@ -18,15 +18,21 @@ export function useHomeMovies() {
   const [data, setData] = useState(empty);
   const [pending, setPending] = useState<Section[]>(keys);
   const [error, setError] = useState<string | null>(null);
+  const [availabilityFiltered, setAvailabilityFiltered] = useState(true);
   const generation = useRef(0);
   const fetchAll = useCallback(async () => {
     const current = ++generation.current;
-    setPending(keys); setError(null);
+    setPending(keys); setError(null); setAvailabilityFiltered(true);
     const results = await Promise.allSettled(keys.map(async key => {
       try {
         const response = await loaders[key]();
         const items: Movie[] = Array.isArray(response) ? response : response.results || [];
-        if (current === generation.current) setData(previous => ({ ...previous, [key]: items }));
+        if (current === generation.current) {
+          setData(previous => ({ ...previous, [key]: items }));
+          if (!Array.isArray(response) && response?.availability_filtered === false) {
+            setAvailabilityFiltered(false);
+          }
+        }
         return items;
       } finally { if (current === generation.current) setPending(previous => previous.filter(item => item !== key)); }
     }));
@@ -35,7 +41,7 @@ export function useHomeMovies() {
     if (failed.length) setError(failed.length === keys.length ? 'Não conseguimos atualizar o catálogo agora.' : 'Algumas seleções não puderam ser atualizadas.');
   }, []);
   useEffect(() => { fetchAll(); return () => { generation.current++; }; }, [fetchAll]);
-  return { ...data, loading: pending.length > 0, pending, error, refetch: fetchAll };
+  return { ...data, loading: pending.length > 0, pending, error, availabilityFiltered, refetch: fetchAll };
 }
 
 export function useMovieSearch(query: string, page = 1, type: 'all' | 'movie' | 'tv' = 'all', retry = 0) {

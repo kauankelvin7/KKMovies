@@ -7,8 +7,7 @@ import {
 import * as movieService from '../services/movieService';
 import { getImageUrl, getStreamingUrl } from '../services/movieService';
 import { formatRuntime, getYear, formatNumber } from '../utils/helpers';
-import { myListService } from '../services/myListService';
-import { watchHistoryService } from '../services/watchHistoryService';
+import { useLibraryStore } from '../store/useLibraryStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
 import { StarRating } from '../components/ui/StarRating';
@@ -34,10 +33,17 @@ const MovieDetailsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [inList, setInList] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
 
-  const watchProgress = id ? watchHistoryService.get(Number(id)) : undefined;
+  const movieIdNum = id ? Number(id) : 0;
+  const inList = useLibraryStore((s) =>
+    movieIdNum ? s.watchlist.some((item) => item.id === movieIdNum && item.type === 'movie') : false,
+  );
+  const toggleWatchlist = useLibraryStore((s) => s.toggleWatchlist);
+  const revision = useLibraryStore((s) => s.revision);
+  const getProgressPercentage = useLibraryStore((s) => s.getProgressPercentage);
+  void revision;
+  const watchProgressPercent = movieIdNum ? getProgressPercentage(movieIdNum) : 0;
 
   useEffect(() => {
     if (!id) return;
@@ -49,7 +55,7 @@ const MovieDetailsPage: React.FC = () => {
 
     movieService.getMovieDetails(movieId).then(details => {
       if (cancelled) return;
-      setMovie(details); setInList(myListService.isInList(movieId));
+      setMovie(details);
       document.title = `${details.title} — KKMovies`;
     }).catch(() => { if (!cancelled) setError('Não foi possível carregar os detalhes deste filme.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -95,8 +101,15 @@ const MovieDetailsPage: React.FC = () => {
 
   const handleToggleList = () => {
     if (!movie) return;
-    const added = myListService.toggle(movie);
-    setInList(added);
+    const added = toggleWatchlist({
+      id: movie.id,
+      type: 'movie',
+      title: movie.title,
+      posterPath: movie.poster_path,
+      backdropPath: movie.backdrop_path,
+      voteAverage: movie.vote_average,
+      releaseDate: movie.release_date,
+    });
     addToast(added ? 'Adicionado à sua lista ✓' : 'Removido da sua lista', added ? 'success' : 'info');
   };
 
@@ -194,22 +207,22 @@ const MovieDetailsPage: React.FC = () => {
             )}
 
             {/* Watch progress indicator */}
-            {watchProgress && watchProgress.progress > 0 && watchProgress.progress < 100 && (
+            {watchProgressPercent > 0 && watchProgressPercent < 100 && (
               <div className="mb-6 flex items-center gap-3 bg-[rgba(118,118,128,0.12)] p-3 rounded-xl max-w-sm border border-[var(--glass-separator)]">
                 <div className="progress-bar flex-1 bg-black/40 rounded-full h-2">
-                  <div className="progress-bar-fill rounded-full" style={{ width: `${watchProgress.progress}%` }} />
+                  <div className="progress-bar-fill rounded-full" style={{ width: `${watchProgressPercent}%` }} />
                 </div>
                 <span className="text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap">
-                  {Math.round(watchProgress.progress)}% Assistido
+                  {Math.round(watchProgressPercent)}% Assistido
                 </span>
               </div>
             )}
 
             {/* Action buttons (Glassmorphism) */}
-            <div className="flex flex-wrap items-center gap-3 mb-8">
+            <div className="flex flex-wrap items-center gap-3 mb-8" data-tv-row="detail-actions">
               <button onClick={handlePlay} className="glass-button primary text-[15px] px-6 py-2.5" aria-label="Assistir">
                 <Play className="w-4 h-4 mr-2" fill="currentColor" />
-                {watchProgress && watchProgress.progress > 5 ? 'Continuar' : 'Assistir'}
+                {watchProgressPercent > 5 ? 'Continuar' : 'Assistir'}
               </button>
 
               {videos.some(video => video.site === 'YouTube') && <button onClick={() => setTrailerOpen(true)} className="glass-button text-[15px] px-6 py-2.5">

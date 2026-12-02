@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { Play, Plus, Check, Info } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Play, Plus, Check, Info, Film } from 'lucide-react';
 import { getImageUrl, getStreamingUrl, getSeriesStreamingUrl } from '../services/movieService';
 import { getYear, isNewRelease } from '../utils/helpers';
-import { watchlistService, progressService } from '../services/storageService';
+import { useLibraryStore } from '../store/useLibraryStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
 import type { Movie } from '../types/movie';
 
 interface Props {
   movie: Movie;
-  rank?: number;             // if provided, shows TOP N badge
-  landscape?: boolean;     // 16:9 variant for "Continue Watching"
-  showOverlay?: boolean;   // allow hiding the hover overlay (e.g., in search)
-  size?: 'sm' | 'md' | 'lg'; // responsive size override
+  rank?: number;
+  landscape?: boolean;
+  showOverlay?: boolean;
+  size?: 'sm' | 'md' | 'lg';
 }
 
 const MovieCard: React.FC<Props> = ({
@@ -20,59 +20,84 @@ const MovieCard: React.FC<Props> = ({
   rank,
   landscape = false,
   showOverlay = true,
-  size = 'md',
 }) => {
+  const imgRef = useRef<HTMLImageElement>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [useAlternate, setUseAlternate] = useState(false);
-  const [inList, setInList] = useState(() => watchlistService.isInList(movie.id, movie.media_type === 'tv' ? 'tv' : 'movie'));
 
   const openPlayer = usePlayerStore((s) => s.openPlayer);
   const openDetails = useAppStore((s) => s.openDetails);
   const addToast = useAppStore((s) => s.addToast);
 
   const isSeries = movie.media_type === 'tv';
-  useEffect(() => {
-    const refresh = () => setInList(watchlistService.isInList(movie.id, isSeries ? 'tv' : 'movie'));
-    window.addEventListener('kkm-storage', refresh);
-    window.addEventListener('storage', refresh);
-    return () => { window.removeEventListener('kkm-storage', refresh); window.removeEventListener('storage', refresh); };
-  }, [movie.id, isSeries]);
+  const mediaType = isSeries ? 'tv' : 'movie';
 
-  /* Width by size */
-  const widthMap = { sm: 120, md: 160, lg: 200 };
-  const widthLandscape = { sm: 200, md: 260, lg: 320 };
-  const cardWidth = landscape ? widthLandscape[size] : widthMap[size];
+  const inList = useLibraryStore((s) =>
+    s.watchlist.some((item) => item.id === movie.id && item.type === mediaType),
+  );
+  const revision = useLibraryStore((s) => s.revision);
+  const toggleWatchlist = useLibraryStore((s) => s.toggleWatchlist);
+  const getProgressPercentage = useLibraryStore((s) => s.getProgressPercentage);
+  const getLastEpisode = useLibraryStore((s) => s.getLastEpisode);
 
   const primaryPath = landscape ? movie.backdrop_path : movie.poster_path;
   const alternatePath = landscape ? movie.poster_path : movie.backdrop_path;
   const imagePath = useAlternate ? alternatePath : primaryPath || alternatePath;
   const imgSrc = getImageUrl(imagePath, landscape ? 'w780' : 'w500');
-  useEffect(() => { setImgLoaded(false); setImgError(false); setUseAlternate(false); }, [movie.id, primaryPath, alternatePath]);
 
-  /* Progress */
-  const progressPercent = progressService.getPercentage(
+  useEffect(() => {
+    setImgError(false);
+    setUseAlternate(false);
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [movie.id, primaryPath, alternatePath]);
+
+  // Also detect cached images synchronously after src updates
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setImgLoaded(true);
+    }
+  }, [imgSrc]);
+
+  void revision;
+  const progressPercent = getProgressPercentage(
     movie.id,
-    movie.media_type === 'tv' ? (movie as Movie & { season?: number }).season : undefined,
-    movie.media_type === 'tv' ? (movie as Movie & { episode?: number }).episode : undefined
+    isSeries ? movie.season : undefined,
+    isSeries ? movie.episode : undefined,
   );
 
   const handlePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
+    const title = movie.title || movie.name || '';
     if (isSeries) {
+      const lastEp = getLastEpisode(movie.id);
+      const season = movie.season ?? lastEp?.season ?? 1;
+      const episode = movie.episode ?? lastEp?.episode ?? 1;
       openPlayer({
-        streamUrl: getSeriesStreamingUrl(movie.id),
+        streamUrl: getSeriesStreamingUrl(movie.id, season, episode),
         movieId: movie.id,
-        movieTitle: movie.title || movie.name || '',
+        movieTitle: title,
         posterPath: movie.poster_path || '',
         backdropPath: movie.backdrop_path || '',
         mediaType: 'tv',
+        episodeInfo: {
+          season,
+          episode,
+          name: lastEp?.name || '',
+          still_path: null,
+        },
       });
     } else {
       openPlayer({
         streamUrl: getStreamingUrl(movie.id, movie.imdb_id),
         movieId: movie.id,
-        movieTitle: movie.title || '',
+        movieTitle: title,
         posterPath: movie.poster_path || '',
         backdropPath: movie.backdrop_path || '',
         mediaType: 'movie',
@@ -83,99 +108,111 @@ const MovieCard: React.FC<Props> = ({
 
   const handleToggleList = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const added = watchlistService.toggle({
+    const added = toggleWatchlist({
       id: movie.id,
-      type: isSeries ? 'tv' : 'movie',
+      type: mediaType,
       title: movie.title || movie.name || '',
       posterPath: movie.poster_path,
       backdropPath: movie.backdrop_path,
       voteAverage: movie.vote_average,
       releaseDate: movie.release_date,
     });
-    setInList(added);
     addToast(
       added ? 'Adicionado à sua lista' : 'Removido da sua lista',
-      added ? 'success' : 'info'
+      added ? 'success' : 'info',
     );
   };
 
   const handleDetails = (e: React.MouseEvent) => {
     e.stopPropagation();
-    openDetails(movie.id, isSeries ? 'tv' : 'movie');
+    openDetails(movie.id, mediaType);
   };
 
-  /* Ranked shelves use the large number; regular cards may show the release badge. */
   const badge = (() => {
     if (rank && rank <= 10) return null;
+    if (landscape && isSeries && movie.season !== undefined && movie.episode !== undefined) {
+      return (
+        <span className="badge badge-episode-glass">
+          T{movie.season} · E{movie.episode}
+        </span>
+      );
+    }
     if (isNewRelease(movie.release_date)) return <span className="badge badge-new">NOVO</span>;
     return null;
   })();
 
+  const displayTitle = movie.title || movie.name || '';
+  const year = getYear(movie.release_date || movie.first_air_date || '');
+
   return (
-    <div className={`media-card relative flex-shrink-0 group ${landscape ? 'landscape' : ''} ${rank && rank <= 10 ? 'ranked-card' : ''} ${rank === 10 ? 'ranked-card-ten' : ''}`}>
-      {/* Rank number (large outline behind card for top-10 style) */}
+    <div
+      className={`media-card relative flex-shrink-0 group ${landscape ? 'landscape' : ''} ${
+        rank && rank <= 10 ? 'ranked-card' : ''
+      } ${rank === 10 ? 'ranked-card-ten' : ''}`}
+    >
       {rank && rank <= 10 && (
         <div
           className={`home-ranking-number pointer-events-none select-none ${rank === 10 ? 'ranking-double' : ''}`}
           aria-hidden="true"
         >
-          <span
-            style={{
-              fontFamily: 'var(--font-display)',
-            }}
-          >
-            {rank}
-          </span>
+          <span>{rank}</span>
         </div>
       )}
 
-      {/* Card */}
       <div
         className={`card-movie ${landscape ? 'card-landscape' : ''}`}
         role="button"
         tabIndex={0}
-        aria-label={`${rank ? `${rank}. ` : ''}${movie.title || movie.name}`}
+        aria-label={`${rank ? `${rank}. ` : ''}${displayTitle}`}
         onClick={handleDetails}
-        onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleDetails(e as unknown as React.MouseEvent); } }}
+        onKeyDown={(e) => {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            handleDetails(e as unknown as React.MouseEvent);
+          }
+        }}
       >
-        {/* Skeleton while loading */}
-        {imgSrc && !imgLoaded && !imgError && <div className="skeleton absolute inset-0 rounded-none" />}
+        {/* Animated shimmer skeleton while image loads */}
+        {imgSrc && !imgLoaded && !imgError && (
+          <div className="skeleton absolute inset-0 rounded-none" aria-hidden="true" />
+        )}
 
-        {/* Poster image */}
         {imgSrc && !imgError ? (
           <img
+            ref={imgRef}
             src={imgSrc}
-            alt={movie.title || movie.name}
-            loading="lazy"
+            alt={displayTitle}
             decoding="async"
             width={landscape ? 780 : 500}
             height={landscape ? 439 : 750}
             onLoad={() => setImgLoaded(true)}
-            onError={() => { if (!useAlternate && alternatePath && alternatePath !== imagePath) { setUseAlternate(true); setImgLoaded(false); } else setImgError(true); }}
+            onError={() => {
+              if (!useAlternate && alternatePath && alternatePath !== imagePath) {
+                setUseAlternate(true);
+                setImgLoaded(false);
+              } else {
+                setImgError(true);
+              }
+            }}
             className={`img-blur-load ${imgLoaded ? 'loaded' : ''}`}
           />
         ) : (
           <div className="poster-fallback">
-            <Play className="w-8 h-8 opacity-40" />
-            <span>{movie.title || movie.name}</span>
+            <Film className="poster-fallback-icon" size={26} aria-hidden="true" />
+            <span>{displayTitle}</span>
           </div>
         )}
 
-        {/* Badge — top-left, one badge only */}
-        {badge && (
-          <div className="absolute top-2 left-2 z-10">
-            {badge}
-          </div>
-        )}
+        {/* Specular diagonal sheen on hover */}
+        <span className="card-sheen" aria-hidden="true" />
 
-        {/* Default bottom gradient + title on card */}
+        {badge && <div className="absolute top-2.5 left-2.5 z-10">{badge}</div>}
+
         <div className="card-gradient" />
-        <div className="card-title">{movie.title || movie.name}</div>
+        <div className="card-title">{displayTitle}</div>
 
-        {/* Hover overlay (iOS Glassmorphism Refinement) */}
         {showOverlay && (
-          <div className="card-overlay backdrop-blur-[2px]">
-            {/* Play button — centered (Glass Action Style) */}
+          <div className="card-overlay">
             <button
               className="card-play-btn glass-card hover:scale-105 active:scale-95 transition-transform"
               onClick={handlePlay}
@@ -184,17 +221,17 @@ const MovieCard: React.FC<Props> = ({
               <Play className="w-5 h-5 text-white ml-0.5" fill="currentColor" />
             </button>
 
-            {/* Action row below play */}
             <div className="flex items-center gap-2">
               <button
                 className="card-action-btn glass-card hover:border-[var(--accent-blue-border)] transition-colors"
                 onClick={handleToggleList}
                 aria-label={inList ? 'Remover da lista' : 'Adicionar à lista'}
               >
-                {inList
-                  ? <Check className="w-3.5 h-3.5 text-[var(--accent-blue)]" />
-                  : <Plus className="w-3.5 h-3.5 text-white" />
-                }
+                {inList ? (
+                  <Check className="w-3.5 h-3.5 text-[var(--accent-blue)]" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5 text-white" />
+                )}
               </button>
               <button
                 className="card-action-btn glass-card hover:border-[var(--accent-blue-border)] transition-colors"
@@ -205,32 +242,30 @@ const MovieCard: React.FC<Props> = ({
               </button>
             </div>
 
-            {/* Metadata row — fades in with delay */}
             <div className="card-meta justify-center">
               {movie.vote_average > 0 && (
-                <span className="text-[var(--accent-gold)] flex items-center gap-0.5 font-medium text-[11px] drop-shadow-[0_0_6px_rgba(201,151,58,0.3)]">
+                <span className="text-[var(--accent-gold)] flex items-center gap-0.5 font-medium text-[11px]">
                   ★ {movie.vote_average.toFixed(1)}
                 </span>
               )}
-              {movie.vote_average > 0 && getYear(movie.release_date || movie.first_air_date || '') && (
-                <span className="text-[var(--text-hint)]">·</span>
-              )}
-              <span className="text-[var(--text-secondary)] text-[11px] font-medium">
-                {getYear(movie.release_date || movie.first_air_date || '')}
-              </span>
+              {movie.vote_average > 0 && year && <span className="text-[var(--text-hint)]">·</span>}
+              <span className="text-[var(--text-secondary)] text-[11px] font-medium">{year}</span>
             </div>
           </div>
         )}
 
-        {/* Progress bar — absolute bottom, no border-radius */}
         {progressPercent > 0 && progressPercent < 100 && (
-          <div className="card-progress bg-[rgba(255,255,255,0.15)]">
-            <div className="card-progress-fill bg-[var(--accent-blue)]" style={{ width: `${progressPercent}%` }} />
+          <div className="card-progress" aria-label={`${progressPercent}% assistido`}>
+            <div className="card-progress-fill" style={{ width: `${progressPercent}%` }} />
           </div>
         )}
       </div>
-      <p className="poster-caption">{movie.title || movie.name}</p>
-      <div className="poster-meta"><span>{isSeries ? 'Série' : 'Filme'}</span><span>{getYear(movie.release_date || movie.first_air_date || '')}</span></div>
+
+      <p className="poster-caption">{displayTitle}</p>
+      <div className="poster-meta">
+        <span>{isSeries ? 'Série' : 'Filme'}</span>
+        {year && <span>{year}</span>}
+      </div>
     </div>
   );
 };

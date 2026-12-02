@@ -4,7 +4,7 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 const API_URL = import.meta.env.VITE_API_URL || '';
 
 /* ---- Request Queue (limits concurrent requests) ---- */
-const MAX_CONCURRENT = 3;
+const MAX_CONCURRENT = 8;
 let activeRequests = 0;
 const pendingQueue: Array<() => void> = [];
 

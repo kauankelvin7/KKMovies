@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "axios": "^1.6.2",
-    "freekeys": "0.0.4",
     "hls.js": "^1.7.1",
     "lucide-react": "^0.562.0",
     "react": "^18.2.0",
@@ -39,6 +38,6 @@
     "tailwindcss": "^3.3.6",
     "terser": "^5.27.0",
     "typescript": "^5.2.2",
-    "vite": "^5.0.8"
+    "vite": "^7.3.1"
   }
 }

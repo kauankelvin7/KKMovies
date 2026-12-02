@@ -98,6 +98,7 @@ const CatalogPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [availabilityFiltered, setAvailabilityFiltered] = useState(true);
 
   // ── Refs ──────────────────────────────────────────────────────────────────
   const observerRef = useRef<HTMLDivElement>(null);
@@ -175,6 +176,11 @@ const CatalogPage: React.FC = () => {
 
         setTotalPages(res?.total_pages ?? 1);
         setPage(pageNum);
+        if (!Array.isArray(res) && res?.availability_filtered === false) {
+          setAvailabilityFiltered(false);
+        } else if (reset) {
+          setAvailabilityFiltered(true);
+        }
       } catch (err: unknown) {
         if (version !== requestVersion.current) return;
         console.error('[CatalogPage] discoverMovies error:', err);
@@ -421,6 +427,15 @@ const CatalogPage: React.FC = () => {
           </select>
         </label>
       </div>
+
+      {/* Full catalog notice */}
+      {!loading && !availabilityFiltered && (
+        <div className="availability-banner" role="status">
+          <span>
+            Catálogo completo — alguns títulos podem estar temporariamente indisponíveis para reprodução.
+          </span>
+        </div>
+      )}
 
       {/* Content area */}
       {loading ? (

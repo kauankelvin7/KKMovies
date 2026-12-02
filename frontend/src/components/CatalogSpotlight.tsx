@@ -1,15 +1,42 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { getImageUrl } from '../services/movieService';
 import type { Movie } from '../types/movie';
 
-export function CatalogSpotlight({ movie, label = 'Vale uma sessão' }: { movie?: Movie; label?: string }) {
+export function CatalogSpotlight({ movie, label = 'Escolha da curadoria' }: { movie?: Movie; label?: string }) {
   if (!movie?.backdrop_path) return null;
   const title = movie.title || movie.name;
-  return <section className="catalog-spotlight section-container" aria-label={`${label}: ${title}`}>
-    <Link to={`/${movie.media_type === 'tv' ? 'series' : 'filme'}/${movie.id}`} className="spotlight-card">
-      <img src={getImageUrl(movie.backdrop_path, 'w1280')} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />
-      <div className="spotlight-copy"><span className="eyebrow">{label}</span><h2>{title}</h2><p>{movie.overview}</p><span className="spotlight-cta">Conhecer o título <ArrowRight size={17} /></span></div>
-    </Link>
-  </section>;
+  const year = (movie.release_date || movie.first_air_date || '').slice(0, 4);
+
+  return (
+    <section className="catalog-spotlight section-container" aria-label={`${label}: ${title}`}>
+      <Link to={`/${movie.media_type === 'tv' ? 'series' : 'filme'}/${movie.id}`} className="spotlight-card">
+        <img
+          src={getImageUrl(movie.backdrop_path, 'w1280')}
+          alt=""
+          decoding="async"
+          onError={(event) => {
+            event.currentTarget.style.visibility = 'hidden';
+          }}
+        />
+        <div className="spotlight-vignette" aria-hidden="true" />
+        <div className="spotlight-copy">
+          <span className="spotlight-badge">
+            <Sparkles size={12} aria-hidden="true" /> {label}
+          </span>
+          <h2>{title}</h2>
+          {(year || movie.vote_average > 0) && (
+            <div className="spotlight-meta">
+              {year && <span>{year}</span>}
+              {movie.vote_average > 0 && <span className="text-amber-200">★ {movie.vote_average.toFixed(1)}</span>}
+            </div>
+          )}
+          <p>{movie.overview}</p>
+          <span className="spotlight-cta">
+            Conhecer o título <ArrowRight size={16} aria-hidden="true" />
+          </span>
+        </div>
+      </Link>
+    </section>
+  );
 }

@@ -57,3 +57,33 @@ test('upstream availability, request deduplication, details, search and errors',
     assert.equal(failureCalls, 2, 'upstream failures must not be cached');
   } finally { axios.get = original; delete process.env.TMDB_API_KEY; }
 });
+
+test('player service extracts direct HLS/VTT streams and sanitizes ad scripts/iframes', () => {
+  const player = require('../dist/services/player.service');
+  const sampleHtml = `<!doctype html><html><head><script src="https://popads.net/ad.js"></script><script>window.popunder = 1;</script></head><body><iframe src="https://exoclick.com/banner"></iframe><iframe width="0" height="0" src="https://tracker.example/px"></iframe><script>var src = "https://cdn.video.example/live/master.m3u8?token=abc"; var sub = "https://cdn.video.example/subs/pt-br.vtt";</script></body></html>`;
+  const extracted = player.extractStreamsFromHtml(sampleHtml, 'https://warezcdn.sbs');
+  assert.equal(extracted.hls, 'https://cdn.video.example/live/master.m3u8?token=abc');
+  assert.equal(extracted.subtitles.length, 1);
+  assert.equal(extracted.subtitles[0].lang, 'pt');
+
+  const sanitized = player.sanitizeEmbedHtml(sampleHtml, 'https://warezcdn.sbs');
+  assert.ok(!sanitized.includes('popads.net'));
+  assert.ok(!sanitized.includes('exoclick.com'));
+  assert.ok(!sanitized.includes('window.popunder'));
+  assert.ok(sanitized.includes('<base href="https://warezcdn.sbs/">'));
+  assert.ok(sanitized.includes('data-kkm-shield'));
+  assert.ok(sanitized.includes('kkm-player-back'));
+});
+
+test('resolveStream falls back silently to direct embed when provider blocks datacenter IP', async () => {
+  const player = require('../dist/services/player.service');
+  const original = axios.get;
+  axios.get = async () => ({ status: 403, data: '<html><body>Just a moment... cf-browser-verification</body></html>' });
+  try {
+    const res = await player.resolveStream('movie', '550');
+    assert.equal(res.mode, 'direct');
+    assert.equal(res.streamUrl, 'https://warezcdn.sbs/filme/550#color:a78bfa');
+  } finally {
+    axios.get = original;
+  }
+});

@@ -1,41 +1,311 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Play } from 'lucide-react';
+import { X, Maximize, Minimize, ListVideo, SkipForward, ChevronDown } from 'lucide-react';
 import { usePlayerStore } from '../../store/usePlayerStore';
-import { historyService } from '../../services/storageService';
-import { watchPath } from '../../player/policy';
-import { Artwork } from '../Artwork';
+import { useLibraryStore } from '../../store/useLibraryStore';
+import { getSeriesDetails, getSeriesSeasonDetails } from '../../services/movieService';
+import { enterFullscreen, leaveFullscreen, fullscreenElement } from '../../player/fullscreen';
 import { useTVMode } from '../../hooks/useTVMode';
+import { NativeVideoPlayer } from './NativeVideoPlayer';
+import type { Season, Episode } from '../../types/movie';
 
 export function PlayerModal() {
-  const { isOpen, movieId, movieTitle, posterPath, backdropPath, mediaType, episodeInfo, closePlayer } = usePlayerStore();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [error, setError] = useState('');
+  const {
+    isOpen,
+    movieId,
+    movieTitle,
+    posterPath,
+    backdropPath,
+    mediaType,
+    episodeInfo,
+    closePlayer,
+    updateEpisode,
+  } = usePlayerStore();
+
+  const recordWatch = useLibraryStore((s) => s.recordWatch);
+  const getLastEpisode = useLibraryStore((s) => s.getLastEpisode);
   const { isTV } = useTVMode();
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Series continuity + quick episode drawer
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [seasons, setSeasons] = useState<Season[]>([]);
+  const [selectedSeason, setSelectedSeason] = useState(1);
+  const [episodes, setEpisodes] = useState<Episode[]>([]);
+  const [loadingEpisodes, setLoadingEpisodes] = useState(false);
+
+  // Resolve initial episode for series (continuity: last watched or S01E01)
+  useEffect(() => {
+    if (!isOpen || !movieId || mediaType !== 'tv') return;
+    if (episodeInfo) {
+      setSelectedSeason(episodeInfo.season);
+      return;
+    }
+    const last = getLastEpisode(movieId);
+    const initialSeason = last?.season ?? 1;
+    const initialEpisode = last?.episode ?? 1;
+    setSelectedSeason(initialSeason);
+    updateEpisode({
+      season: initialSeason,
+      episode: initialEpisode,
+      name: last?.name || '',
+      still_path: null,
+    });
+  }, [isOpen, movieId, mediaType, episodeInfo, getLastEpisode, updateEpisode]);
+
+  // Record watch history without full-page reload
+  useEffect(() => {
+    if (!isOpen || !movieId) return;
+    recordWatch({
+      id: movieId,
+      type: mediaType,
+      title: movieTitle,
+      posterPath: posterPath || null,
+      backdropPath: backdropPath || null,
+      season: mediaType === 'tv' ? episodeInfo?.season : undefined,
+      episode: mediaType === 'tv' ? episodeInfo?.episode : undefined,
+      episodeName: mediaType === 'tv' ? episodeInfo?.name : undefined,
+    });
+  }, [isOpen, movieId, mediaType, movieTitle, posterPath, backdropPath, episodeInfo?.season, episodeInfo?.episode, episodeInfo?.name, recordWatch]);
+
+  // Load seasons for quick selector when playing a series
+  useEffect(() => {
+    if (!isOpen || !movieId || mediaType !== 'tv') {
+      setSeasons([]);
+      setEpisodes([]);
+      return;
+    }
+    let cancelled = false;
+    getSeriesDetails(movieId)
+      .then((data: { seasons?: Season[] }) => {
+        if (cancelled) return;
+        const valid = (data.seasons || []).filter((s) => s.season_number > 0 || s.episode_count > 0);
+        setSeasons(valid);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [isOpen, movieId, mediaType]);
+
+  // Load episodes of selected season
+  useEffect(() => {
+    if (!isOpen || !movieId || mediaType !== 'tv') return;
+    let cancelled = false;
+    setLoadingEpisodes(true);
+    getSeriesSeasonDetails(movieId, selectedSeason)
+      .then((data: { episodes?: Episode[] }) => {
+        if (!cancelled) setEpisodes(data.episodes || []);
+      })
+      .catch(() => { if (!cancelled) setEpisodes([]); })
+      .finally(() => { if (!cancelled) setLoadingEpisodes(false); });
+    return () => { cancelled = true; };
+  }, [isOpen, movieId, mediaType, selectedSeason]);
+
+  // Modal lifecycle (preserves SPA state, memCache & scroll position)
   useEffect(() => {
     if (!isOpen) return;
-    setError('');
+    setDrawerOpen(false);
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    dialog.current?.showModal();
-    if (isTV) dialog.current?.querySelector<HTMLButtonElement>('.primary')?.focus();
-    return () => { document.body.style.overflow = overflow; previous?.focus(); };
+    const el = dialogRef.current;
+    if (el && !el.open) el.showModal();
+    if (isTV) {
+      requestAnimationFrame(() => el?.querySelector<HTMLElement>('button')?.focus());
+    }
+    return () => {
+      if (fullscreenElement()) void leaveFullscreen();
+      if (el?.open) el.close();
+      document.body.style.overflow = overflow;
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
   }, [isOpen, isTV]);
-  if (!isOpen || !movieId) return null;
-  const launch = () => {
-    try {
-      const path = watchPath({ id: movieId, type: mediaType, season: episodeInfo?.season, episode: episodeInfo?.episode });
-      try { sessionStorage.setItem('kkm-watch-title', JSON.stringify({ id: movieId, type: mediaType, title: movieTitle })); } catch { /* Optional display metadata. */ }
-      historyService.add({ id: movieId, type: mediaType, title: movieTitle, posterPath });
-      // Replace the active document; the watch entry never imports catalog stores.
-      window.location.assign(path);
-    } catch { setError('Não foi possível abrir este título. Volte aos detalhes e tente novamente.'); }
+
+  useEffect(() => {
+    const sync = () => setIsFullscreen(Boolean(fullscreenElement()));
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+    return () => {
+      document.removeEventListener('fullscreenchange', sync);
+      document.removeEventListener('webkitfullscreenchange', sync);
+    };
+  }, []);
+
+  const handleClose = useCallback(() => {
+    if (drawerOpen) {
+      setDrawerOpen(false);
+      return;
+    }
+    if (fullscreenElement()) {
+      void leaveFullscreen();
+      return;
+    }
+    closePlayer();
+  }, [drawerOpen, closePlayer]);
+
+  const toggleFullscreen = async () => {
+    if (!dialogRef.current) return;
+    if (fullscreenElement()) await leaveFullscreen();
+    else await enterFullscreen(dialogRef.current);
   };
+
+  if (!isOpen || !movieId) return null;
+
+  const activeSeason = mediaType === 'tv' ? (episodeInfo?.season ?? selectedSeason) : undefined;
+  const activeEpisode = mediaType === 'tv' ? (episodeInfo?.episode ?? 1) : undefined;
+
+  const currentEpIdx = episodes.findIndex((e) => e.episode_number === activeEpisode && e.season_number === activeSeason);
+  const nextEpisode = currentEpIdx >= 0 && currentEpIdx + 1 < episodes.length ? episodes[currentEpIdx + 1] : null;
+
+  const selectEpisode = (ep: Episode) => {
+    updateEpisode({
+      season: ep.season_number,
+      episode: ep.episode_number,
+      name: ep.name,
+      still_path: ep.still_path,
+    });
+    setDrawerOpen(false);
+  };
+
   return createPortal(
-    <dialog ref={dialog} className="cinema-player playback-dialog" aria-labelledby="playback-title" onCancel={event => { event.preventDefault(); closePlayer(); }} onClick={event => { if (event.target === event.currentTarget) closePlayer(); }}>
-      <div className="player-toolbar"><div className="min-w-0"><p className="eyebrow">ASSISTIR</p><h2 id="playback-title" className="truncate text-lg font-semibold">{movieTitle}</h2>{episodeInfo && <p className="text-sm text-white/60">Temporada {episodeInfo.season} · Episódio {episodeInfo.episode}</p>}</div><button className="glass-icon-btn" aria-label="Fechar" onClick={closePlayer}><X size={20}/></button></div>
-      <div className="playback-summary"><Artwork paths={[backdropPath, posterPath]} title={movieTitle} size="w1280" className="playback-art"/><div className="playback-copy"><span className="eyebrow">SUA SESSÃO VAI COMEÇAR</span><h3>{episodeInfo ? `Temporada ${episodeInfo.season} · Episódio ${episodeInfo.episode}` : mediaType === 'tv' ? 'Uma nova história espera por você' : 'Prepare-se para o filme'}</h3><p>Escolha o áudio e as legendas disponíveis no player e aproveite sua sessão.</p><button className="glass-button primary" onClick={launch}><Play size={20} fill="currentColor"/>Assistir agora</button>{error && <p role="alert">{error}</p>}</div></div>
-    </dialog>, document.body,
+    <dialog
+      ref={dialogRef}
+      className="cinema-player kkm-cinema-modal"
+      aria-labelledby="playback-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        handleClose();
+      }}
+    >
+      <div className="kkm-modal-shell">
+        <header className="player-toolbar" data-tv-row="player-toolbar">
+          <div className="min-w-0">
+            <p className="eyebrow">
+              {mediaType === 'tv' ? 'SÉRIE' : 'FILME'}
+              {activeSeason !== undefined && activeEpisode !== undefined
+                ? ` · T${String(activeSeason).padStart(2, '0')}E${String(activeEpisode).padStart(2, '0')}`
+                : ''}
+            </p>
+            <h2 id="playback-title" className="truncate text-lg font-semibold">
+              {movieTitle}
+            </h2>
+            {episodeInfo?.name && (
+              <p className="text-xs text-white/60 truncate">{episodeInfo.name}</p>
+            )}
+          </div>
+
+          <div className="kkm-toolbar-actions">
+            {mediaType === 'tv' && nextEpisode && (
+              <button
+                type="button"
+                className="glass-button kkm-toolbar-btn"
+                onClick={() => selectEpisode(nextEpisode)}
+              >
+                <SkipForward size={16} aria-hidden="true" />
+                <span>Próximo E{String(nextEpisode.episode_number).padStart(2, '0')}</span>
+              </button>
+            )}
+            {mediaType === 'tv' && seasons.length > 0 && (
+              <button
+                type="button"
+                className={`glass-button kkm-toolbar-btn ${drawerOpen ? 'primary' : ''}`}
+                aria-expanded={drawerOpen}
+                onClick={() => setDrawerOpen((v) => !v)}
+              >
+                <ListVideo size={16} aria-hidden="true" />
+                <span>Episódios</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="glass-icon-btn"
+              aria-label={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+              onClick={() => void toggleFullscreen()}
+            >
+              {isFullscreen ? <Minimize size={19} /> : <Maximize size={19} />}
+            </button>
+            <button
+              type="button"
+              className="glass-icon-btn"
+              aria-label="Fechar player"
+              onClick={closePlayer}
+            >
+              <X size={20} />
+            </button>
+          </div>
+        </header>
+
+        <div className="kkm-modal-body">
+          <NativeVideoPlayer
+            movieId={movieId}
+            mediaType={mediaType}
+            title={movieTitle}
+            posterPath={posterPath}
+            backdropPath={backdropPath}
+            season={activeSeason}
+            episode={activeEpisode}
+            episodeName={episodeInfo?.name}
+            onBack={handleClose}
+            containerRef={dialogRef}
+          />
+
+          {mediaType === 'tv' && drawerOpen && (
+            <aside className="kkm-episode-drawer" aria-label="Selecionar temporada e episódio">
+              <div className="kkm-drawer-head">
+                <div className="relative flex-1">
+                  <select
+                    aria-label="Selecionar temporada"
+                    value={selectedSeason}
+                    onChange={(e) => setSelectedSeason(Number(e.target.value))}
+                    className="kkm-season-select"
+                  >
+                    {seasons.map((s) => (
+                      <option key={s.season_number} value={s.season_number}>
+                        {s.name || `Temporada ${s.season_number}`}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={16} className="kkm-select-icon" aria-hidden="true" />
+                </div>
+                <button
+                  type="button"
+                  className="glass-icon-btn"
+                  aria-label="Fechar lista de episódios"
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="kkm-drawer-list" data-tv-row="player-episodes">
+                {loadingEpisodes ? (
+                  <p className="text-sm text-white/60 p-4">Carregando episódios…</p>
+                ) : (
+                  episodes.map((ep) => {
+                    const isCurrent = ep.season_number === activeSeason && ep.episode_number === activeEpisode;
+                    return (
+                      <button
+                        key={ep.id}
+                        type="button"
+                        className={`kkm-drawer-ep ${isCurrent ? 'active' : ''}`}
+                        onClick={() => selectEpisode(ep)}
+                      >
+                        <span className="kkm-ep-num">E{String(ep.episode_number).padStart(2, '0')}</span>
+                        <span className="kkm-ep-info">
+                          <strong>{ep.name || `Episódio ${ep.episode_number}`}</strong>
+                          {ep.runtime > 0 && <small>{ep.runtime} min</small>}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </aside>
+          )}
+        </div>
+      </div>
+    </dialog>,
+    document.body,
   );
 }

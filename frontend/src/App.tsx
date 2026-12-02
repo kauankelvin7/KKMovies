@@ -73,7 +73,7 @@ function AppShell() {
     else if (location.pathname !== '/') navigate('/');
     else setTVMenuOpen(true);
   }, [navigate, location.pathname]);
-  useTVNavigation(isTV, location.pathname, tvBack, openTVMenu);
+  useTVNavigation(isTV, location.pathname + location.search, tvBack, openTVMenu);
   const details = useAppStore(state => state.detailsModal);
   const closeDetails = useAppStore(state => state.closeDetails);
   const previousPath = useRef(location.pathname);
