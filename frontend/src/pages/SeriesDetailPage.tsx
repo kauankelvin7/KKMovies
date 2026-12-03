@@ -138,7 +138,7 @@ const SeriesDetailPage: React.FC = () => {
     <main className="detail-page min-h-screen bg-[var(--surface-0)] page-enter pb-24">
       
       {/* Hero Backdrop (Cinematographic Glass Gradients) */}
-      <div className="detail-backdrop relative w-full h-[55vh] min-h-[400px] overflow-hidden">
+      <div className="detail-backdrop relative w-full h-[52svh] min-h-[380px] overflow-hidden">
         {backdropUrl && (
           <div
             className="absolute inset-0 bg-cover bg-top"
@@ -151,7 +151,8 @@ const SeriesDetailPage: React.FC = () => {
         {/* Back button */}
         <button
           onClick={() => navigate(-1)}
-          className="detail-back absolute top-24 left-4 md:left-8 z-20 glass-icon-btn bg-black/20 backdrop-blur-md"
+          className="detail-back absolute left-4 md:left-8 z-20 glass-icon-btn bg-black/20 backdrop-blur-md"
+          style={{ top: 'calc(78px + env(safe-area-inset-top, 0px))' }}
           aria-label="Voltar"
         >
           <ChevronLeft className="w-6 h-6 text-white" />

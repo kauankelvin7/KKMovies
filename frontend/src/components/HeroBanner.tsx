@@ -179,8 +179,8 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
         className={`cinema-hero-art ${artLoaded ? 'is-loaded' : 'is-loading'}`}
         src={getImageUrl(movie.backdrop_path, 'w1280')}
         alt=""
-        fetchPriority="high"
         decoding="async"
+        {...({ fetchpriority: 'high' } as Record<string, string>)}
         onLoad={() => setArtLoaded(true)}
         onError={() => setArtLoaded(true)}
       />

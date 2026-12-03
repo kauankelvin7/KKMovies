@@ -66,8 +66,8 @@ export const InstallBanner: React.FC = () => {
       <div className="flex items-center gap-2 flex-shrink-0">
         <button
           onClick={handleInstall}
-          className="px-4 py-2 text-sm font-semibold text-white rounded-lg"
-          style={{ background: 'var(--accent-gradient)' }}
+          className="glass-button primary px-4 py-2 text-sm font-semibold"
+          style={{ minHeight: 38 }}
         >
           Instalar
         </button>

@@ -134,7 +134,7 @@ export const GlassModal: React.FC<GlassModalProps> = React.memo(({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9995] flex justify-center p-4 md:p-8"
+      className={`fixed inset-0 z-[9995] flex justify-center p-4 md:p-8 ${positionAlign}`}
       style={{ paddingBottom: position === 'bottom' ? 0 : undefined }}
       role="dialog"
       data-glass-dialog
@@ -160,8 +160,7 @@ export const GlassModal: React.FC<GlassModalProps> = React.memo(({
         className={[
           'relative z-10 glass-modal w-full',
           SIZE_MAP[size],
-          positionAlign,
-          'flex flex-col max-h-[88vh] md:max-h-[86vh]',
+          'flex flex-col max-h-[88dvh] md:max-h-[86dvh]',
           'animate-spring-in',
           className,
         ].join(' ')}
@@ -211,7 +210,7 @@ export const GlassModal: React.FC<GlassModalProps> = React.memo(({
         {/* Content */}
         <div
           className={[
-            'flex-1 overflow-y-auto overflow-x-hidden',
+            'flex-1 overflow-y-auto overflow-x-hidden overscroll-contain',
             'px-5 md:px-6 py-4',
             contentClassName,
           ].join(' ')}

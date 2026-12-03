@@ -17,7 +17,7 @@ import { resolvePlayerSource, type ResolvedPlayerSource } from '../../services/m
 import { progressService, preferencesService } from '../../services/storageService';
 import { useLibraryStore } from '../../store/useLibraryStore';
 import { PLAYER_PERMISSIONS, embedUrl } from '../../player/policy';
-import { enterFullscreen, leaveFullscreen, fullscreenElement } from '../../player/fullscreen';
+import { enterFullscreen, enterVideoFullscreen, leaveFullscreen, fullscreenElement } from '../../player/fullscreen';
 import { remoteKey } from '../../tv/navigation';
 import './player.css';
 
@@ -305,8 +305,14 @@ export function NativeVideoPlayer({
   const toggleFullscreen = useCallback(async () => {
     const target = containerRef?.current || stageRef.current;
     if (!target) return;
-    if (fullscreenElement()) await leaveFullscreen();
-    else await enterFullscreen(target);
+    if (fullscreenElement()) {
+      await leaveFullscreen();
+      return;
+    }
+    const ok = await enterFullscreen(target);
+    if (!ok && videoRef.current) {
+      enterVideoFullscreen(videoRef.current);
+    }
   }, [containerRef]);
 
   // Remote & keyboard media keys for Layer 1 native player
@@ -390,7 +396,7 @@ export function NativeVideoPlayer({
             ref={videoRef}
             className="kkm-native-video"
             playsInline
-            crossOrigin="anonymous"
+            crossOrigin={source.subtitles.length > 0 ? 'anonymous' : undefined}
             onClick={togglePlay}
             onPlay={() => { setPlaying(true); setBuffering(false); }}
             onPause={() => { setPlaying(false); persistPosition(true); }}

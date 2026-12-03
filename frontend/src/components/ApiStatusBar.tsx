@@ -14,16 +14,19 @@ export const ApiStatusBar: React.FC = () => {
   if (!isLimited) return null;
 
   return (
-    <div className="fixed top-4 left-0 right-0 z-[200] flex justify-center pointer-events-none animate-fade-in">
+    <div
+      className="fixed left-0 right-0 z-[200] flex justify-center pointer-events-none animate-fade-in"
+      style={{ top: 'calc(16px + env(safe-area-inset-top, 0px))' }}
+    >
       <div
         className="flex items-center gap-2 px-4 py-2.5 pointer-events-auto"
         style={{
           borderRadius: 9999,
-          background: 'var(--glass-bg)',
-          backdropFilter: 'blur(24px) saturate(180%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-          border: '0.5px solid var(--glass-separator)',
-          boxShadow: 'var(--glass-outer-glow), inset 0 1px 0 var(--glass-inner-border)',
+          background: 'var(--liquid-glass-bg-dense)',
+          backdropFilter: 'var(--liquid-glass-blur)',
+          WebkitBackdropFilter: 'var(--liquid-glass-blur)',
+          border: 'var(--liquid-glass-border)',
+          boxShadow: 'var(--liquid-glass-shadow)',
           color: 'var(--text-primary)',
           fontSize: 13,
           fontWeight: 500,

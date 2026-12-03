@@ -42,9 +42,8 @@ export const TrailerModal: React.FC<Props> = ({ isOpen, videos, title, year, onC
       <div className="absolute inset-0 bg-black/70" style={{ backdropFilter: 'blur(6px)' }} />
 
       <div
-        className="glass-modal relative w-full md:max-w-3xl animate-trailer-in"
+        className="glass-modal relative w-full md:max-w-3xl rounded-t-3xl md:rounded-3xl animate-trailer-in"
         onClick={(e) => e.stopPropagation()}
-        style={{ borderRadius: 24 }}
       >
         {/* Puxador estilo sheet iOS (só mobile) */}
         <div className="md:hidden flex justify-center pt-2.5 pb-1">
@@ -58,7 +57,7 @@ export const TrailerModal: React.FC<Props> = ({ isOpen, videos, title, year, onC
               {title} {trailer ? `— ${trailer.name}` : ''}
             </span>
           </div>
-          <button ref={closeButton} onClick={onClose} className="ios-nav-icon-btn flex-shrink-0" aria-label="Fechar trailer">
+          <button ref={closeButton} onClick={onClose} className="glass-icon-btn flex-shrink-0" aria-label="Fechar trailer">
             <X className="w-4 h-4" />
           </button>
         </div>

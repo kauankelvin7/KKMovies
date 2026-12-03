@@ -66,7 +66,10 @@ const SeriesPage: React.FC = () => {
       <section className="movies-index section-container"><div><p className="eyebrow">TEMPORADAS E EPISÓDIOS</p><h2>O universo das séries</h2><p>Os destaques da semana e as séries mais bem avaliadas, com temporadas e episódios organizados em cada título.</p></div><div className="movies-index-actions"><Link to="/explorar?type=tv">Todas as séries</Link><Link to="/buscar?type=tv">Buscar uma série</Link></div></section>
 
       {loading ? (
-        <div className="section-container"><SkeletonRow count={12} /></div>
+        <div className="movies-curation section-container">
+          <SkeletonRow count={6} />
+          <SkeletonRow count={6} />
+        </div>
       ) : (
         <div className="movies-curation">
           <ContentCarousel title="Séries em alta" description="Dez destaques para sua próxima maratona" movies={trending.slice(0, 10)} ranked viewAllLink="/explorar?type=tv" />

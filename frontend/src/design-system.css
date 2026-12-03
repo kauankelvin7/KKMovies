@@ -352,29 +352,7 @@ main>div>h1 {
   gap: 9px;
 }
 
-.ios-tab-bar {
-  left: 12px;
-  right: 12px;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  width: auto;
-  border: 1px solid #ffffff25;
-  border-radius: 24px;
-  background: rgba(24, 23, 39, .88);
-  backdrop-filter: blur(26px) saturate(160%);
-  box-shadow: 0 12px 40px #0007, inset 0 1px 0 #ffffff13;
-}
-
-.ios-tab-bar-inner {
-  height: 64px;
-}
-
-.ios-tab-bar-item {
-  min-height: 48px;
-}
-
-.ios-tab-bar-item.active {
-  color: #d2bfff;
-}
+/* Legacy .ios-tab-bar block removed — unified pill styles live in index.css */
 
 .cinema-player {
   width: min(1200px, 96vw);
@@ -581,7 +559,7 @@ main>div>h1 {
   }
 
   footer {
-    padding-bottom: 85px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
   .card-movie:hover {
@@ -603,26 +581,7 @@ main>div>h1 {
   }
 }
 
-@media (hover: none) {
-  .card-overlay {
-    opacity: 1;
-    background: linear-gradient(0deg, #0909138c, transparent 45%);
-    justify-content: flex-end;
-    padding-bottom: 12px;
-  }
-
-  .card-overlay .card-play-btn,
-  .card-overlay .card-meta {
-    display: none;
-  }
-
-  .card-overlay .card-action-btn {
-    width: 40px;
-    min-width: 40px;
-    height: 40px;
-    min-height: 40px;
-  }
-}
+/* Touch overlay behavior unified at bottom of stylesheet */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -645,13 +604,8 @@ main>div>h1 {
   }
 }
 
-/* Collection, navigation and shelves share one responsive layout. */
-:root {
-  --font-base: 'DM Sans', Arial, sans-serif;
-  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --text-secondary: #bcb8c2;
-  --text-muted: #95909c
-}
+/* Collection, navigation and shelves share one responsive layout.
+   Color & glass tokens remain centralized in index.css. */
 
 body,
 input,
@@ -1308,7 +1262,7 @@ h4,
 }
 
 .mobile-menu-panel {
-  padding: 24px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 24px calc(28px + env(safe-area-inset-bottom, 0px));
   min-height: 100%;
   display: flex;
   flex-direction: column
@@ -2227,30 +2181,7 @@ button:disabled {
   }
 }
 
-@media(max-width:767px) and (max-height:720px) {
-
-  .cinema-hero,
-  .cinema-hero-content {
-    min-height: 100svh
-  }
-
-  .cinema-hero-content {
-    padding-top: 210px;
-    padding-bottom: 112px
-  }
-
-  .cinema-hero-content .hero-synopsis {
-    display: none
-  }
-
-  .hero-pagination {
-    bottom: 82px
-  }
-
-  .hero-title {
-    font-size: clamp(34px, 9vw, 46px)
-  }
-}
+/* Compact mobile hero rules unified in main @media (max-width: 767px) block below */
 
 /* ── Explore / Catalog page ──────────────────────────────────────────────── */
 
@@ -2405,17 +2336,21 @@ button:disabled {
     gap: 10px;
   }
 
-  .explore-filters {
-    gap: 14px;
-    padding: 15px;
+  .explore-filters,
+  .search-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
   }
 
-  .explore-filters label {
-    flex: 1;
+  .explore-filters label,
+  .search-filters label {
     min-width: 0;
   }
 
-  .explore-filters select {
+  .explore-filters select,
+  .search-filters select {
     min-width: 0;
     width: 100%;
   }
@@ -3080,24 +3015,40 @@ button:disabled {
 }
 
 @media (max-width: 767px) {
-  :root { --catalog-gap: 10px; --shelf-card: calc((100vw - 2 * var(--section-padding) - 2 * var(--catalog-gap)) / 2.7); }
-  .brand { font-size: 23px; }
-  .site-header { top: calc(10px + env(safe-area-inset-top)) !important; width: calc(100vw - 20px); }
+  :root { --catalog-gap: 12px; --shelf-card: calc((100vw - 2 * var(--section-padding) - 2 * var(--catalog-gap)) / 2.45); }
+  .brand { font-size: 22px; }
+  .site-header { top: calc(10px + env(safe-area-inset-top, 0px)) !important; width: calc(100vw - 20px); }
   .site-header-inner { height: 54px; padding: 0 14px; }
+
+  /* Prevent iOS Safari auto-zoom on form controls */
+  input, select, textarea { font-size: 16px !important; }
+
+  /* Safe-area top clearance below fixed floating header on iPhone notch / Dynamic Island */
+  .search-page,
+  .ranking-page,
+  .library-page,
+  .explore-page,
+  .route-loading {
+    padding-top: calc(96px + env(safe-area-inset-top, 0px));
+  }
+
   .cinema-hero { min-height: 0; }
-  .cinema-hero-art { height: 76%; object-position: 60% top; }
-  .cinema-hero-content { min-height: 0; padding-top: clamp(220px, 36svh, 330px); padding-bottom: 24px; justify-content: flex-end; }
-  .cinema-hero-main { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .cinema-hero-art { height: 74%; object-position: 60% top; }
+  .cinema-hero-content { min-height: 0; padding-top: clamp(200px, 34svh, 310px); padding-bottom: 24px; justify-content: flex-end; }
+  .cinema-hero-main { flex-direction: column; align-items: flex-start; gap: 18px; }
   .cinema-hero-copy { max-width: 100%; }
-  .cinema-hero .hero-title { font-size: clamp(34px, 8.5vw, 52px); max-width: 100%; margin-bottom: 14px; }
+  .cinema-hero .hero-title { font-size: clamp(32px, 8.2vw, 48px); max-width: 100%; margin-bottom: 12px; }
   .cinema-hero .hero-synopsis { -webkit-line-clamp: 2; font-size: 14px; }
-  .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
-  .hero-actions .glass-button { width: 100%; padding: 13px 10px; font-size: 13px; gap: 8px; }
+  .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .hero-actions .glass-button { width: 100%; padding: 12px 10px; font-size: 13px; gap: 7px; }
   .hero-actions .hero-details { grid-column: 1 / -1; justify-self: start; padding: 4px 0; min-height: 44px; display: inline-flex; }
   .hero-pagination { width: 100%; display: flex; justify-content: flex-start; }
+  .hero-pagination-pill { max-width: 100%; padding: 5px 8px 5px 12px; gap: 6px; }
+  .hero-bar { width: 14px; }
+  .hero-bar.active { width: 28px; }
   .shelf-rail { -webkit-mask-image: none; mask-image: none; }
-  .home-discovery { padding-block: 12px 28px; }
-  .home-shelves, .movies-curation { gap: 30px; }
+  .home-discovery { padding-block: 12px 24px; }
+  .home-shelves, .movies-curation { gap: 28px; }
   .shelf-heading { margin-bottom: 10px; gap: 8px; }
   .shelf-heading h2, .collection-heading h2 { font-size: 18px; }
   .shelf-description { font-size: 11px; margin-top: 4px; }
@@ -3108,20 +3059,20 @@ button:disabled {
   .ranked-shelf { padding-block: 16px; }
   .ranked-shelf .shelf-description { display: none; }
   .content-shelf .media-card.ranked-card { --ranking-size: clamp(68px, 19vw, 130px); }
-  .media-card .poster-caption { font-size: 11px; margin-top: 8px; }
-  .media-card .poster-meta { font-size: 10px; gap: 6px; }
-  .catalog-grid, .movies-catalog .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 10px; }
+  .media-card .poster-caption { font-size: 12px; margin-top: 8px; }
+  .media-card .poster-meta { font-size: 10.5px; gap: 6px; }
+  .catalog-grid, .movies-catalog .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
   .collection-heading { gap: 10px; margin-bottom: 12px; align-items: flex-start; }
-  .collection-heading > a { font-size: 10px; min-height: 24px; }
+  .collection-heading > a { font-size: 11px; min-height: 28px; }
   .collection-links { display: flex; overflow-x: auto; gap: 10px; scroll-snap-type: x proximity; scrollbar-width: none; }
-  .collection-tile { flex: 0 0 43%; scroll-snap-align: start; min-height: 120px; padding: 16px 12px; }
-  .collection-tile strong { font-size: 19px; }
+  .collection-tile { flex: 0 0 46%; scroll-snap-align: start; min-height: 128px; padding: 16px 14px; }
+  .collection-tile strong { font-size: 18px; }
   .catalog-collections { padding-block: 8px; }
-  .spotlight-card { min-height: 370px; align-items: flex-end; }
+  .spotlight-card { min-height: 360px; align-items: flex-end; }
   .spotlight-card > img { object-position: 65% top; }
-  .spotlight-card::before { background: linear-gradient(0deg, #090a10, rgba(9, 10, 16, 0.88) 28%, rgba(9, 10, 16, 0.05) 85%); }
-  .spotlight-copy { width: 100%; padding: 24px; }
-  .spotlight-copy h2 { font-size: 34px; }
+  .spotlight-vignette { background: linear-gradient(0deg, #07080e 0%, rgba(7, 8, 14, 0.9) 34%, rgba(7, 8, 14, 0.35) 62%, transparent 92%); }
+  .spotlight-copy { width: 100%; padding: 24px 20px; }
+  .spotlight-copy h2 { font-size: 30px; }
 }
 
 @media (max-width: 360px) {
