@@ -134,8 +134,14 @@ export const GlassModal: React.FC<GlassModalProps> = React.memo(({
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[9995] flex justify-center p-4 md:p-8 ${positionAlign}`}
-      style={{ paddingBottom: position === 'bottom' ? 0 : undefined }}
+      className="z-[9995] p-4 md:p-8"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        display: 'grid',
+        placeItems: position === 'bottom' ? 'end center' : 'center',
+        paddingBottom: position === 'bottom' ? 0 : undefined,
+      }}
       role="dialog"
       data-glass-dialog
       aria-modal="true"

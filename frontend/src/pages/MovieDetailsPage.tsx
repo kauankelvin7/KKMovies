@@ -219,25 +219,29 @@ const MovieDetailsPage: React.FC = () => {
               </div>
             )}
 
-            {/* Action buttons (Glassmorphism) */}
+            {/* Action buttons (Unified across Movies & Series) */}
             <div className="flex flex-wrap items-center gap-3 mb-8" data-tv-row="detail-actions">
               <button onClick={handlePlay} className="glass-button primary text-[15px] px-6 py-2.5" aria-label="Assistir">
                 <Play className="w-4 h-4 mr-2" fill="currentColor" />
                 {watchProgressPercent > 5 ? 'Continuar' : 'Assistir'}
               </button>
 
-              {videos.some(video => video.site === 'YouTube') && <button onClick={() => setTrailerOpen(true)} className="glass-button text-[15px] px-6 py-2.5">
-                <FilmIcon className="w-4 h-4 mr-2" />
-                Trailer
-              </button>}
-
-              <div className="w-[1px] h-8 bg-[var(--glass-separator)] mx-1" />
-
-              <button onClick={handleToggleList} className={`glass-icon-btn ${inList ? 'text-[var(--accent-blue)] bg-[var(--accent-blue-dim)]' : ''}`} aria-label={inList ? 'Remover da lista' : 'Adicionar à lista'}>
-                {inList ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+              <button
+                onClick={handleToggleList}
+                className={`glass-button text-[15px] px-5 py-2.5 ${inList ? 'text-[var(--accent-blue)] border-[var(--accent-blue-border)]' : ''}`}
+                aria-pressed={inList}
+                aria-label={inList ? 'Remover da lista' : 'Adicionar à lista'}
+              >
+                {inList ? <Check className="w-4 h-4 mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                {inList ? 'Na lista' : 'Minha lista'}
               </button>
 
-
+              {videos.some(video => video.site === 'YouTube') && (
+                <button onClick={() => setTrailerOpen(true)} className="glass-button text-[15px] px-5 py-2.5">
+                  <FilmIcon className="w-4 h-4 mr-2" />
+                  Trailer
+                </button>
+              )}
 
               <button onClick={handleShare} className="glass-icon-btn" aria-label="Compartilhar">
                 <Share2 className="w-4 h-4" />

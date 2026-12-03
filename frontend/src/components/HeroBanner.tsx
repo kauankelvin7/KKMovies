@@ -174,6 +174,14 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
       }}
     >
       <img
+        key={`blur-${movie.id}`}
+        className="cinema-hero-art-blur"
+        src={getImageUrl(movie.backdrop_path, 'w780')}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+      />
+      <img
         ref={imgRef}
         key={movie.id}
         className={`cinema-hero-art ${artLoaded ? 'is-loaded' : 'is-loading'}`}

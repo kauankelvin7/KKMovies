@@ -32,6 +32,8 @@ export interface NativeVideoPlayerProps {
   episodeName?: string;
   onBack?: () => void;
   containerRef?: React.RefObject<HTMLElement>;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void | Promise<void>;
 }
 
 function formatTime(sec: number): string {
@@ -55,6 +57,8 @@ export function NativeVideoPlayer({
   episodeName,
   onBack,
   containerRef,
+  isExpanded,
+  onToggleExpand,
 }: NativeVideoPlayerProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -78,6 +82,7 @@ export function NativeVideoPlayer({
   const [volume, setVolume] = useState(() => preferencesService.get().volume);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [cssExpanded, setCssExpanded] = useState(false);
   const [audioTracks, setAudioTracks] = useState<Array<{ id: number; name: string }>>([]);
   const [currentAudio, setCurrentAudio] = useState(-1);
   const [activeSubtitle, setActiveSubtitle] = useState(-1);
@@ -302,18 +307,29 @@ export function NativeVideoPlayer({
     revealControls();
   }, [revealControls]);
 
+  const effectiveExpanded = isExpanded ?? (isFullscreen || cssExpanded);
+
   const toggleFullscreen = useCallback(async () => {
+    if (onToggleExpand) {
+      await onToggleExpand();
+      return;
+    }
+    if (effectiveExpanded) {
+      setCssExpanded(false);
+      if (fullscreenElement()) await leaveFullscreen();
+      return;
+    }
     const target = containerRef?.current || stageRef.current;
-    if (!target) return;
-    if (fullscreenElement()) {
-      await leaveFullscreen();
+    if (!target) {
+      setCssExpanded(true);
       return;
     }
     const ok = await enterFullscreen(target);
-    if (!ok && videoRef.current) {
-      enterVideoFullscreen(videoRef.current);
+    if (!ok) {
+      const videoOk = videoRef.current ? enterVideoFullscreen(videoRef.current) : false;
+      if (!videoOk) setCssExpanded(true);
     }
-  }, [containerRef]);
+  }, [containerRef, onToggleExpand, effectiveExpanded]);
 
   // Remote & keyboard media keys for Layer 1 native player
   useEffect(() => {
@@ -378,7 +394,7 @@ export function NativeVideoPlayer({
   return (
     <div
       ref={stageRef}
-      className="kkm-player-stage"
+      className={`kkm-player-stage${!onToggleExpand && cssExpanded ? ' kkm-player-expanded' : ''}`}
       onMouseMove={revealControls}
       onTouchStart={revealControls}
     >
@@ -544,8 +560,8 @@ export function NativeVideoPlayer({
                   </div>
                 )}
 
-                <button type="button" className="glass-icon-btn" onClick={() => void toggleFullscreen()} aria-label={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}>
-                  {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+                <button type="button" className="glass-icon-btn" onClick={() => void toggleFullscreen()} aria-label={effectiveExpanded ? 'Sair da tela cheia' : 'Tela cheia'} aria-pressed={effectiveExpanded}>
+                  {effectiveExpanded ? <Minimize size={18} /> : <Maximize size={18} />}
                 </button>
               </div>
             </div>

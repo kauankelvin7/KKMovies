@@ -204,7 +204,7 @@ const SeriesDetailPage: React.FC = () => {
 
             <Synopsis text={series.overview} />
 
-            {/* Action buttons (Glassmorphism) */}
+            {/* Action buttons (Unified across Movies & Series) */}
             <div className="flex flex-wrap items-center gap-3" data-tv-row="detail-actions">
               {lastEp ? (
                 <button
@@ -212,7 +212,7 @@ const SeriesDetailPage: React.FC = () => {
                   className="glass-button primary text-[15px] px-6 py-2.5"
                 >
                   <Play className="w-4 h-4 mr-2" fill="currentColor" />
-                  Continuar T{String(lastEp.season).padStart(2, '0')}E{String(lastEp.episode).padStart(2, '0')}
+                  Continuar S{String(lastEp.season).padStart(2, '0')}E{String(lastEp.episode).padStart(2, '0')}
                 </button>
               ) : (
                 <button
@@ -220,21 +220,26 @@ const SeriesDetailPage: React.FC = () => {
                   className="glass-button primary text-[15px] px-6 py-2.5"
                 >
                   <Play className="w-4 h-4 mr-2" fill="currentColor" />
-                  Assistir T{String(seasons[0]?.season_number ?? 1).padStart(2, '0')}E01
+                  Assistir S{String(seasons[0]?.season_number ?? 1).padStart(2, '0')}E01
                 </button>
               )}
-              
-              <div className="w-[1px] h-8 bg-[var(--glass-separator)] mx-1 hidden sm:block" />
 
-              <button onClick={handleToggleList} className={`glass-button text-[14px] px-5 py-2.5 ${inList ? 'text-[var(--accent-blue)]' : ''}`}>
+              <button
+                onClick={handleToggleList}
+                className={`glass-button text-[15px] px-5 py-2.5 ${inList ? 'text-[var(--accent-blue)] border-[var(--accent-blue-border)]' : ''}`}
+                aria-pressed={inList}
+                aria-label={inList ? 'Remover da lista' : 'Adicionar à lista'}
+              >
                 {inList ? <Check className="w-4 h-4 mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-                {inList ? 'Na lista' : 'Minha Lista'}
+                {inList ? 'Na lista' : 'Minha lista'}
               </button>
-              
-              {videos.some(video => video.site === 'YouTube') && <button onClick={() => setTrailerOpen(true)} className="glass-button text-[14px] px-5 py-2.5">
-                <Film className="w-4 h-4 mr-2" />
-                Trailer
-              </button>}
+
+              {videos.some(video => video.site === 'YouTube') && (
+                <button onClick={() => setTrailerOpen(true)} className="glass-button text-[15px] px-5 py-2.5">
+                  <Film className="w-4 h-4 mr-2" />
+                  Trailer
+                </button>
+              )}
             </div>
 
             {/* Genres */}

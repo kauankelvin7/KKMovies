@@ -96,12 +96,7 @@
   button,
   a {
     touch-action: manipulation;
-    transition:
-      background var(--dur-fast) var(--ease-apple),
-      color var(--dur-fast) var(--ease-apple),
-      border-color var(--dur-fast) var(--ease-apple),
-      transform var(--dur-fast) var(--ease-apple),
-      box-shadow var(--dur-fast) var(--ease-apple);
+    transition: transform var(--dur-fast) var(--ease-apple), opacity var(--dur-fast) var(--ease-apple);
   }
 
   :where(button, a, input, select, [tabindex]):focus-visible {
@@ -278,7 +273,6 @@
   .progress-bar-fill {
     height: 100%;
     background: linear-gradient(90deg, #b7a0ff, #e0d4ff);
-    transition: width 0.3s var(--ease-apple);
   }
 
   .card-progress {
@@ -403,22 +397,35 @@
     border-radius: 999px;
   }
 
-  /* Install Banner */
+  /* Install Banner (bottom-right on desktop, above BottomNav on mobile — never covers "Explore o catálogo") */
   .install-banner {
     position: fixed;
     left: 16px;
     right: 16px;
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     z-index: 130;
-    max-width: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 420px;
     margin-inline: auto;
-    padding: 14px 16px;
+    padding: 12px 14px;
     border-radius: 20px;
-    background: rgba(18, 18, 30, 0.88);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), var(--glass-specular);
+    background: var(--liquid-glass-bg-dense);
+    backdrop-filter: var(--liquid-glass-blur);
+    -webkit-backdrop-filter: var(--liquid-glass-blur);
+    border: var(--liquid-glass-border);
+    box-shadow: var(--liquid-glass-shadow);
+  }
+
+  @media (min-width: 768px) {
+    .install-banner {
+      left: auto;
+      right: 24px;
+      bottom: 24px;
+      margin-inline: 0;
+    }
   }
 }
 

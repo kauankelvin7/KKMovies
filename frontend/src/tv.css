@@ -2,7 +2,13 @@
 .display-preferences { margin: 0 0 24px; }
 .display-preferences legend { font-weight: 600; margin-bottom: 12px; }
 .display-preferences > div { display: flex; flex-wrap: wrap; gap: 10px; }
-.display-preferences [aria-pressed="true"] { background: #493368; border-color: #c6afff; }
+.display-preferences button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #7c5cff, #5a38d6) !important;
+  border-color: #dfd4ff !important;
+  color: #ffffff !important;
+  font-weight: 650;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 2px rgba(216, 204, 255, 0.32);
+}
 .display-preferences p { margin-top: 14px; line-height: 1.6; color: #c6c0d0; }
 
 html.tv-mode {
@@ -44,17 +50,27 @@ html.tv-mode *::after {
   animation: none !important;
 }
 
-.tv-mode .card-sheen {
+.tv-mode .card-sheen,
+.tv-mode .cinema-hero-art-blur {
   display: none !important;
 }
 
+.tv-mode .cinema-hero-art,
 .tv-mode .shelf-rail {
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
 
+.tv-mode .glass-modal {
+  background: rgba(14, 12, 22, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.tv-mode .modal-backdrop {
+  background: rgba(6, 5, 12, 0.88) !important;
+}
+
 .tv-mode .glass-card,
-.tv-mode .glass-modal,
 .tv-mode .toast,
 .tv-mode .catalog-notice,
 .tv-mode .availability-banner {
@@ -86,7 +102,6 @@ html.tv-mode *::after {
   border-right: 1px solid rgba(255, 255, 255, 0.12);
   overflow-x: hidden;
   overflow-y: auto;
-  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), padding 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 
 .tv-rail.expanded {
@@ -191,7 +206,7 @@ html.tv-mode *::after {
   white-space: nowrap;
   overflow: hidden;
   border: 1px solid transparent;
-  transition: background 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 
 .tv-rail.collapsed a,

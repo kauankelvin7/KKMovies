@@ -28,6 +28,7 @@ export function PlayerModal() {
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [cssExpanded, setCssExpanded] = useState(false);
 
   // Series continuity + quick episode drawer
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -35,6 +36,14 @@ export function PlayerModal() {
   const [selectedSeason, setSelectedSeason] = useState(1);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [loadingEpisodes, setLoadingEpisodes] = useState(false);
+
+  const activeSeason = mediaType === 'tv' ? (episodeInfo?.season ?? selectedSeason) : undefined;
+  const activeEpisode = mediaType === 'tv' ? (episodeInfo?.episode ?? 1) : undefined;
+  const baseTitle = movieTitle.replace(/\s+[ST]\d{1,2}E\d{1,2}$/i, '').trim();
+  const displayTitle =
+    mediaType === 'tv' && activeSeason !== undefined && activeEpisode !== undefined
+      ? `${baseTitle} S${String(activeSeason).padStart(2, '0')}E${String(activeEpisode).padStart(2, '0')}`
+      : movieTitle;
 
   // Resolve initial episode for series (continuity: last watched or S01E01)
   useEffect(() => {
@@ -55,20 +64,20 @@ export function PlayerModal() {
     });
   }, [isOpen, movieId, mediaType, episodeInfo, getLastEpisode, updateEpisode]);
 
-  // Record watch history without full-page reload
+  // Record watch history without full-page reload (updates on every episode change)
   useEffect(() => {
     if (!isOpen || !movieId) return;
     recordWatch({
       id: movieId,
       type: mediaType,
-      title: movieTitle,
+      title: displayTitle,
       posterPath: posterPath || null,
       backdropPath: backdropPath || null,
-      season: mediaType === 'tv' ? episodeInfo?.season : undefined,
-      episode: mediaType === 'tv' ? episodeInfo?.episode : undefined,
+      season: activeSeason,
+      episode: activeEpisode,
       episodeName: mediaType === 'tv' ? episodeInfo?.name : undefined,
     });
-  }, [isOpen, movieId, mediaType, movieTitle, posterPath, backdropPath, episodeInfo?.season, episodeInfo?.episode, episodeInfo?.name, recordWatch]);
+  }, [isOpen, movieId, mediaType, displayTitle, posterPath, backdropPath, activeSeason, activeEpisode, episodeInfo?.name, recordWatch]);
 
   // Load seasons for quick selector when playing a series
   useEffect(() => {
@@ -106,6 +115,7 @@ export function PlayerModal() {
   useEffect(() => {
     if (!isOpen) return;
     setDrawerOpen(false);
+    setCssExpanded(false);
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -115,6 +125,7 @@ export function PlayerModal() {
       requestAnimationFrame(() => el?.querySelector<HTMLElement>('button')?.focus());
     }
     return () => {
+      setCssExpanded(false);
       if (fullscreenElement()) void leaveFullscreen();
       if (el?.open) el.close();
       document.body.style.overflow = overflow;
@@ -132,9 +143,15 @@ export function PlayerModal() {
     };
   }, []);
 
+  const expanded = isFullscreen || cssExpanded;
+
   const handleClose = useCallback(() => {
     if (drawerOpen) {
       setDrawerOpen(false);
+      return;
+    }
+    if (cssExpanded) {
+      setCssExpanded(false);
       return;
     }
     if (fullscreenElement()) {
@@ -142,18 +159,26 @@ export function PlayerModal() {
       return;
     }
     closePlayer();
-  }, [drawerOpen, closePlayer]);
+  }, [drawerOpen, cssExpanded, closePlayer]);
 
-  const toggleFullscreen = async () => {
-    if (!dialogRef.current) return;
-    if (fullscreenElement()) await leaveFullscreen();
-    else await enterFullscreen(dialogRef.current);
-  };
+  const toggleFullscreen = useCallback(async () => {
+    if (expanded) {
+      setCssExpanded(false);
+      if (fullscreenElement()) await leaveFullscreen();
+      return;
+    }
+    const target = dialogRef.current;
+    if (!target) {
+      setCssExpanded(true);
+      return;
+    }
+    const entered = await enterFullscreen(target);
+    if (!entered) {
+      setCssExpanded(true);
+    }
+  }, [expanded]);
 
   if (!isOpen || !movieId) return null;
-
-  const activeSeason = mediaType === 'tv' ? (episodeInfo?.season ?? selectedSeason) : undefined;
-  const activeEpisode = mediaType === 'tv' ? (episodeInfo?.episode ?? 1) : undefined;
 
   const currentEpIdx = episodes.findIndex((e) => e.episode_number === activeEpisode && e.season_number === activeSeason);
   const nextEpisode = currentEpIdx >= 0 && currentEpIdx + 1 < episodes.length ? episodes[currentEpIdx + 1] : null;
@@ -171,7 +196,7 @@ export function PlayerModal() {
   return createPortal(
     <dialog
       ref={dialogRef}
-      className="cinema-player kkm-cinema-modal"
+      className={`cinema-player kkm-cinema-modal${expanded ? ' kkm-player-expanded' : ''}`}
       aria-labelledby="playback-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -184,11 +209,11 @@ export function PlayerModal() {
             <p className="eyebrow">
               {mediaType === 'tv' ? 'SÉRIE' : 'FILME'}
               {activeSeason !== undefined && activeEpisode !== undefined
-                ? ` · T${String(activeSeason).padStart(2, '0')}E${String(activeEpisode).padStart(2, '0')}`
+                ? ` · S${String(activeSeason).padStart(2, '0')}E${String(activeEpisode).padStart(2, '0')}`
                 : ''}
             </p>
             <h2 id="playback-title" className="truncate text-lg font-semibold">
-              {movieTitle}
+              {displayTitle}
             </h2>
             {episodeInfo?.name && (
               <p className="text-xs text-white/60 truncate">{episodeInfo.name}</p>
@@ -209,7 +234,7 @@ export function PlayerModal() {
             {mediaType === 'tv' && seasons.length > 0 && (
               <button
                 type="button"
-                className={`glass-button kkm-toolbar-btn ${drawerOpen ? 'primary' : ''}`}
+                className={`glass-button kkm-toolbar-btn${drawerOpen ? ' is-active' : ''}`}
                 aria-expanded={drawerOpen}
                 onClick={() => setDrawerOpen((v) => !v)}
               >
@@ -220,10 +245,11 @@ export function PlayerModal() {
             <button
               type="button"
               className="glass-icon-btn"
-              aria-label={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+              aria-label={expanded ? 'Sair da tela cheia' : 'Tela cheia'}
+              aria-pressed={expanded}
               onClick={() => void toggleFullscreen()}
             >
-              {isFullscreen ? <Minimize size={19} /> : <Maximize size={19} />}
+              {expanded ? <Minimize size={19} /> : <Maximize size={19} />}
             </button>
             <button
               type="button"
@@ -240,7 +266,7 @@ export function PlayerModal() {
           <NativeVideoPlayer
             movieId={movieId}
             mediaType={mediaType}
-            title={movieTitle}
+            title={displayTitle}
             posterPath={posterPath}
             backdropPath={backdropPath}
             season={activeSeason}
@@ -248,6 +274,8 @@ export function PlayerModal() {
             episodeName={episodeInfo?.name}
             onBack={handleClose}
             containerRef={dialogRef}
+            isExpanded={expanded}
+            onToggleExpand={toggleFullscreen}
           />
 
           {mediaType === 'tv' && drawerOpen && (
