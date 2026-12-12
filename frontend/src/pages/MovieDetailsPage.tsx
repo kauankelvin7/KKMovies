@@ -144,7 +144,6 @@ const MovieDetailsPage: React.FC = () => {
         <button
           onClick={() => navigate(-1)}
           className="detail-back absolute left-4 md:left-8 z-20 glass-icon-btn bg-black/20 backdrop-blur-md"
-          style={{ top: 'calc(78px + env(safe-area-inset-top, 0px))' }}
           aria-label="Voltar"
         >
           <ChevronLeft className="w-6 h-6 text-white" />

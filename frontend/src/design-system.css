@@ -3128,3 +3128,19 @@ button:disabled {
   .shelf-rank-label { font-size: 28px; }
   .shelf-heading h2 { font-size: 16px; }
 }
+/* Header offset: fixed pill header height + top inset + breathing room.
+   Desktop: 16px top + 62px pill + 18px gap = 96px. Mobile: 10px + 54px + 8px = 72px. */
+:root {
+  --header-offset: 96px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-offset: 72px;
+  }
+}
+
+/* Back button on detail pages sits right below the header (tv.css overrides with top: 4vh) */
+.detail-back {
+  top: calc(var(--header-offset, 96px) + env(safe-area-inset-top, 0px));
+}
