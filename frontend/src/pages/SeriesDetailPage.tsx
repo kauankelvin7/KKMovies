@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Play, Star, Calendar, Clock, ChevronLeft, ChevronDown, Plus, Check, Tv, Film } from 'lucide-react';
-import { getSeriesDetails, getSeriesSeasonDetails, getSeriesVideos, getImageUrl, getBackdropUrl, getSeriesStreamingUrl } from '../services/movieService';
+import { getSeriesDetails, getSeriesSeasonDetails, getSeriesVideos, getBackdropUrl, getSeriesStreamingUrl } from '../services/movieService';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
 import { useLibraryStore } from '../store/useLibraryStore';
@@ -58,7 +58,8 @@ const SeriesDetailPage: React.FC = () => {
         const filtered = allSeasons.filter((s: Season) => s.season_number > 0 || s.episode_count > 0);
         setSeasons(filtered);
         
-        const firstSeason = filtered.find((s: Season) => s.season_number === (lastEp?.season ?? 1)) || filtered[0];
+        const lastSaved = getLastEpisode(Number(id));
+        const firstSeason = filtered.find((s: Season) => s.season_number === (lastSaved?.season ?? 1)) || filtered[0];
         if (firstSeason) setSelectedSeason(firstSeason.season_number);
         
         document.title = `${data.name || data.title || 'Série'} — KKMovies`;
@@ -71,7 +72,7 @@ const SeriesDetailPage: React.FC = () => {
       .catch(() => { if (!cancelled) setVideos([]); });
 
     return () => { cancelled = true; document.title = 'KKMovies — Seu cinema, do seu jeito'; };
-  }, [id, retry]);
+  }, [id, retry, getLastEpisode]);
 
   /* Ignore stale responses when switching seasons or series. */
   useEffect(() => {

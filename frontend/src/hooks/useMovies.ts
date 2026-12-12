@@ -40,7 +40,7 @@ export function useHomeMovies() {
     const failed = results.filter(result => result.status === 'rejected');
     if (failed.length) setError(failed.length === keys.length ? 'Não conseguimos atualizar o catálogo agora.' : 'Algumas seleções não puderam ser atualizadas.');
   }, []);
-  useEffect(() => { fetchAll(); return () => { generation.current++; }; }, [fetchAll]);
+  useEffect(() => { const gen = generation; fetchAll(); return () => { gen.current++; }; }, [fetchAll]);
   return { ...data, loading: pending.length > 0, pending, error, availabilityFiltered, refetch: fetchAll };
 }
 

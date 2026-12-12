@@ -75,7 +75,7 @@ function readCacheEntry<T>(key: string): { data: T; timestamp: number; stale: bo
       memCache.set(key, entry);
       return { data: entry.data, timestamp: entry.timestamp, stale: Date.now() - entry.timestamp >= ttl };
     }
-  } catch {}
+  } catch { /* ignore storage errors */ }
 
   return null;
 }
@@ -89,13 +89,13 @@ function setCache(key: string, data: unknown) {
     if (json.length < 500_000) {
       localStorage.setItem(LS_PREFIX + key, json);
     }
-  } catch {}
+  } catch { /* ignore storage errors */ }
 
   if (memCache.size > 200) {
     const oldest = [...memCache.entries()].sort((a, b) => a[1].timestamp - b[1].timestamp);
     for (let i = 0; i < 50; i++) {
       memCache.delete(oldest[i][0]);
-      try { localStorage.removeItem(LS_PREFIX + oldest[i][0]); } catch {}
+      try { localStorage.removeItem(LS_PREFIX + oldest[i][0]); } catch { /* ignore storage errors */ }
     }
   }
 }
@@ -135,7 +135,7 @@ export function clearApiCache() {
   try {
     const keys = Object.keys(localStorage).filter((k) => k.startsWith(LS_PREFIX));
     keys.forEach((k) => localStorage.removeItem(k));
-  } catch {}
+  } catch { /* ignore storage errors */ }
 }
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';

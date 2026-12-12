@@ -30,13 +30,14 @@ export function TVSidebar({
 
   useLayoutEffect(() => {
     if (!open) return;
+    const rail = railRef.current;
     const previous = document.activeElement as HTMLElement | null;
     (
-      railRef.current?.querySelector<HTMLElement>('[aria-current="page"]') ||
-      railRef.current?.querySelector<HTMLElement>('nav a')
+      rail?.querySelector<HTMLElement>('[aria-current="page"]') ||
+      rail?.querySelector<HTMLElement>('nav a')
     )?.focus();
     return () => {
-      if (previous?.isConnected && !railRef.current?.contains(previous)) {
+      if (previous?.isConnected && !rail?.contains(previous)) {
         previous.focus({ preventScroll: true });
       }
     };

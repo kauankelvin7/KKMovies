@@ -189,10 +189,11 @@ const CatalogPage: React.FC = () => {
         );
       } finally {
         // Only the latest in-flight request resets shared loading state
-        if (version !== requestVersion.current) return;
-        setLoading(false);
-        setLoadingMore(false);
-        loadingRef.current = false;
+        if (version === requestVersion.current) {
+          setLoading(false);
+          setLoadingMore(false);
+          loadingRef.current = false;
+        }
       }
     },
     [selectedGenre, selectedYear, minRating, sortBy, contentType, language],

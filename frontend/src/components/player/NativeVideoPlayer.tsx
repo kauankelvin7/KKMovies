@@ -82,6 +82,10 @@ export function NativeVideoPlayer({
   const [duration, setDuration] = useState(0);
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(() => preferencesService.get().volume);
+  const volumeRef = useRef(volume);
+  const mutedRef = useRef(muted);
+  volumeRef.current = volume;
+  mutedRef.current = muted;
   const [controlsVisible, setControlsVisible] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [cssExpanded, setCssExpanded] = useState(false);
@@ -175,8 +179,8 @@ export function NativeVideoPlayer({
       if (resumeAt > 5 && Number.isFinite(video.duration) && resumeAt < video.duration - 10) {
         video.currentTime = resumeAt;
       }
-      video.volume = volume;
-      video.muted = muted;
+      video.volume = volumeRef.current;
+      video.muted = mutedRef.current;
       video.play().catch(() => {});
     };
 

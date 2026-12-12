@@ -127,11 +127,6 @@ export const GlassModal: React.FC<GlassModalProps> = React.memo(({
 
   if (!portalRoot) return null;
 
-  const positionAlign =
-    position === 'bottom'
-      ? 'items-end md:items-center'
-      : 'items-center';
-
   return createPortal(
     <div
       className="z-[9995] p-4 md:p-8"

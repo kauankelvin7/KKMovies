@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Tv } from 'lucide-react';
 import { ContentCarousel } from '../components/ContentCarousel';
 import { CatalogCollections } from '../components/CatalogCollections';
 import { CatalogSpotlight } from '../components/CatalogSpotlight';

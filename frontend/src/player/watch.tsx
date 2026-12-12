@@ -11,6 +11,7 @@ import type { WatchTarget } from './policy';
 import './watch.css';
 import '../tv.css';
 
+// eslint-disable-next-line react-refresh/only-export-components
 function WatchPage() {
   const [online, setOnline] = useState(navigator.onLine);
   const [title, setTitle] = useState('Player KKMovies');
@@ -80,11 +81,13 @@ function WatchPage() {
     };
   }, []);
 
+  const targetId = target?.id;
+  const targetType = target?.type;
   useEffect(() => {
-    if (!target) return;
+    if (!targetId || !targetType) return;
     try {
       const saved = JSON.parse(sessionStorage.getItem('kkm-watch-title') || 'null');
-      if (saved?.id === target.id && saved?.type === target.type && typeof saved.title === 'string') {
+      if (saved?.id === targetId && saved?.type === targetType && typeof saved.title === 'string') {
         const name = saved.title.slice(0, 200);
         setTitle(name);
         document.title = `${name} — KKMovies`;
@@ -93,7 +96,7 @@ function WatchPage() {
     } catch {
       /* Playback also works when storage is unavailable. */
     }
-  }, [target?.id, target?.type]);
+  }, [targetId, targetType]);
 
   if (!target) {
     return (

@@ -55,7 +55,7 @@ export function useAppearance(): UseAppearance {
 
   const setMode = useCallback((next: AppearanceMode) => {
     setModeState(next);
-    try { localStorage.setItem(STORAGE_KEY, next); } catch {}
+    try { localStorage.setItem(STORAGE_KEY, next); } catch { /* ignore storage errors */ }
   }, []);
 
   const toggleTheme = useCallback(() => {

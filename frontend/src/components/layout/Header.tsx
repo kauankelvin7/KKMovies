@@ -15,12 +15,13 @@ export function Header() {
   useEffect(() => { closeMobileMenu(); }, [location.pathname, closeMobileMenu]);
   useEffect(() => {
     const el = dialog.current;
+    const triggerEl = trigger.current;
     if (!isMobileMenuOpen) { el?.close(); return; }
     const previous = document.body.style.overflow;
     el?.showModal(); document.body.style.overflow = 'hidden';
     const resize = () => { if (window.innerWidth >= 1024) closeMobileMenu(); };
     window.addEventListener('resize', resize);
-    return () => { el?.close(); document.body.style.overflow = previous; window.removeEventListener('resize', resize); trigger.current?.focus(); };
+    return () => { el?.close(); document.body.style.overflow = previous; window.removeEventListener('resize', resize); triggerEl?.focus(); };
   }, [isMobileMenuOpen, closeMobileMenu]);
   return <>
     <header className="site-header"><div className="site-header-inner">

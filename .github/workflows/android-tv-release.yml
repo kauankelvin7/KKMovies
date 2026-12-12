@@ -29,8 +29,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
       - name: Build frontend assets
         working-directory: frontend
@@ -54,13 +56,32 @@ jobs:
           cp res/drawable/tv_banner.png android/app/src/main/res/drawable/tv_banner.png
           # Remove default Java MainActivity if generated alongside Kotlin MainActivity
           rm -f android/app/src/main/java/com/kkmovies/tv/MainActivity.java
-          # Ensure Kotlin Android plugin is enabled in app/build.gradle
-          if ! grep -q "kotlin-android" android/app/build.gradle; then
-            sed -i "s/apply plugin: 'com.android.application'/apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'/" android/app/build.gradle
-          fi
-          if ! grep -q "kotlin-gradle-plugin" android/build.gradle; then
-            sed -i "s/dependencies {/dependencies {\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'/" android/build.gradle
-          fi
+          # Enable Kotlin Android plugin + align Java 17 / Kotlin 17 JVM target
+          node -e "
+            const fs = require('fs');
+            let rootGradle = fs.readFileSync('android/build.gradle', 'utf8');
+            if (!rootGradle.includes('kotlin-gradle-plugin')) {
+              rootGradle = rootGradle.replace(
+                /dependencies\s*\{/,
+                \"dependencies {\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'\"
+              );
+              fs.writeFileSync('android/build.gradle', rootGradle);
+            }
+            let appGradle = fs.readFileSync('android/app/build.gradle', 'utf8');
+            if (!appGradle.includes('kotlin-android')) {
+              appGradle = appGradle.replace(
+                /apply plugin:\s*'com\.android\.application'/,
+                \"apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'\"
+              );
+            }
+            if (!appGradle.includes('kotlinOptions')) {
+              appGradle = appGradle.replace(
+                /android\s*\{/,
+                \"android {\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions {\n        jvmTarget = '17'\n    }\"
+              );
+            }
+            fs.writeFileSync('android/app/build.gradle', appGradle);
+          "
 
       - name: Build APK (Signed Release if keystore secrets exist, else Debug fallback)
         working-directory: android-tv/android
@@ -73,7 +94,7 @@ jobs:
           chmod +x gradlew
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.keystore
-            ./gradlew assembleRelease \
+            ./gradlew assembleRelease --no-daemon \
               -Pandroid.injected.signing.store.file="$(pwd)/release.keystore" \
               -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
@@ -81,7 +102,7 @@ jobs:
             cp app/build/outputs/apk/release/app-release.apk ../../KKMovies-TV.apk
             rm -f release.keystore
           else
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug --no-daemon
             cp app/build/outputs/apk/debug/app-debug.apk ../../KKMovies-TV.apk
           fi
 
