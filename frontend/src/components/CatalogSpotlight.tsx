@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { getImageUrl } from '../services/movieService';
+import { getMovieTitle } from '../utils/helpers';
 import type { Movie } from '../types/movie';
 
 export function CatalogSpotlight({ movie, label = 'Escolha da curadoria' }: { movie?: Movie; label?: string }) {
   if (!movie?.backdrop_path) return null;
-  const title = movie.title || movie.name;
+  const title = getMovieTitle(movie);
   const year = (movie.release_date || movie.first_air_date || '').slice(0, 4);
 
   return (

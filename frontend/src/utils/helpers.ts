@@ -1,5 +1,14 @@
 /* KKMovies — Helper Utilities */
 
+import type { Movie } from '../types/movie';
+
+type TitledMedia = Partial<Pick<Movie, 'title' | 'name' | 'original_title' | 'original_name'>>;
+
+/** Best available display title for a movie or series. */
+export function getMovieTitle(m: TitledMedia | null | undefined): string {
+  return m?.title || m?.name || m?.original_title || m?.original_name || 'Sem título';
+}
+
 export function formatRuntime(minutes: number | undefined): string {
   if (!minutes) return '';
   const h = Math.floor(minutes / 60);

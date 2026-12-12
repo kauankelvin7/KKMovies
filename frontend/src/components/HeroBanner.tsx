@@ -5,6 +5,7 @@ import { getImageUrl, getStreamingUrl, getSeriesStreamingUrl } from '../services
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
 import { useLibraryStore } from '../store/useLibraryStore';
+import { getMovieTitle } from '../utils/helpers';
 import type { Movie } from '../types/movie';
 
 const SLIDE_DURATION_MS = 8000;
@@ -100,7 +101,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
   }
 
   const isTV = movie.media_type === 'tv';
-  const title = movie.title || movie.name || '';
+  const title = getMovieTitle(movie);
   const artClass = artFailed ? 'is-failed' : artLoaded ? 'is-loaded' : 'is-loading';
   const inList = watchlist.some((item) => item.id === movie.id && item.type === (isTV ? 'tv' : 'movie'));
   const lastEp = isTV ? getLastEpisode(movie.id) : null;
@@ -262,7 +263,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
                       <button
                         key={`${pick.id}-${active ? index : 'idle'}`}
                         className={`hero-bar ${active ? 'active' : ''}`}
-                        aria-label={`Mostrar ${pick.title || pick.name}`}
+                        aria-label={`Mostrar ${getMovieTitle(pick)}`}
                         aria-pressed={active}
                         onClick={() => setIndex(i)}
                       >

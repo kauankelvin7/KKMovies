@@ -8,6 +8,7 @@ import { ErrorMessage } from '../components/ui/ErrorBoundary';
 import { useDebounce } from '../hooks/useDebounce';
 import { useMovieSearch } from '../hooks/useMovies';
 import { searchHistoryService } from '../services/storageService';
+import { getMovieTitle } from '../utils/helpers';
 
 export default function SearchPage() {
   const location = useLocation();
@@ -32,7 +33,7 @@ export default function SearchPage() {
   const results = useMemo(() => {
     const items = movies.filter(movie => movie.vote_average >= rating);
     if (sort === 'rating') items.sort((a,b) => b.vote_average - a.vote_average);
-    if (sort === 'title') items.sort((a,b) => (a.title || a.name || '').localeCompare(b.title || b.name || '', 'pt-BR'));
+    if (sort === 'title') items.sort((a,b) => getMovieTitle(a).localeCompare(getMovieTitle(b), 'pt-BR'));
     if (sort === 'recent') items.sort((a,b) => (b.release_date || b.first_air_date || '').localeCompare(a.release_date || a.first_air_date || ''));
     return items;
   }, [movies, rating, sort]);

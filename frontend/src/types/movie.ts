@@ -30,6 +30,7 @@ export interface Movie {
   belongs_to_collection?: Collection | null;
   // Series / TV fields when media_type = 'tv'
   name?: string;
+  original_name?: string;
   first_air_date?: string;
   number_of_seasons?: number;
   number_of_episodes?: number;

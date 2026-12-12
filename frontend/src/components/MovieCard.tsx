@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Plus, Check, Info, Film } from 'lucide-react';
 import { getImageUrl, getStreamingUrl, getSeriesStreamingUrl } from '../services/movieService';
-import { getYear, isNewRelease } from '../utils/helpers';
+import { getMovieTitle, getYear, isNewRelease } from '../utils/helpers';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
@@ -74,7 +74,7 @@ const MovieCard: React.FC<Props> = ({
 
   const handlePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const title = movie.title || movie.name || '';
+    const title = getMovieTitle(movie);
     if (isSeries) {
       const lastEp = getLastEpisode(movie.id);
       const season = movie.season ?? lastEp?.season ?? 1;
@@ -111,7 +111,7 @@ const MovieCard: React.FC<Props> = ({
     const added = toggleWatchlist({
       id: movie.id,
       type: mediaType,
-      title: movie.title || movie.name || '',
+      title: getMovieTitle(movie),
       posterPath: movie.poster_path,
       backdropPath: movie.backdrop_path,
       voteAverage: movie.vote_average,
@@ -141,7 +141,7 @@ const MovieCard: React.FC<Props> = ({
     return null;
   })();
 
-  const displayTitle = movie.title || movie.name || '';
+  const displayTitle = getMovieTitle(movie);
   const year = getYear(movie.release_date || movie.first_air_date || '');
 
   return (
