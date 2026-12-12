@@ -1,0 +1,99 @@
+name: Android TV Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build & Release KKMovies-TV.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build frontend assets
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Prepare Capacitor Android TV project
+        working-directory: android-tv
+        run: |
+          npm install --no-audit --no-fund
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          mkdir -p android/app/src/main/java/com/kkmovies/tv
+          mkdir -p android/app/src/main/res/drawable
+          cp KKMoviesWebViewClient.kt android/app/src/main/java/com/kkmovies/tv/KKMoviesWebViewClient.kt
+          cp MainActivity.kt android/app/src/main/java/com/kkmovies/tv/MainActivity.kt
+          cp AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp res/drawable/tv_banner.png android/app/src/main/res/drawable/tv_banner.png
+          # Remove default Java MainActivity if generated alongside Kotlin MainActivity
+          rm -f android/app/src/main/java/com/kkmovies/tv/MainActivity.java
+          # Ensure Kotlin Android plugin is enabled in app/build.gradle
+          if ! grep -q "kotlin-android" android/app/build.gradle; then
+            sed -i "s/apply plugin: 'com.android.application'/apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'/" android/app/build.gradle
+          fi
+          if ! grep -q "kotlin-gradle-plugin" android/build.gradle; then
+            sed -i "s/dependencies {/dependencies {\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'/" android/build.gradle
+          fi
+
+      - name: Build APK (Signed Release if keystore secrets exist, else Debug fallback)
+        working-directory: android-tv/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.keystore
+            ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file="$(pwd)/release.keystore" \
+              -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+            cp app/build/outputs/apk/release/app-release.apk ../../KKMovies-TV.apk
+            rm -f release.keystore
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../../KKMovies-TV.apk
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KKMovies-TV-apk
+          path: KKMovies-TV.apk
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: KKMovies-TV.apk
+          generate_release_notes: true

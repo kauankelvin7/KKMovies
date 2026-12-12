@@ -1,5 +1,5 @@
-// Optional Capacitor configuration for packaging KKMovies as an Android TV / Fire TV / Google TV app
-// with native WebView network-level ad blocking (no iframe sandbox required).
+// Capacitor configuration for KKMovies Android TV / Fire TV / Google TV app
+// Loads the production Vercel deployment directly so updates arrive instantly without reinstalling the APK.
 const config = {
   appId: 'com.kkmovies.tv',
   appName: 'KKMovies',
@@ -10,8 +10,9 @@ const config = {
     webContentsDebuggingEnabled: false,
   },
   server: {
+    url: 'https://kkmoviesonline.vercel.app',
     androidScheme: 'https',
-    // For remote API deployments, set VITE_API_URL in frontend/.env.production before building.
+    cleartext: false,
   },
 };
 
