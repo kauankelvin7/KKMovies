@@ -6,6 +6,8 @@
 import api from './api';
 import type { Movie, Genre, Credits, Video, TMDBResponse } from '../types/movie';
 import axios from 'axios';
+import localChannelsSnapshot from '../data/liveChannels.json';
+import { sanitizeLiveEmbedUrl } from '../player/policy';
 
 
 /* ---- Dual-Layer Cache ---- */
@@ -366,15 +368,177 @@ export interface LiveCategory {
   count?: number;
 }
 
-export async function getLiveChannels(params?: { q?: string; genre?: string; limit?: number }): Promise<{ items: LiveChannel[]; total: number; unavailable?: boolean }> {
-  const { data } = await api.get('/api/streaming/channels', { params });
-  return { items: Array.isArray(data?.items) ? data.items : [], total: Number(data?.total || 0), unavailable: Boolean(data?.unavailable) };
+const ADULT_CHANNEL_RE = /^(?:adulto|adult|xxx|18\+)$|\bxxx\b/i;
+const ADULT_CHANNEL_NAME_RE = /\b(?:sexy\s*hot|playboy|venus|sextreme|hustler|private|penthouse|xxx)\b/i;
+const CHANNEL_CATEGORY_PRIORITY = [
+  'canais abertos',
+  'esportes',
+  'filmes',
+  'séries',
+  'series',
+  'notícias',
+  'noticias',
+  'variedades',
+  'documentários',
+  'infantil',
+  'desenhos',
+  '24 horas',
+];
+
+function sortLiveCategories(categories: LiveCategory[]): LiveCategory[] {
+  return [...categories]
+    .filter((c) => c.name && !ADULT_CHANNEL_RE.test(c.name))
+    .sort((a, b) => {
+      const ia = CHANNEL_CATEGORY_PRIORITY.indexOf(a.name.toLowerCase());
+      const ib = CHANNEL_CATEGORY_PRIORITY.indexOf(b.name.toLowerCase());
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.name.localeCompare(b.name, 'pt-BR');
+    });
 }
 
-export async function getChannelCategories(): Promise<{ categories: LiveCategory[]; unavailable?: boolean }> {
-  const { data } = await api.get('/api/streaming/channel-categories');
-  return { categories: Array.isArray(data?.categories) ? data.categories : [], unavailable: Boolean(data?.unavailable) };
+function normalizeRawChannels(raw: unknown): LiveChannel[] {
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === 'object'
+      ? ((raw as Record<string, unknown>).items as unknown[]) ||
+        ((raw as Record<string, unknown>).data as unknown[]) ||
+        ((raw as Record<string, unknown>).channels as unknown[]) ||
+        []
+      : [];
+  if (!Array.isArray(list)) return [];
+
+  const out: LiveChannel[] = [];
+  for (let i = 0; i < list.length; i++) {
+    const entry = list[i] as Record<string, unknown> | null;
+    if (!entry || typeof entry !== 'object' || entry.is_active === false) continue;
+    const category = String(entry.category || entry.genre || 'Geral').trim() || 'Geral';
+    const name = String(entry.name || entry.title || `Canal ${i + 1}`).trim();
+    if (!name || ADULT_CHANNEL_RE.test(category) || ADULT_CHANNEL_NAME_RE.test(name)) continue;
+
+    const rawUrl = String(entry.streamUrl || entry.embed_url || entry.url || entry.embed || '').trim();
+    const streamUrl = sanitizeLiveEmbedUrl(rawUrl);
+    if (!streamUrl) continue;
+
+    const rawLogo = entry.logo ?? entry.logo_url ?? entry.image ?? null;
+    const logo = typeof rawLogo === 'string' && /^https?:\/\//i.test(rawLogo.trim()) ? rawLogo.trim() : null;
+    const id = String(entry.id || `ch-${i + 1}`).trim();
+    out.push({ id, name, logo, category, streamUrl });
+  }
+  return out;
 }
+
+function deriveCategoriesFromChannels(channels: LiveChannel[]): LiveCategory[] {
+  const counts = new Map<string, number>();
+  for (const ch of channels) {
+    if (!ch.category || ADULT_CHANNEL_RE.test(ch.category)) continue;
+    counts.set(ch.category, (counts.get(ch.category) || 0) + 1);
+  }
+  const list: LiveCategory[] = Array.from(counts.entries()).map(([name, count]) => ({
+    id: name.toLowerCase(),
+    name,
+    count,
+  }));
+  return sortLiveCategories(list);
+}
+
+let cachedAllChannels: { items: LiveChannel[]; expiresAt: number } | null = null;
+let inflightAllChannels: Promise<LiveChannel[]> | null = null;
+
+async function loadAllLiveChannels(forceRefresh = false): Promise<LiveChannel[]> {
+  if (!forceRefresh && cachedAllChannels && cachedAllChannels.expiresAt > Date.now()) {
+    return cachedAllChannels.items;
+  }
+  if (!forceRefresh && inflightAllChannels) return inflightAllChannels;
+
+  const task = (async (): Promise<LiveChannel[]> => {
+    // Layer 1: Backend / Serverless API
+    try {
+      const { data } = await api.get('/api/streaming/channels', { timeout: 4500 });
+      if (!data?.unavailable) {
+        const items = normalizeRawChannels(data);
+        if (items.length > 0) {
+          cachedAllChannels = { items, expiresAt: Date.now() + 5 * 60_000 };
+          return items;
+        }
+      }
+    } catch {
+      /* Proceed to Layer 2 */
+    }
+
+    // Layer 2: Direct browser fetch from residential IP
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        const res = await fetch('https://warezcdn.sbs/lista?category=canais&format=json', {
+          signal: controller.signal,
+        });
+        if (res.ok) {
+          const json = await res.json();
+          const items = normalizeRawChannels(json);
+          if (items.length > 0) {
+            cachedAllChannels = { items, expiresAt: Date.now() + 5 * 60_000 };
+            return items;
+          }
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch {
+      /* Proceed to Layer 3 (CORS or network error) */
+    }
+
+    // Layer 3: Bundled local snapshot (always available offline/serverless)
+    const fallbackItems = normalizeRawChannels(localChannelsSnapshot);
+    cachedAllChannels = { items: fallbackItems, expiresAt: Date.now() + 5 * 60_000 };
+    return fallbackItems;
+  })();
+
+  inflightAllChannels = task;
+  try {
+    return await task;
+  } finally {
+    inflightAllChannels = null;
+  }
+}
+
+export function invalidateLiveChannelsCache() {
+  cachedAllChannels = null;
+}
+
+export async function getLiveChannels(params?: { q?: string; genre?: string; limit?: number; forceRefresh?: boolean }): Promise<{ items: LiveChannel[]; total: number; unavailable?: boolean }> {
+  let items = await loadAllLiveChannels(Boolean(params?.forceRefresh));
+  if (params?.genre) {
+    const g = params.genre.trim().toLowerCase();
+    items = items.filter((c) => c.category.toLowerCase() === g || c.category.toLowerCase().includes(g));
+  }
+  if (params?.q) {
+    const needle = params.q.trim().toLowerCase();
+    items = items.filter((c) => c.name.toLowerCase().includes(needle) || c.category.toLowerCase().includes(needle));
+  }
+  const total = items.length;
+  if (params?.limit && params.limit > 0) {
+    items = items.slice(0, params.limit);
+  }
+  return { items, total, unavailable: false };
+}
+
+export async function getLiveChannelCategories(forceRefresh = false): Promise<{ categories: LiveCategory[]; unavailable?: boolean }> {
+  try {
+    const { data } = await api.get('/api/streaming/channel-categories', { timeout: 3500 });
+    if (!data?.unavailable && Array.isArray(data?.categories) && data.categories.length > 0) {
+      return { categories: sortLiveCategories(data.categories), unavailable: false };
+    }
+  } catch {
+    /* Fall back to deriving categories from the 3-layer channel catalog */
+  }
+  const channels = await loadAllLiveChannels(forceRefresh);
+  return { categories: deriveCategoriesFromChannels(channels), unavailable: false };
+}
+
+export const getChannelCategories = getLiveChannelCategories;
 
 export async function getLiveEvents(params?: { sport?: string; status?: string; q?: string; limit?: number }): Promise<{ items: LiveEvent[]; total: number; unavailable?: boolean }> {
   const { data } = await api.get('/api/streaming/events', { params });

@@ -1,0 +1,2207 @@
+[
+  {
+    "id": "ae",
+    "name": "A&E",
+    "logo_url": "https://warezcdn.sbs/img/ae.png",
+    "embed_url": "https://warezcdn.sbs/canal/ae",
+    "category": "Variedades"
+  },
+  {
+    "id": "afazenda",
+    "name": "A Fazenda",
+    "logo_url": "https://warezcdn.sbs/img/afazenda.png",
+    "embed_url": "https://warezcdn.sbs/canal/afazenda",
+    "category": "Realitys"
+  },
+  {
+    "id": "afazenda2",
+    "name": "A Fazenda 2",
+    "logo_url": "https://warezcdn.sbs/img/afazenda2.png",
+    "embed_url": "https://warezcdn.sbs/canal/afazenda2",
+    "category": "Realitys"
+  },
+  {
+    "id": "afazenda3",
+    "name": "A Fazenda 3",
+    "logo_url": "https://warezcdn.sbs/img/afazenda3.png",
+    "embed_url": "https://warezcdn.sbs/canal/afazenda3",
+    "category": "Realitys"
+  },
+  {
+    "id": "afazenda4",
+    "name": "A Fazenda 4",
+    "logo_url": "https://warezcdn.sbs/img/afazenda4.png",
+    "embed_url": "https://warezcdn.sbs/canal/afazenda4",
+    "category": "Realitys"
+  },
+  {
+    "id": "afazenda5",
+    "name": "A Fazenda 5",
+    "logo_url": "https://warezcdn.sbs/img/afazenda5.png",
+    "embed_url": "https://warezcdn.sbs/canal/afazenda5",
+    "category": "Realitys"
+  },
+  {
+    "id": "afazenda6",
+    "name": "A Fazenda 6",
+    "logo_url": "https://warezcdn.sbs/img/afazenda6.png",
+    "embed_url": "https://warezcdn.sbs/canal/afazenda6",
+    "category": "Realitys"
+  },
+  {
+    "id": "afazenda7",
+    "name": "A Fazenda 7",
+    "logo_url": "https://warezcdn.sbs/img/afazenda7.png",
+    "embed_url": "https://warezcdn.sbs/canal/afazenda7",
+    "category": "Realitys"
+  },
+  {
+    "id": "agrocanal",
+    "name": "Agro Canal",
+    "logo_url": "https://warezcdn.sbs/img/agrocanal.png",
+    "embed_url": "https://warezcdn.sbs/canal/agrocanal",
+    "category": "Variedades"
+  },
+  {
+    "id": "agromais",
+    "name": "Agro Mais",
+    "logo_url": "https://warezcdn.sbs/img/agromais.png",
+    "embed_url": "https://warezcdn.sbs/canal/agromais",
+    "category": "Variedades"
+  },
+  {
+    "id": "agtv",
+    "name": "AG TV",
+    "logo_url": "https://warezcdn.sbs/img/agtv.png",
+    "embed_url": "https://warezcdn.sbs/canal/agtv",
+    "category": "Variedades"
+  },
+  {
+    "id": "amazonsat",
+    "name": "Amazon Sat",
+    "logo_url": "https://warezcdn.sbs/img/amazonsat.png",
+    "embed_url": "https://warezcdn.sbs/canal/amazonsat",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "amc",
+    "name": "amc",
+    "logo_url": "https://warezcdn.sbs/img/amc.png",
+    "embed_url": "https://warezcdn.sbs/canal/amc",
+    "category": "Séries"
+  },
+  {
+    "id": "animalplanet",
+    "name": "Animal Planet",
+    "logo_url": "https://warezcdn.sbs/img/animalplanet.png",
+    "embed_url": "https://warezcdn.sbs/canal/animalplanet",
+    "category": "Séries"
+  },
+  {
+    "id": "animetv",
+    "name": "AnimeTV",
+    "logo_url": "https://warezcdn.sbs/img/animetv.png",
+    "embed_url": "https://warezcdn.sbs/canal/animetv",
+    "category": "Variedades"
+  },
+  {
+    "id": "appletv",
+    "name": "Apple TV",
+    "logo_url": "https://warezcdn.sbs/img/appletv.png",
+    "embed_url": "https://warezcdn.sbs/canal/appletv",
+    "category": "Esportes"
+  },
+  {
+    "id": "appletv2",
+    "name": "Apple TV 2",
+    "logo_url": "https://warezcdn.sbs/img/appletv2.png",
+    "embed_url": "https://warezcdn.sbs/canal/appletv2",
+    "category": "Esportes"
+  },
+  {
+    "id": "appletv3",
+    "name": "Apple TV 3",
+    "logo_url": "https://warezcdn.sbs/img/appletv3.png",
+    "embed_url": "https://warezcdn.sbs/canal/appletv3",
+    "category": "Esportes"
+  },
+  {
+    "id": "appletv4",
+    "name": "Apple TV 4",
+    "logo_url": "https://warezcdn.sbs/img/appletv4.png",
+    "embed_url": "https://warezcdn.sbs/canal/appletv4",
+    "category": "Esportes"
+  },
+  {
+    "id": "appletv5",
+    "name": "Apple TV 5",
+    "logo_url": "https://warezcdn.sbs/img/appletv5.png",
+    "embed_url": "https://warezcdn.sbs/canal/appletv5",
+    "category": "Esportes"
+  },
+  {
+    "id": "appletv6",
+    "name": "Apple TV 6",
+    "logo_url": "https://warezcdn.sbs/img/appletv6.png",
+    "embed_url": "https://warezcdn.sbs/canal/appletv6",
+    "category": "Esportes"
+  },
+  {
+    "id": "argentinanews",
+    "name": "Argentina News (ES)",
+    "logo_url": "https://warezcdn.sbs/img/argentinanews.png",
+    "embed_url": "https://warezcdn.sbs/canal/argentinanews",
+    "category": "Notícias"
+  },
+  {
+    "id": "arte1",
+    "name": "Arte1",
+    "logo_url": "https://warezcdn.sbs/img/arte1.png",
+    "embed_url": "https://warezcdn.sbs/canal/arte1",
+    "category": "Variedades"
+  },
+  {
+    "id": "assimeportugal",
+    "name": "Assim é Portugal (PT)",
+    "logo_url": "https://warezcdn.sbs/img/assimeportugal.png",
+    "embed_url": "https://warezcdn.sbs/canal/assimeportugal",
+    "category": "Variedades"
+  },
+  {
+    "id": "axn",
+    "name": "AXN",
+    "logo_url": "https://warezcdn.sbs/img/axn.png",
+    "embed_url": "https://warezcdn.sbs/canal/axn",
+    "category": "Séries"
+  },
+  {
+    "id": "bandba",
+    "name": "Band BA",
+    "logo_url": "https://warezcdn.sbs/img/bandba.png",
+    "embed_url": "https://warezcdn.sbs/canal/bandba",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "bandmg",
+    "name": "Band MG",
+    "logo_url": "https://warezcdn.sbs/img/bandmg.png",
+    "embed_url": "https://warezcdn.sbs/canal/bandmg",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "bandnews",
+    "name": "Band News",
+    "logo_url": "https://warezcdn.sbs/img/bandnews.png",
+    "embed_url": "https://warezcdn.sbs/canal/bandnews",
+    "category": "Notícias"
+  },
+  {
+    "id": "bandpa",
+    "name": "Band PA",
+    "logo_url": "https://warezcdn.sbs/img/bandpa.png",
+    "embed_url": "https://warezcdn.sbs/canal/bandpa",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "bandpb",
+    "name": "Band PB",
+    "logo_url": "https://warezcdn.sbs/img/bandpb.png",
+    "embed_url": "https://warezcdn.sbs/canal/bandpb",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "bandpe",
+    "name": "Band PE",
+    "logo_url": "https://warezcdn.sbs/img/bandpe.png",
+    "embed_url": "https://warezcdn.sbs/canal/bandpe",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "bandsp",
+    "name": "Band SP",
+    "logo_url": "https://warezcdn.sbs/img/bandsp.png",
+    "embed_url": "https://warezcdn.sbs/canal/bandsp",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "bandsports",
+    "name": "Band Sports",
+    "logo_url": "https://warezcdn.sbs/img/bandsports.png",
+    "embed_url": "https://warezcdn.sbs/canal/bandsports",
+    "category": "Esportes"
+  },
+  {
+    "id": "bis",
+    "name": "Bis",
+    "logo_url": "https://warezcdn.sbs/img/bis.png",
+    "embed_url": "https://warezcdn.sbs/canal/bis",
+    "category": "Variedades"
+  },
+  {
+    "id": "bloomberg",
+    "name": "Bloomberg",
+    "logo_url": "https://warezcdn.sbs/img/bloomberg.png",
+    "embed_url": "https://warezcdn.sbs/canal/bloomberg",
+    "category": "Notícias"
+  },
+  {
+    "id": "canal11",
+    "name": "Canal 11 (PT)",
+    "logo_url": "https://warezcdn.sbs/img/canal11.png",
+    "embed_url": "https://warezcdn.sbs/canal/canal11",
+    "category": "Esportes"
+  },
+  {
+    "id": "canalbrasil",
+    "name": "Canal Brasil",
+    "logo_url": "https://warezcdn.sbs/img/canalbrasil.png",
+    "embed_url": "https://warezcdn.sbs/canal/canalbrasil",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "canale",
+    "name": "Canal E!",
+    "logo_url": "https://warezcdn.sbs/img/canale.png",
+    "embed_url": "https://warezcdn.sbs/canal/canale",
+    "category": "Variedades"
+  },
+  {
+    "id": "canalgoat",
+    "name": "Canal Goat",
+    "logo_url": "https://warezcdn.sbs/img/canalgoat.png",
+    "embed_url": "https://warezcdn.sbs/canal/canalgoat",
+    "category": "Esportes"
+  },
+  {
+    "id": "canalgoat2",
+    "name": "Canal Goat 2",
+    "logo_url": "https://warezcdn.sbs/img/canalgoat2.png",
+    "embed_url": "https://warezcdn.sbs/canal/canalgoat2",
+    "category": "Esportes"
+  },
+  {
+    "id": "canalgoat3",
+    "name": "Canal Goat 3",
+    "logo_url": "https://warezcdn.sbs/img/canalgoat3.png",
+    "embed_url": "https://warezcdn.sbs/canal/canalgoat3",
+    "category": "Esportes"
+  },
+  {
+    "id": "canalgov",
+    "name": "Canal Gov",
+    "logo_url": "https://warezcdn.sbs/img/canalgov.png",
+    "embed_url": "https://warezcdn.sbs/canal/canalgov",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "canaloff",
+    "name": "Canal Off",
+    "logo_url": "https://warezcdn.sbs/img/canaloff.png",
+    "embed_url": "https://warezcdn.sbs/canal/canaloff",
+    "category": "Variedades"
+  },
+  {
+    "id": "canalrural",
+    "name": "Canal Rural",
+    "logo_url": "https://warezcdn.sbs/img/canalrural.png",
+    "embed_url": "https://warezcdn.sbs/canal/canalrural",
+    "category": "Variedades"
+  },
+  {
+    "id": "canaluol",
+    "name": "Canal UOL",
+    "logo_url": "https://warezcdn.sbs/img/canaluol.png",
+    "embed_url": "https://warezcdn.sbs/canal/canaluol",
+    "category": "Variedades"
+  },
+  {
+    "id": "cancao-nova",
+    "name": "Cancao Nova",
+    "logo_url": "https://warezcdn.sbs/img/cancao-nova.png",
+    "embed_url": "https://warezcdn.sbs/canal/cancao-nova",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "cartoonito",
+    "name": "Cartoonito",
+    "logo_url": "https://warezcdn.sbs/img/cartoonito.png",
+    "embed_url": "https://warezcdn.sbs/canal/cartoonito",
+    "category": "Infantil"
+  },
+  {
+    "id": "cartoonnetwork",
+    "name": "Cartoon Network",
+    "logo_url": "https://warezcdn.sbs/img/cartoonnetwork.png",
+    "embed_url": "https://warezcdn.sbs/canal/cartoonnetwork",
+    "category": "Infantil"
+  },
+  {
+    "id": "cazetv",
+    "name": "Cazé TV",
+    "logo_url": "https://warezcdn.sbs/img/cazetv.png",
+    "embed_url": "https://warezcdn.sbs/canal/cazetv",
+    "category": "Esportes"
+  },
+  {
+    "id": "cazetv2",
+    "name": "Cazé TV 2",
+    "logo_url": "https://warezcdn.sbs/img/cazetv2.png",
+    "embed_url": "https://warezcdn.sbs/canal/cazetv2",
+    "category": "Esportes"
+  },
+  {
+    "id": "cazetv3",
+    "name": "Cazé TV 3",
+    "logo_url": "https://warezcdn.sbs/img/cazetv3.png",
+    "embed_url": "https://warezcdn.sbs/canal/cazetv3",
+    "category": "Esportes"
+  },
+  {
+    "id": "cazetv4",
+    "name": "Cazé TV 4",
+    "logo_url": "https://warezcdn.sbs/img/cazetv4.png",
+    "embed_url": "https://warezcdn.sbs/canal/cazetv4",
+    "category": "Esportes"
+  },
+  {
+    "id": "cazetv5",
+    "name": "Cazé TV 5",
+    "logo_url": "https://warezcdn.sbs/img/cazetv5.png",
+    "embed_url": "https://warezcdn.sbs/canal/cazetv5",
+    "category": "Esportes"
+  },
+  {
+    "id": "cinemax",
+    "name": "Cinemax",
+    "logo_url": "https://warezcdn.sbs/img/cinemax.png",
+    "embed_url": "https://warezcdn.sbs/canal/cinemax",
+    "category": "Filmes"
+  },
+  {
+    "id": "cnnbrasil",
+    "name": "CNN Brasil",
+    "logo_url": "https://warezcdn.sbs/img/cnnbrasil.png",
+    "embed_url": "https://warezcdn.sbs/canal/cnnbrasil",
+    "category": "Notícias"
+  },
+  {
+    "id": "cnnbrasilmoney",
+    "name": "CNN Brasil Money",
+    "logo_url": "https://warezcdn.sbs/img/cnnbrasilmoney.png",
+    "embed_url": "https://warezcdn.sbs/canal/cnnbrasilmoney",
+    "category": "Notícias"
+  },
+  {
+    "id": "cnnportugal",
+    "name": "CNN Portugal (PT)",
+    "logo_url": "https://warezcdn.sbs/img/cnnportugal.png",
+    "embed_url": "https://warezcdn.sbs/canal/cnnportugal",
+    "category": "Notícias"
+  },
+  {
+    "id": "combate",
+    "name": "Combate",
+    "logo_url": "https://warezcdn.sbs/img/combate.png",
+    "embed_url": "https://warezcdn.sbs/canal/combate",
+    "category": "Esportes"
+  },
+  {
+    "id": "combrasiltv",
+    "name": "Com Brasil TV",
+    "logo_url": "https://warezcdn.sbs/img/combrasiltv.png",
+    "embed_url": "https://warezcdn.sbs/canal/combrasiltv",
+    "category": "Variedades"
+  },
+  {
+    "id": "cuaima",
+    "name": "Cuaima (ES)",
+    "logo_url": "https://warezcdn.sbs/img/cuaima.png",
+    "embed_url": "https://warezcdn.sbs/canal/cuaima",
+    "category": "Variedades"
+  },
+  {
+    "id": "cultura-brasil",
+    "name": "Cultura Brasil",
+    "logo_url": "https://warezcdn.sbs/img/cultura-brasil.png",
+    "embed_url": "https://warezcdn.sbs/canal/cultura-brasil",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "cultura-fm",
+    "name": "Cultura FM",
+    "logo_url": "https://warezcdn.sbs/img/cultura-fm.png",
+    "embed_url": "https://warezcdn.sbs/canal/cultura-fm",
+    "category": "Variedades"
+  },
+  {
+    "id": "curta",
+    "name": "Curta!",
+    "logo_url": "https://warezcdn.sbs/img/curta.png",
+    "embed_url": "https://warezcdn.sbs/canal/curta",
+    "category": "Variedades"
+  },
+  {
+    "id": "dazn",
+    "name": "Dazn",
+    "logo_url": "https://warezcdn.sbs/img/dazn.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn",
+    "category": "Esportes"
+  },
+  {
+    "id": "dazn2",
+    "name": "Dazn 2",
+    "logo_url": "https://warezcdn.sbs/img/dazn2.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn2",
+    "category": "Esportes"
+  },
+  {
+    "id": "dazn3",
+    "name": "Dazn 3",
+    "logo_url": "https://warezcdn.sbs/img/dazn3.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn3",
+    "category": "Esportes"
+  },
+  {
+    "id": "dazn4",
+    "name": "Dazn 4",
+    "logo_url": "https://warezcdn.sbs/img/dazn4.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn4",
+    "category": "Esportes"
+  },
+  {
+    "id": "dazn5",
+    "name": "Dazn 5",
+    "logo_url": "https://warezcdn.sbs/img/dazn5.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn5",
+    "category": "Esportes"
+  },
+  {
+    "id": "dazn6",
+    "name": "Dazn 6",
+    "logo_url": "https://warezcdn.sbs/img/dazn6.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn6",
+    "category": "Esportes"
+  },
+  {
+    "id": "dazn7",
+    "name": "Dazn 7",
+    "logo_url": "https://warezcdn.sbs/img/dazn7.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn7",
+    "category": "Esportes"
+  },
+  {
+    "id": "dazn8",
+    "name": "Dazn 8",
+    "logo_url": "https://warezcdn.sbs/img/dazn8.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn8",
+    "category": "Esportes"
+  },
+  {
+    "id": "dazn9",
+    "name": "Dazn 9",
+    "logo_url": "https://warezcdn.sbs/img/dazn9.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn9",
+    "category": "Esportes"
+  },
+  {
+    "id": "dazn10",
+    "name": "Dazn 10",
+    "logo_url": "https://warezcdn.sbs/img/dazn10.png",
+    "embed_url": "https://warezcdn.sbs/canal/dazn10",
+    "category": "Esportes"
+  },
+  {
+    "id": "discoverychannel",
+    "name": "Discovery Channel",
+    "logo_url": "https://warezcdn.sbs/img/discoverychannel.png",
+    "embed_url": "https://warezcdn.sbs/canal/discoverychannel",
+    "category": "Variedades"
+  },
+  {
+    "id": "discoveryheh",
+    "name": "Discovery Home & Health",
+    "logo_url": "https://warezcdn.sbs/img/discoveryheh.png",
+    "embed_url": "https://warezcdn.sbs/canal/discoveryheh",
+    "category": "Variedades"
+  },
+  {
+    "id": "discoveryid",
+    "name": "Discovery ID",
+    "logo_url": "https://warezcdn.sbs/img/discoveryid.png",
+    "embed_url": "https://warezcdn.sbs/canal/discoveryid",
+    "category": "Documentários"
+  },
+  {
+    "id": "discoverykids",
+    "name": "Discovery Kids",
+    "logo_url": "https://warezcdn.sbs/img/discoverykids.png",
+    "embed_url": "https://warezcdn.sbs/canal/discoverykids",
+    "category": "Infantil"
+  },
+  {
+    "id": "discoveryscience",
+    "name": "Discovery Science",
+    "logo_url": "https://warezcdn.sbs/img/discoveryscience.png",
+    "embed_url": "https://warezcdn.sbs/canal/discoveryscience",
+    "category": "Variedades"
+  },
+  {
+    "id": "discoverytheater",
+    "name": "Discovery Theater",
+    "logo_url": "https://warezcdn.sbs/img/discoverytheater.png",
+    "embed_url": "https://warezcdn.sbs/canal/discoverytheater",
+    "category": "Variedades"
+  },
+  {
+    "id": "discoveryturbo",
+    "name": "Discovery Turbo",
+    "logo_url": "https://warezcdn.sbs/img/discoveryturbo.png",
+    "embed_url": "https://warezcdn.sbs/canal/discoveryturbo",
+    "category": "Variedades"
+  },
+  {
+    "id": "discoveryworld",
+    "name": "Discovery World",
+    "logo_url": "https://warezcdn.sbs/img/discoveryworld.png",
+    "embed_url": "https://warezcdn.sbs/canal/discoveryworld",
+    "category": "Variedades"
+  },
+  {
+    "id": "disneyplus1",
+    "name": "Disney +",
+    "logo_url": "https://warezcdn.sbs/img/disneyplus1.png",
+    "embed_url": "https://warezcdn.sbs/canal/disneyplus1",
+    "category": "Esportes"
+  },
+  {
+    "id": "disneyplus2",
+    "name": "Disney+ 2",
+    "logo_url": "https://warezcdn.sbs/img/disneyplus2.png",
+    "embed_url": "https://warezcdn.sbs/canal/disneyplus2",
+    "category": "Esportes"
+  },
+  {
+    "id": "disneyplus3",
+    "name": "Disney+ 3",
+    "logo_url": "https://warezcdn.sbs/img/disneyplus3.png",
+    "embed_url": "https://warezcdn.sbs/canal/disneyplus3",
+    "category": "Esportes"
+  },
+  {
+    "id": "disneyplus4",
+    "name": "Disney+ 4",
+    "logo_url": "https://warezcdn.sbs/img/disneyplus4.png",
+    "embed_url": "https://warezcdn.sbs/canal/disneyplus4",
+    "category": "Esportes"
+  },
+  {
+    "id": "disneyplus5",
+    "name": "Disney+ 5",
+    "logo_url": "https://warezcdn.sbs/img/disneyplus5.png",
+    "embed_url": "https://warezcdn.sbs/canal/disneyplus5",
+    "category": "Esportes"
+  },
+  {
+    "id": "disneyplus6",
+    "name": "Disney+ 6",
+    "logo_url": "https://warezcdn.sbs/img/disneyplus6.png",
+    "embed_url": "https://warezcdn.sbs/canal/disneyplus6",
+    "category": "Esportes"
+  },
+  {
+    "id": "disneyplus7",
+    "name": "Disney+ 7",
+    "logo_url": "https://warezcdn.sbs/img/disneyplus7.png",
+    "embed_url": "https://warezcdn.sbs/canal/disneyplus7",
+    "category": "Esportes"
+  },
+  {
+    "id": "disneyplus8",
+    "name": "Disney+ 8",
+    "logo_url": "https://warezcdn.sbs/img/disneyplus8.png",
+    "embed_url": "https://warezcdn.sbs/canal/disneyplus8",
+    "category": "Esportes"
+  },
+  {
+    "id": "dreamworks",
+    "name": "DreamWorks",
+    "logo_url": "https://warezcdn.sbs/img/dreamworks.png",
+    "embed_url": "https://warezcdn.sbs/canal/dreamworks",
+    "category": "Desenhos"
+  },
+  {
+    "id": "dsports",
+    "name": "DSports (ES)",
+    "logo_url": "https://warezcdn.sbs/img/dsports.png",
+    "embed_url": "https://warezcdn.sbs/canal/dsports",
+    "category": "Esportes"
+  },
+  {
+    "id": "dsports2",
+    "name": "DSports 2 (ES)",
+    "logo_url": "https://warezcdn.sbs/img/dsports2.png",
+    "embed_url": "https://warezcdn.sbs/canal/dsports2",
+    "category": "Esportes"
+  },
+  {
+    "id": "dumdum",
+    "name": "DumDum",
+    "logo_url": "https://warezcdn.sbs/img/dumdum.png",
+    "embed_url": "https://warezcdn.sbs/canal/dumdum",
+    "category": "Infantil"
+  },
+  {
+    "id": "espn",
+    "name": "ESPN",
+    "logo_url": "https://warezcdn.sbs/img/espn.png",
+    "embed_url": "https://warezcdn.sbs/canal/espn",
+    "category": "Esportes"
+  },
+  {
+    "id": "espn2",
+    "name": "ESPN 2",
+    "logo_url": "https://warezcdn.sbs/img/espn2.png",
+    "embed_url": "https://warezcdn.sbs/canal/espn2",
+    "category": "Esportes"
+  },
+  {
+    "id": "espn3",
+    "name": "ESPN 3",
+    "logo_url": "https://warezcdn.sbs/img/espn3.png",
+    "embed_url": "https://warezcdn.sbs/canal/espn3",
+    "category": "Esportes"
+  },
+  {
+    "id": "espn4",
+    "name": "ESPN 4",
+    "logo_url": "https://warezcdn.sbs/img/espn4.png",
+    "embed_url": "https://warezcdn.sbs/canal/espn4",
+    "category": "Esportes"
+  },
+  {
+    "id": "espn5",
+    "name": "ESPN 5",
+    "logo_url": "https://warezcdn.sbs/img/espn5.png",
+    "embed_url": "https://warezcdn.sbs/canal/espn5",
+    "category": "Esportes"
+  },
+  {
+    "id": "espn6",
+    "name": "ESPN 6",
+    "logo_url": "https://warezcdn.sbs/img/espn6.png",
+    "embed_url": "https://warezcdn.sbs/canal/espn6",
+    "category": "Esportes"
+  },
+  {
+    "id": "eurosport",
+    "name": "Eurosport",
+    "logo_url": "https://warezcdn.sbs/img/eurosport.png",
+    "embed_url": "https://warezcdn.sbs/canal/eurosport",
+    "category": "Esportes"
+  },
+  {
+    "id": "eurosport2",
+    "name": "Eurosport 2",
+    "logo_url": "https://warezcdn.sbs/img/eurosport2.png",
+    "embed_url": "https://warezcdn.sbs/canal/eurosport2",
+    "category": "Esportes"
+  },
+  {
+    "id": "eventos1",
+    "name": "Eventos",
+    "logo_url": "https://warezcdn.sbs/img/eventos1.png",
+    "embed_url": "https://warezcdn.sbs/canal/eventos1",
+    "category": "Esportes"
+  },
+  {
+    "id": "eventos2",
+    "name": "Eventos 2",
+    "logo_url": "https://warezcdn.sbs/img/eventos2.png",
+    "embed_url": "https://warezcdn.sbs/canal/eventos2",
+    "category": "Esportes"
+  },
+  {
+    "id": "eventos3",
+    "name": "Eventos 3",
+    "logo_url": "https://warezcdn.sbs/img/eventos3.png",
+    "embed_url": "https://warezcdn.sbs/canal/eventos3",
+    "category": "Esportes"
+  },
+  {
+    "id": "eventos4",
+    "name": "Eventos 4",
+    "logo_url": "https://warezcdn.sbs/img/eventos4.png",
+    "embed_url": "https://warezcdn.sbs/canal/eventos4",
+    "category": "Esportes"
+  },
+  {
+    "id": "fashiontv",
+    "name": "FashionTV",
+    "logo_url": "https://warezcdn.sbs/img/fashiontv.png",
+    "embed_url": "https://warezcdn.sbs/canal/fashiontv",
+    "category": "Variedades"
+  },
+  {
+    "id": "fifa",
+    "name": "FIFA+",
+    "logo_url": "https://warezcdn.sbs/img/fifa.png",
+    "embed_url": "https://warezcdn.sbs/canal/fifa",
+    "category": "Esportes"
+  },
+  {
+    "id": "fifa2",
+    "name": "FIFA+ 2",
+    "logo_url": "https://warezcdn.sbs/img/fifa2.png",
+    "embed_url": "https://warezcdn.sbs/canal/fifa2",
+    "category": "Esportes"
+  },
+  {
+    "id": "fifa3",
+    "name": "FIFA+ 3",
+    "logo_url": "https://warezcdn.sbs/img/fifa3.png",
+    "embed_url": "https://warezcdn.sbs/canal/fifa3",
+    "category": "Esportes"
+  },
+  {
+    "id": "fifa4",
+    "name": "FIFA+ 4",
+    "logo_url": "https://warezcdn.sbs/img/fifa4.png",
+    "embed_url": "https://warezcdn.sbs/canal/fifa4",
+    "category": "Esportes"
+  },
+  {
+    "id": "filmarts",
+    "name": "Film&Arts",
+    "logo_url": "https://warezcdn.sbs/img/filmarts.png",
+    "embed_url": "https://warezcdn.sbs/canal/filmarts",
+    "category": "Variedades"
+  },
+  {
+    "id": "fishtv",
+    "name": "Fish TV",
+    "logo_url": "https://warezcdn.sbs/img/fishtv.png",
+    "embed_url": "https://warezcdn.sbs/canal/fishtv",
+    "category": "Variedades"
+  },
+  {
+    "id": "flohockey",
+    "name": "FloHockey",
+    "logo_url": "https://warezcdn.sbs/img/flohockey.png",
+    "embed_url": "https://warezcdn.sbs/canal/flohockey",
+    "category": "Esportes"
+  },
+  {
+    "id": "foodnetwork",
+    "name": "Food Network",
+    "logo_url": "https://warezcdn.sbs/img/foodnetwork.png",
+    "embed_url": "https://warezcdn.sbs/canal/foodnetwork",
+    "category": "Variedades"
+  },
+  {
+    "id": "foxsports1",
+    "name": "Fox Sports 1",
+    "logo_url": "https://warezcdn.sbs/img/foxsports1.png",
+    "embed_url": "https://warezcdn.sbs/canal/foxsports1",
+    "category": "Esportes"
+  },
+  {
+    "id": "foxsports2",
+    "name": "Fox Sports 2",
+    "logo_url": "https://warezcdn.sbs/img/foxsports2.png",
+    "embed_url": "https://warezcdn.sbs/canal/foxsports2",
+    "category": "Esportes"
+  },
+  {
+    "id": "ftfsports",
+    "name": "FTF Sports (EN)",
+    "logo_url": "https://warezcdn.sbs/img/ftfsports.png",
+    "embed_url": "https://warezcdn.sbs/canal/ftfsports",
+    "category": "Esportes"
+  },
+  {
+    "id": "fueltv",
+    "name": "Fuel TV",
+    "logo_url": "https://warezcdn.sbs/img/fueltv.png",
+    "embed_url": "https://warezcdn.sbs/canal/fueltv",
+    "category": "Variedades"
+  },
+  {
+    "id": "futura",
+    "name": "Futura",
+    "logo_url": "https://warezcdn.sbs/img/futura.png",
+    "embed_url": "https://warezcdn.sbs/canal/futura",
+    "category": "Variedades"
+  },
+  {
+    "id": "gazeta",
+    "name": "Gazeta",
+    "logo_url": "https://warezcdn.sbs/img/gazeta.png",
+    "embed_url": "https://warezcdn.sbs/canal/gazeta",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "geekdot",
+    "name": "Geekdot",
+    "logo_url": "https://warezcdn.sbs/img/geekdot.png",
+    "embed_url": "https://warezcdn.sbs/canal/geekdot",
+    "category": "Variedades"
+  },
+  {
+    "id": "getv",
+    "name": "GeTV",
+    "logo_url": "https://warezcdn.sbs/img/getv.png",
+    "embed_url": "https://warezcdn.sbs/canal/getv",
+    "category": "Esportes"
+  },
+  {
+    "id": "globoal",
+    "name": "Globo AL",
+    "logo_url": "https://warezcdn.sbs/img/globoal.png",
+    "embed_url": "https://warezcdn.sbs/canal/globoal",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "globoam",
+    "name": "Globo AM",
+    "logo_url": "https://warezcdn.sbs/img/globoam.png",
+    "embed_url": "https://warezcdn.sbs/canal/globoam",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "globoba",
+    "name": "Globo BA",
+    "logo_url": "https://warezcdn.sbs/img/globoba.png",
+    "embed_url": "https://warezcdn.sbs/canal/globoba",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "globodf",
+    "name": "Globo DF",
+    "logo_url": "https://warezcdn.sbs/img/globodf.png",
+    "embed_url": "https://warezcdn.sbs/canal/globodf",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "globogo",
+    "name": "Globo GO",
+    "logo_url": "https://warezcdn.sbs/img/globogo.png",
+    "embed_url": "https://warezcdn.sbs/canal/globogo",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "globomg",
+    "name": "Globo MG",
+    "logo_url": "https://warezcdn.sbs/img/globomg.png",
+    "embed_url": "https://warezcdn.sbs/canal/globomg",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "globoms",
+    "name": "Globo MS",
+    "logo_url": "https://warezcdn.sbs/img/globoms.png",
+    "embed_url": "https://warezcdn.sbs/canal/globoms",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "globonews",
+    "name": "Globo News",
+    "logo_url": "https://warezcdn.sbs/img/globonews.png",
+    "embed_url": "https://warezcdn.sbs/canal/globonews",
+    "category": "Notícias"
+  },
+  {
+    "id": "globoplaynovelas",
+    "name": "Globoplay Novelas",
+    "logo_url": "https://warezcdn.sbs/img/globoplaynovelas.png",
+    "embed_url": "https://warezcdn.sbs/canal/globoplaynovelas",
+    "category": "Séries"
+  },
+  {
+    "id": "globorj",
+    "name": "Globo RJ",
+    "logo_url": "https://warezcdn.sbs/img/globorj.png",
+    "embed_url": "https://warezcdn.sbs/canal/globorj",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "globors",
+    "name": "Globo RS",
+    "logo_url": "https://warezcdn.sbs/img/globors.png",
+    "embed_url": "https://warezcdn.sbs/canal/globors",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "globosp",
+    "name": "Globo SP",
+    "logo_url": "https://warezcdn.sbs/img/globosp.png",
+    "embed_url": "https://warezcdn.sbs/canal/globosp",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "gloob",
+    "name": "Gloob",
+    "logo_url": "https://warezcdn.sbs/img/gloob.png",
+    "embed_url": "https://warezcdn.sbs/canal/gloob",
+    "category": "Infantil"
+  },
+  {
+    "id": "gloobinho",
+    "name": "Gloobinho",
+    "logo_url": "https://warezcdn.sbs/img/gloobinho.png",
+    "embed_url": "https://warezcdn.sbs/canal/gloobinho",
+    "category": "Infantil"
+  },
+  {
+    "id": "gnt",
+    "name": "GNT",
+    "logo_url": "https://warezcdn.sbs/img/gnt.png",
+    "embed_url": "https://warezcdn.sbs/canal/gnt",
+    "category": "Variedades"
+  },
+  {
+    "id": "gospelcartoon",
+    "name": "Gospel Cartoon",
+    "logo_url": "https://warezcdn.sbs/img/gospelcartoon.png",
+    "embed_url": "https://warezcdn.sbs/canal/gospelcartoon",
+    "category": "Infantil"
+  },
+  {
+    "id": "hbo",
+    "name": "HBO",
+    "logo_url": "https://warezcdn.sbs/img/hbo.png",
+    "embed_url": "https://warezcdn.sbs/canal/hbo",
+    "category": "Séries"
+  },
+  {
+    "id": "hbo2",
+    "name": "HBO 2",
+    "logo_url": "https://warezcdn.sbs/img/hbo2.png",
+    "embed_url": "https://warezcdn.sbs/canal/hbo2",
+    "category": "Séries"
+  },
+  {
+    "id": "hbofamily",
+    "name": "HBO Family",
+    "logo_url": "https://warezcdn.sbs/img/hbofamily.png",
+    "embed_url": "https://warezcdn.sbs/canal/hbofamily",
+    "category": "Séries"
+  },
+  {
+    "id": "hbomundi",
+    "name": "HBO Mundi",
+    "logo_url": "https://warezcdn.sbs/img/hbomundi.png",
+    "embed_url": "https://warezcdn.sbs/canal/hbomundi",
+    "category": "Séries"
+  },
+  {
+    "id": "hboplus",
+    "name": "HBO Plus",
+    "logo_url": "https://warezcdn.sbs/img/hboplus.png",
+    "embed_url": "https://warezcdn.sbs/canal/hboplus",
+    "category": "Séries"
+  },
+  {
+    "id": "hbopop",
+    "name": "HBO Pop",
+    "logo_url": "https://warezcdn.sbs/img/hbopop.png",
+    "embed_url": "https://warezcdn.sbs/canal/hbopop",
+    "category": "Séries"
+  },
+  {
+    "id": "hbosignature",
+    "name": "HBO Signature",
+    "logo_url": "https://warezcdn.sbs/img/hbosignature.png",
+    "embed_url": "https://warezcdn.sbs/canal/hbosignature",
+    "category": "Séries"
+  },
+  {
+    "id": "hboxtreme",
+    "name": "HBO Xtreme",
+    "logo_url": "https://warezcdn.sbs/img/hboxtreme.png",
+    "embed_url": "https://warezcdn.sbs/canal/hboxtreme",
+    "category": "Séries"
+  },
+  {
+    "id": "hgtv",
+    "name": "HGTV",
+    "logo_url": "https://warezcdn.sbs/img/hgtv.png",
+    "embed_url": "https://warezcdn.sbs/canal/hgtv",
+    "category": "Variedades"
+  },
+  {
+    "id": "hiltonchannel",
+    "name": "Hilton Channel",
+    "logo_url": "https://warezcdn.sbs/img/hiltonchannel.png",
+    "embed_url": "https://warezcdn.sbs/canal/hiltonchannel",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "history",
+    "name": "History",
+    "logo_url": "https://warezcdn.sbs/img/history.png",
+    "embed_url": "https://warezcdn.sbs/canal/history",
+    "category": "Variedades"
+  },
+  {
+    "id": "history2",
+    "name": "History 2",
+    "logo_url": "https://warezcdn.sbs/img/history2.png",
+    "embed_url": "https://warezcdn.sbs/canal/history2",
+    "category": "Variedades"
+  },
+  {
+    "id": "jovempannews",
+    "name": "Jovem Pan News",
+    "logo_url": "https://warezcdn.sbs/img/jovempannews.png",
+    "embed_url": "https://warezcdn.sbs/canal/jovempannews",
+    "category": "Notícias"
+  },
+  {
+    "id": "lacrossetv",
+    "name": "Lacrosse TV",
+    "logo_url": "https://warezcdn.sbs/img/lacrossetv.png",
+    "embed_url": "https://warezcdn.sbs/canal/lacrossetv",
+    "category": "Esportes"
+  },
+  {
+    "id": "lifetime",
+    "name": "Lifetime",
+    "logo_url": "https://warezcdn.sbs/img/lifetime.png",
+    "embed_url": "https://warezcdn.sbs/canal/lifetime",
+    "category": "Variedades"
+  },
+  {
+    "id": "loading",
+    "name": "Loading",
+    "logo_url": "https://warezcdn.sbs/img/loading.png",
+    "embed_url": "https://warezcdn.sbs/canal/loading",
+    "category": "Variedades"
+  },
+  {
+    "id": "max1",
+    "name": "Max",
+    "logo_url": "https://warezcdn.sbs/img/max1.png",
+    "embed_url": "https://warezcdn.sbs/canal/max1",
+    "category": "Esportes"
+  },
+  {
+    "id": "max2",
+    "name": "Max 2",
+    "logo_url": "https://warezcdn.sbs/img/max2.png",
+    "embed_url": "https://warezcdn.sbs/canal/max2",
+    "category": "Esportes"
+  },
+  {
+    "id": "max3",
+    "name": "Max 3",
+    "logo_url": "https://warezcdn.sbs/img/max3.png",
+    "embed_url": "https://warezcdn.sbs/canal/max3",
+    "category": "Esportes"
+  },
+  {
+    "id": "max4",
+    "name": "Max 4",
+    "logo_url": "https://warezcdn.sbs/img/max4.png",
+    "embed_url": "https://warezcdn.sbs/canal/max4",
+    "category": "Geral"
+  },
+  {
+    "id": "max5",
+    "name": "Max 5",
+    "logo_url": "https://warezcdn.sbs/img/max5.png",
+    "embed_url": "https://warezcdn.sbs/canal/max5",
+    "category": "Esportes"
+  },
+  {
+    "id": "max6",
+    "name": "Max 6",
+    "logo_url": "https://warezcdn.sbs/img/max6.png",
+    "embed_url": "https://warezcdn.sbs/canal/max6",
+    "category": "Esportes"
+  },
+  {
+    "id": "max7",
+    "name": "Max 7",
+    "logo_url": "https://warezcdn.sbs/img/max7.png",
+    "embed_url": "https://warezcdn.sbs/canal/max7",
+    "category": "Esportes"
+  },
+  {
+    "id": "maxanime",
+    "name": "Max Anime (ES)",
+    "logo_url": "https://warezcdn.sbs/img/maxanime.png",
+    "embed_url": "https://warezcdn.sbs/canal/maxanime",
+    "category": "Desenhos"
+  },
+  {
+    "id": "megapix",
+    "name": "Megapix",
+    "logo_url": "https://warezcdn.sbs/img/megapix.png",
+    "embed_url": "https://warezcdn.sbs/canal/megapix",
+    "category": "Filmes"
+  },
+  {
+    "id": "miamitvdj",
+    "name": "MiamiTV DJ (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvdj.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvdj",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "miamitvevents",
+    "name": "MiamiTV Events (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvevents.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvevents",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "miamitvfood",
+    "name": "MiamiTV Food (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvfood.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvfood",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "miamitvgold",
+    "name": "MiamiTV Gold (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvgold.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvgold",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "miamitvhealth",
+    "name": "MiamiTV Health (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvhealth.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvhealth",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "miamitvkids",
+    "name": "MiamiTV Kids (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvkids.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvkids",
+    "category": "Variedades"
+  },
+  {
+    "id": "miamitvlatino",
+    "name": "MiamiTV Latino (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvlatino.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvlatino",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "miamitvlife",
+    "name": "MiamiTV Life (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvlife.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvlife",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "miamitvmistery",
+    "name": "MiamiTV Mistery (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvmistery.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvmistery",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "miamitvmusic",
+    "name": "MiamiTV Music (ES)",
+    "logo_url": "https://warezcdn.sbs/img/miamitvmusic.png",
+    "embed_url": "https://warezcdn.sbs/canal/miamitvmusic",
+    "category": "MiamiTV"
+  },
+  {
+    "id": "mlb",
+    "name": "MLB",
+    "logo_url": "https://warezcdn.sbs/img/mlb.png",
+    "embed_url": "https://warezcdn.sbs/canal/mlb",
+    "category": "Esportes"
+  },
+  {
+    "id": "modoviagem",
+    "name": "Modo Viagem",
+    "logo_url": "https://warezcdn.sbs/img/modoviagem.png",
+    "embed_url": "https://warezcdn.sbs/canal/modoviagem",
+    "category": "Variedades"
+  },
+  {
+    "id": "motorvision",
+    "name": "Motorvision",
+    "logo_url": "https://warezcdn.sbs/img/motorvision.png",
+    "embed_url": "https://warezcdn.sbs/canal/motorvision",
+    "category": "Variedades"
+  },
+  {
+    "id": "moviesphere",
+    "name": "MovieSphere",
+    "logo_url": "https://warezcdn.sbs/img/moviesphere.png",
+    "embed_url": "https://warezcdn.sbs/canal/moviesphere",
+    "category": "Filmes"
+  },
+  {
+    "id": "mtv",
+    "name": "MTV",
+    "logo_url": "https://warezcdn.sbs/img/mtv.png",
+    "embed_url": "https://warezcdn.sbs/canal/mtv",
+    "category": "Variedades"
+  },
+  {
+    "id": "multishow",
+    "name": "Multishow",
+    "logo_url": "https://warezcdn.sbs/img/multishow.png",
+    "embed_url": "https://warezcdn.sbs/canal/multishow",
+    "category": "Variedades"
+  },
+  {
+    "id": "musicbox",
+    "name": "Music Box",
+    "logo_url": "https://warezcdn.sbs/img/musicbox.png",
+    "embed_url": "https://warezcdn.sbs/canal/musicbox",
+    "category": "Variedades"
+  },
+  {
+    "id": "mytimemovienetwork",
+    "name": "MyTime Movie Network",
+    "logo_url": "https://warezcdn.sbs/img/mytimemovienetwork.png",
+    "embed_url": "https://warezcdn.sbs/canal/mytimemovienetwork",
+    "category": "Filmes"
+  },
+  {
+    "id": "nbaleaguepass",
+    "name": "NBA League Pass 1",
+    "logo_url": "https://warezcdn.sbs/img/nbaleaguepass.png",
+    "embed_url": "https://warezcdn.sbs/canal/nbaleaguepass",
+    "category": "Esportes"
+  },
+  {
+    "id": "nbaleaguepass2",
+    "name": "NBA League Pass 2",
+    "logo_url": "https://warezcdn.sbs/img/nbaleaguepass2.png",
+    "embed_url": "https://warezcdn.sbs/canal/nbaleaguepass2",
+    "category": "Esportes"
+  },
+  {
+    "id": "nbaleaguepass3",
+    "name": "NBA League Pass 3",
+    "logo_url": "https://warezcdn.sbs/img/nbaleaguepass3.png",
+    "embed_url": "https://warezcdn.sbs/canal/nbaleaguepass3",
+    "category": "Esportes"
+  },
+  {
+    "id": "nbaleaguepass4",
+    "name": "NBA League Pass 4",
+    "logo_url": "https://warezcdn.sbs/img/nbaleaguepass4.png",
+    "embed_url": "https://warezcdn.sbs/canal/nbaleaguepass4",
+    "category": "Esportes"
+  },
+  {
+    "id": "nbaleaguepass5",
+    "name": "NBA League Pass 5",
+    "logo_url": "https://warezcdn.sbs/img/nbaleaguepass5.png",
+    "embed_url": "https://warezcdn.sbs/canal/nbaleaguepass5",
+    "category": "Esportes"
+  },
+  {
+    "id": "nbaleaguepass6",
+    "name": "NBA League Pass 6",
+    "logo_url": "https://warezcdn.sbs/img/nbaleaguepass6.png",
+    "embed_url": "https://warezcdn.sbs/canal/nbaleaguepass6",
+    "category": "Esportes"
+  },
+  {
+    "id": "nbatv",
+    "name": "NBA TV",
+    "logo_url": "https://warezcdn.sbs/img/nbatv.png",
+    "embed_url": "https://warezcdn.sbs/canal/nbatv",
+    "category": "Esportes"
+  },
+  {
+    "id": "nhlnetwork",
+    "name": "NHL Network",
+    "logo_url": "https://warezcdn.sbs/img/nhlnetwork.png",
+    "embed_url": "https://warezcdn.sbs/canal/nhlnetwork",
+    "category": "Esportes"
+  },
+  {
+    "id": "nickonline",
+    "name": "Nickonline",
+    "logo_url": "https://warezcdn.sbs/img/nickonline.png",
+    "embed_url": "https://warezcdn.sbs/canal/nickonline",
+    "category": "Desenhos"
+  },
+  {
+    "id": "nsports",
+    "name": "N Sports",
+    "logo_url": "https://warezcdn.sbs/img/nsports.png",
+    "embed_url": "https://warezcdn.sbs/canal/nsports",
+    "category": "Esportes"
+  },
+  {
+    "id": "nsports2",
+    "name": "N Sports 2",
+    "logo_url": "https://warezcdn.sbs/img/nsports2.png",
+    "embed_url": "https://warezcdn.sbs/canal/nsports2",
+    "category": "Esportes"
+  },
+  {
+    "id": "nsports3",
+    "name": "N Sports 3",
+    "logo_url": "https://warezcdn.sbs/img/nsports3.png",
+    "embed_url": "https://warezcdn.sbs/canal/nsports3",
+    "category": "Esportes"
+  },
+  {
+    "id": "paramount",
+    "name": "Paramount+",
+    "logo_url": "https://warezcdn.sbs/img/paramount.png",
+    "embed_url": "https://warezcdn.sbs/canal/paramount",
+    "category": "Esportes"
+  },
+  {
+    "id": "paramount2",
+    "name": "Paramount+ 2",
+    "logo_url": "https://warezcdn.sbs/img/paramount2.png",
+    "embed_url": "https://warezcdn.sbs/canal/paramount2",
+    "category": "Esportes"
+  },
+  {
+    "id": "paramount3",
+    "name": "Paramount+ 3",
+    "logo_url": "https://warezcdn.sbs/img/paramount3.png",
+    "embed_url": "https://warezcdn.sbs/canal/paramount3",
+    "category": "Esportes"
+  },
+  {
+    "id": "paramount4",
+    "name": "Paramount+ 4",
+    "logo_url": "https://warezcdn.sbs/img/paramount4.png",
+    "embed_url": "https://warezcdn.sbs/canal/paramount4",
+    "category": "Esportes"
+  },
+  {
+    "id": "playtv",
+    "name": "Play TV",
+    "logo_url": "https://warezcdn.sbs/img/playtv.png",
+    "embed_url": "https://warezcdn.sbs/canal/playtv",
+    "category": "Variedades"
+  },
+  {
+    "id": "portocanal",
+    "name": "Porto Canal (PT)",
+    "logo_url": "https://warezcdn.sbs/img/portocanal.png",
+    "embed_url": "https://warezcdn.sbs/canal/portocanal",
+    "category": "Variedades"
+  },
+  {
+    "id": "premiere",
+    "name": "Premiere 1",
+    "logo_url": "https://warezcdn.sbs/img/premiere.png",
+    "embed_url": "https://warezcdn.sbs/canal/premiere",
+    "category": "Esportes"
+  },
+  {
+    "id": "premiere-2",
+    "name": "Premiere 2",
+    "logo_url": "https://warezcdn.sbs/img/premiere-2.png",
+    "embed_url": "https://warezcdn.sbs/canal/premiere-2",
+    "category": "Esportes"
+  },
+  {
+    "id": "premiere-3",
+    "name": "Premiere 3",
+    "logo_url": "https://warezcdn.sbs/img/premiere-3.png",
+    "embed_url": "https://warezcdn.sbs/canal/premiere-3",
+    "category": "Esportes"
+  },
+  {
+    "id": "premiere-4",
+    "name": "Premiere 4",
+    "logo_url": "https://warezcdn.sbs/img/premiere-4.png",
+    "embed_url": "https://warezcdn.sbs/canal/premiere-4",
+    "category": "Esportes"
+  },
+  {
+    "id": "premiere-5",
+    "name": "Premiere 5",
+    "logo_url": "https://warezcdn.sbs/img/premiere-5.png",
+    "embed_url": "https://warezcdn.sbs/canal/premiere-5",
+    "category": "Esportes"
+  },
+  {
+    "id": "premiere-6",
+    "name": "Premiere 6",
+    "logo_url": "https://warezcdn.sbs/img/premiere-6.png",
+    "embed_url": "https://warezcdn.sbs/canal/premiere-6",
+    "category": "Esportes"
+  },
+  {
+    "id": "premiere-7",
+    "name": "Premiere 7",
+    "logo_url": "https://warezcdn.sbs/img/premiere-7.png",
+    "embed_url": "https://warezcdn.sbs/canal/premiere-7",
+    "category": "Esportes"
+  },
+  {
+    "id": "premiere-8",
+    "name": "Premiere 8",
+    "logo_url": "https://warezcdn.sbs/img/premiere-8.png",
+    "embed_url": "https://warezcdn.sbs/canal/premiere-8",
+    "category": "Esportes"
+  },
+  {
+    "id": "primebox",
+    "name": "Prime Box",
+    "logo_url": "https://warezcdn.sbs/img/primebox.png",
+    "embed_url": "https://warezcdn.sbs/canal/primebox",
+    "category": "Filmes"
+  },
+  {
+    "id": "primevideo",
+    "name": "Prime Video",
+    "logo_url": "https://warezcdn.sbs/img/primevideo.png",
+    "embed_url": "https://warezcdn.sbs/canal/primevideo",
+    "category": "Esportes"
+  },
+  {
+    "id": "primevideo2",
+    "name": "Prime Video 2",
+    "logo_url": "https://warezcdn.sbs/img/primevideo2.png",
+    "embed_url": "https://warezcdn.sbs/canal/primevideo2",
+    "category": "Esportes"
+  },
+  {
+    "id": "primevideo3",
+    "name": "Prime Video 3",
+    "logo_url": "https://warezcdn.sbs/img/primevideo3.png",
+    "embed_url": "https://warezcdn.sbs/canal/primevideo3",
+    "category": "Esportes"
+  },
+  {
+    "id": "primevideo4",
+    "name": "Prime Video 4",
+    "logo_url": "https://warezcdn.sbs/img/primevideo4.png",
+    "embed_url": "https://warezcdn.sbs/canal/primevideo4",
+    "category": "Esportes"
+  },
+  {
+    "id": "racer",
+    "name": "Racer (EN)",
+    "logo_url": "https://warezcdn.sbs/img/racer.png",
+    "embed_url": "https://warezcdn.sbs/canal/racer",
+    "category": "Variedades"
+  },
+  {
+    "id": "racerselect",
+    "name": "Racer Select (EN)",
+    "logo_url": "https://warezcdn.sbs/img/racerselect.png",
+    "embed_url": "https://warezcdn.sbs/canal/racerselect",
+    "category": "Inglês"
+  },
+  {
+    "id": "realmadridtv",
+    "name": "Real Madrid TV",
+    "logo_url": "https://warezcdn.sbs/img/realmadridtv.png",
+    "embed_url": "https://warezcdn.sbs/canal/realmadridtv",
+    "category": "Variedades"
+  },
+  {
+    "id": "recordmt",
+    "name": "Record MT",
+    "logo_url": "https://warezcdn.sbs/img/recordmt.png",
+    "embed_url": "https://warezcdn.sbs/canal/recordmt",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "recordnews",
+    "name": "Record News",
+    "logo_url": "https://warezcdn.sbs/img/recordnews.png",
+    "embed_url": "https://warezcdn.sbs/canal/recordnews",
+    "category": "Notícias"
+  },
+  {
+    "id": "recordpb",
+    "name": "Record PB",
+    "logo_url": "https://warezcdn.sbs/img/recordpb.png",
+    "embed_url": "https://warezcdn.sbs/canal/recordpb",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "recordrn",
+    "name": "Record RN",
+    "logo_url": "https://warezcdn.sbs/img/recordrn.png",
+    "embed_url": "https://warezcdn.sbs/canal/recordrn",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "recordro",
+    "name": "Record RO",
+    "logo_url": "https://warezcdn.sbs/img/recordro.png",
+    "embed_url": "https://warezcdn.sbs/canal/recordro",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "recordsp",
+    "name": "Record SP",
+    "logo_url": "https://warezcdn.sbs/img/recordsp.png",
+    "embed_url": "https://warezcdn.sbs/canal/recordsp",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "redbulltv",
+    "name": "Red Bull TV",
+    "logo_url": "https://warezcdn.sbs/img/redbulltv.png",
+    "embed_url": "https://warezcdn.sbs/canal/redbulltv",
+    "category": "Variedades"
+  },
+  {
+    "id": "redebrasil",
+    "name": "Rede Brasil",
+    "logo_url": "https://warezcdn.sbs/img/redebrasil.png",
+    "embed_url": "https://warezcdn.sbs/canal/redebrasil",
+    "category": "Variedades"
+  },
+  {
+    "id": "redegospel",
+    "name": "Rede Gospel",
+    "logo_url": "https://warezcdn.sbs/img/redegospel.png",
+    "embed_url": "https://warezcdn.sbs/canal/redegospel",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "redeminas",
+    "name": "Rede Minas",
+    "logo_url": "https://warezcdn.sbs/img/redeminas.png",
+    "embed_url": "https://warezcdn.sbs/canal/redeminas",
+    "category": "Variedades"
+  },
+  {
+    "id": "redeseculo21",
+    "name": "Rede Século 21",
+    "logo_url": "https://warezcdn.sbs/img/redeseculo21.png",
+    "embed_url": "https://warezcdn.sbs/canal/redeseculo21",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "redesuper",
+    "name": "Rede Super",
+    "logo_url": "https://warezcdn.sbs/img/redesuper.png",
+    "embed_url": "https://warezcdn.sbs/canal/redesuper",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "redetv",
+    "name": "RedeTV",
+    "logo_url": "https://warezcdn.sbs/img/redetv.png",
+    "embed_url": "https://warezcdn.sbs/canal/redetv",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "redevida",
+    "name": "Rede Vida",
+    "logo_url": "https://warezcdn.sbs/img/redevida.png",
+    "embed_url": "https://warezcdn.sbs/canal/redevida",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "retrocartoon",
+    "name": "Retrô Cartoon",
+    "logo_url": "https://warezcdn.sbs/img/retrocartoon.png",
+    "embed_url": "https://warezcdn.sbs/canal/retrocartoon",
+    "category": "Infantil"
+  },
+  {
+    "id": "runtime",
+    "name": "RunTime",
+    "logo_url": "https://warezcdn.sbs/img/runtime.png",
+    "embed_url": "https://warezcdn.sbs/canal/runtime",
+    "category": "Filmes"
+  },
+  {
+    "id": "sbt",
+    "name": "SBT",
+    "logo_url": "https://warezcdn.sbs/img/sbt.png",
+    "embed_url": "https://warezcdn.sbs/canal/sbt",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "sbtkids",
+    "name": "SBT Kids",
+    "logo_url": "https://warezcdn.sbs/img/sbtkids.png",
+    "embed_url": "https://warezcdn.sbs/canal/sbtkids",
+    "category": "Infantil"
+  },
+  {
+    "id": "sbtnews",
+    "name": "SBT News",
+    "logo_url": "https://warezcdn.sbs/img/sbtnews.png",
+    "embed_url": "https://warezcdn.sbs/canal/sbtnews",
+    "category": "Notícias"
+  },
+  {
+    "id": "sbtnovelas",
+    "name": "SBT Novelas",
+    "logo_url": "https://warezcdn.sbs/img/sbtnovelas.png",
+    "embed_url": "https://warezcdn.sbs/canal/sbtnovelas",
+    "category": "Variedades"
+  },
+  {
+    "id": "sbtpi",
+    "name": "SBT PI",
+    "logo_url": "https://warezcdn.sbs/img/sbtpi.png",
+    "embed_url": "https://warezcdn.sbs/canal/sbtpi",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "sbtraiz",
+    "name": "SBT Raiz",
+    "logo_url": "https://warezcdn.sbs/img/sbtraiz.png",
+    "embed_url": "https://warezcdn.sbs/canal/sbtraiz",
+    "category": "Variedades"
+  },
+  {
+    "id": "seriesclassic",
+    "name": "Séries Classic",
+    "logo_url": "https://warezcdn.sbs/img/seriesclassic.png",
+    "embed_url": "https://warezcdn.sbs/canal/seriesclassic",
+    "category": "Séries"
+  },
+  {
+    "id": "sesctv",
+    "name": "SescTV",
+    "logo_url": "https://warezcdn.sbs/img/sesctv.png",
+    "embed_url": "https://warezcdn.sbs/canal/sesctv",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "sony",
+    "name": "Sony",
+    "logo_url": "https://warezcdn.sbs/img/sony.png",
+    "embed_url": "https://warezcdn.sbs/canal/sony",
+    "category": "Variedades"
+  },
+  {
+    "id": "sonymovies",
+    "name": "Sony Movies",
+    "logo_url": "https://warezcdn.sbs/img/sonymovies.png",
+    "embed_url": "https://warezcdn.sbs/canal/sonymovies",
+    "category": "Filmes"
+  },
+  {
+    "id": "sonyone",
+    "name": "Sony One",
+    "logo_url": "https://warezcdn.sbs/img/sonyone.png",
+    "embed_url": "https://warezcdn.sbs/canal/sonyone",
+    "category": "Séries"
+  },
+  {
+    "id": "space",
+    "name": "Space",
+    "logo_url": "https://warezcdn.sbs/img/space.png",
+    "embed_url": "https://warezcdn.sbs/canal/space",
+    "category": "Variedades"
+  },
+  {
+    "id": "spark-tv-luz-e-amor",
+    "name": "Spark Tv Luz e Amor",
+    "logo_url": "https://warezcdn.sbs/img/spark-tv-luz-e-amor.png",
+    "embed_url": "https://warezcdn.sbs/canal/spark-tv-luz-e-amor",
+    "category": "Séries"
+  },
+  {
+    "id": "sportitalia",
+    "name": "Sportitalia (IT)",
+    "logo_url": "https://warezcdn.sbs/img/sportitalia.png",
+    "embed_url": "https://warezcdn.sbs/canal/sportitalia",
+    "category": "Esportes"
+  },
+  {
+    "id": "sporttvplus",
+    "name": "Sport TV +",
+    "logo_url": "https://warezcdn.sbs/img/sporttvplus.png",
+    "embed_url": "https://warezcdn.sbs/canal/sporttvplus",
+    "category": "Esportes"
+  },
+  {
+    "id": "sporttv",
+    "name": "Sport TV 1 (PT)",
+    "logo_url": "https://warezcdn.sbs/img/sporttv.png",
+    "embed_url": "https://warezcdn.sbs/canal/sporttv",
+    "category": "Esportes"
+  },
+  {
+    "id": "sporttv2",
+    "name": "Sport TV 2 (PT)",
+    "logo_url": "https://warezcdn.sbs/img/sporttv2.png",
+    "embed_url": "https://warezcdn.sbs/canal/sporttv2",
+    "category": "Esportes"
+  },
+  {
+    "id": "sporttv3",
+    "name": "Sport TV 3 (PT)",
+    "logo_url": "https://warezcdn.sbs/img/sporttv3.png",
+    "embed_url": "https://warezcdn.sbs/canal/sporttv3",
+    "category": "Esportes"
+  },
+  {
+    "id": "sporttv4",
+    "name": "Sport TV 4 (PT)",
+    "logo_url": "https://warezcdn.sbs/img/sporttv4.png",
+    "embed_url": "https://warezcdn.sbs/canal/sporttv4",
+    "category": "Esportes"
+  },
+  {
+    "id": "sporttv5",
+    "name": "Sport TV 5 (PT)",
+    "logo_url": "https://warezcdn.sbs/img/sporttv5.png",
+    "embed_url": "https://warezcdn.sbs/canal/sporttv5",
+    "category": "Esportes"
+  },
+  {
+    "id": "sporttv6",
+    "name": "Sport TV 6 (PT)",
+    "logo_url": "https://warezcdn.sbs/img/sporttv6.png",
+    "embed_url": "https://warezcdn.sbs/canal/sporttv6",
+    "category": "Esportes"
+  },
+  {
+    "id": "sportv",
+    "name": "SporTV",
+    "logo_url": "https://warezcdn.sbs/img/sportv.png",
+    "embed_url": "https://warezcdn.sbs/canal/sportv",
+    "category": "Esportes"
+  },
+  {
+    "id": "sportv2",
+    "name": "SporTV 2",
+    "logo_url": "https://warezcdn.sbs/img/sportv2.png",
+    "embed_url": "https://warezcdn.sbs/canal/sportv2",
+    "category": "Esportes"
+  },
+  {
+    "id": "sportv3",
+    "name": "SporTV 3",
+    "logo_url": "https://warezcdn.sbs/img/sportv3.png",
+    "embed_url": "https://warezcdn.sbs/canal/sportv3",
+    "category": "Esportes"
+  },
+  {
+    "id": "sportv4",
+    "name": "SporTV 4",
+    "logo_url": "https://warezcdn.sbs/img/sportv4.png",
+    "embed_url": "https://warezcdn.sbs/canal/sportv4",
+    "category": "Esportes"
+  },
+  {
+    "id": "sportynet",
+    "name": "SportyNet",
+    "logo_url": "https://warezcdn.sbs/img/sportynet.png",
+    "embed_url": "https://warezcdn.sbs/canal/sportynet",
+    "category": "Esportes"
+  },
+  {
+    "id": "sportynet2",
+    "name": "SportyNet 2",
+    "logo_url": "https://warezcdn.sbs/img/sportynet2.png",
+    "embed_url": "https://warezcdn.sbs/canal/sportynet2",
+    "category": "Esportes"
+  },
+  {
+    "id": "sportynet3",
+    "name": "SportyNet 3",
+    "logo_url": "https://warezcdn.sbs/img/sportynet3.png",
+    "embed_url": "https://warezcdn.sbs/canal/sportynet3",
+    "category": "Esportes"
+  },
+  {
+    "id": "studiouniversal",
+    "name": "Studio Universal",
+    "logo_url": "https://warezcdn.sbs/img/studiouniversal.png",
+    "embed_url": "https://warezcdn.sbs/canal/studiouniversal",
+    "category": "Séries"
+  },
+  {
+    "id": "surftvnow",
+    "name": "Surf Now TV (EN)",
+    "logo_url": "https://warezcdn.sbs/img/surftvnow.png",
+    "embed_url": "https://warezcdn.sbs/canal/surftvnow",
+    "category": "Esportes"
+  },
+  {
+    "id": "tcm",
+    "name": "TCM",
+    "logo_url": "https://warezcdn.sbs/img/tcm.png",
+    "embed_url": "https://warezcdn.sbs/canal/tcm",
+    "category": "Variedades"
+  },
+  {
+    "id": "telecineaction",
+    "name": "Telecine Action",
+    "logo_url": "https://warezcdn.sbs/img/telecineaction.png",
+    "embed_url": "https://warezcdn.sbs/canal/telecineaction",
+    "category": "Filmes"
+  },
+  {
+    "id": "telecinecult",
+    "name": "Telecine Cult",
+    "logo_url": "https://warezcdn.sbs/img/telecinecult.png",
+    "embed_url": "https://warezcdn.sbs/canal/telecinecult",
+    "category": "Filmes"
+  },
+  {
+    "id": "telecinefun",
+    "name": "Telecine Fun",
+    "logo_url": "https://warezcdn.sbs/img/telecinefun.png",
+    "embed_url": "https://warezcdn.sbs/canal/telecinefun",
+    "category": "Filmes"
+  },
+  {
+    "id": "telecinepipoca",
+    "name": "Telecine Pipoca",
+    "logo_url": "https://warezcdn.sbs/img/telecinepipoca.png",
+    "embed_url": "https://warezcdn.sbs/canal/telecinepipoca",
+    "category": "Filmes"
+  },
+  {
+    "id": "telecinepremium",
+    "name": "Telecine Premium",
+    "logo_url": "https://warezcdn.sbs/img/telecinepremium.png",
+    "embed_url": "https://warezcdn.sbs/canal/telecinepremium",
+    "category": "Filmes"
+  },
+  {
+    "id": "telecinetouch",
+    "name": "Telecine Touch",
+    "logo_url": "https://warezcdn.sbs/img/telecinetouch.png",
+    "embed_url": "https://warezcdn.sbs/canal/telecinetouch",
+    "category": "Filmes"
+  },
+  {
+    "id": "tennischannel",
+    "name": "Tennis Channel",
+    "logo_url": "https://warezcdn.sbs/img/tennischannel.png",
+    "embed_url": "https://warezcdn.sbs/canal/tennischannel",
+    "category": "Esportes"
+  },
+  {
+    "id": "terraviva",
+    "name": "Terraviva",
+    "logo_url": "https://warezcdn.sbs/img/terraviva.png",
+    "embed_url": "https://warezcdn.sbs/canal/terraviva",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tlc",
+    "name": "TLC",
+    "logo_url": "https://warezcdn.sbs/img/tlc.png",
+    "embed_url": "https://warezcdn.sbs/canal/tlc",
+    "category": "Variedades"
+  },
+  {
+    "id": "tnt",
+    "name": "TNT",
+    "logo_url": "https://warezcdn.sbs/img/tnt.png",
+    "embed_url": "https://warezcdn.sbs/canal/tnt",
+    "category": "Variedades"
+  },
+  {
+    "id": "tntnovelas",
+    "name": "TNT Novelas",
+    "logo_url": "https://warezcdn.sbs/img/tntnovelas.png",
+    "embed_url": "https://warezcdn.sbs/canal/tntnovelas",
+    "category": "Variedades"
+  },
+  {
+    "id": "tntseries",
+    "name": "TNT Series",
+    "logo_url": "https://warezcdn.sbs/img/tntseries.png",
+    "embed_url": "https://warezcdn.sbs/canal/tntseries",
+    "category": "Séries"
+  },
+  {
+    "id": "tooncast",
+    "name": "Tooncast",
+    "logo_url": "https://warezcdn.sbs/img/tooncast.png",
+    "embed_url": "https://warezcdn.sbs/canal/tooncast",
+    "category": "Infantil"
+  },
+  {
+    "id": "toon-goggles",
+    "name": "Toon Goggles",
+    "logo_url": "https://warezcdn.sbs/img/toon-goggles.png",
+    "embed_url": "https://warezcdn.sbs/canal/toon-goggles",
+    "category": "Infantil"
+  },
+  {
+    "id": "tracebrasil",
+    "name": "Trace Brasil",
+    "logo_url": "https://warezcdn.sbs/img/tracebrasil.png",
+    "embed_url": "https://warezcdn.sbs/canal/tracebrasil",
+    "category": "Variedades"
+  },
+  {
+    "id": "travelbox",
+    "name": "Travel Box",
+    "logo_url": "https://warezcdn.sbs/img/travelbox.png",
+    "embed_url": "https://warezcdn.sbs/canal/travelbox",
+    "category": "Variedades"
+  },
+  {
+    "id": "tvalego",
+    "name": "TV Alego",
+    "logo_url": "https://warezcdn.sbs/img/tvalego.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvalego",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tvalmg",
+    "name": "TV ALMG",
+    "logo_url": "https://warezcdn.sbs/img/tvalmg.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvalmg",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tvaparecida",
+    "name": "TV Aparecida",
+    "logo_url": "https://warezcdn.sbs/img/tvaparecida.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvaparecida",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tvbrasil",
+    "name": "TV Brasil",
+    "logo_url": "https://warezcdn.sbs/img/tvbrasil.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvbrasil",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tvcamara",
+    "name": "TV Câmara",
+    "logo_url": "https://warezcdn.sbs/img/tvcamara.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvcamara",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tv-classicos",
+    "name": "TV Clássicos",
+    "logo_url": "https://warezcdn.sbs/img/tv-classicos.png",
+    "embed_url": "https://warezcdn.sbs/canal/tv-classicos",
+    "category": "Séries"
+  },
+  {
+    "id": "tvcultura",
+    "name": "TV Cultura",
+    "logo_url": "https://warezcdn.sbs/img/tvcultura.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvcultura",
+    "category": "Infantil"
+  },
+  {
+    "id": "tvescola",
+    "name": "TV Escola",
+    "logo_url": "https://warezcdn.sbs/img/tvescola.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvescola",
+    "category": "Variedades"
+  },
+  {
+    "id": "tvevangelizar",
+    "name": "TV Evangelizar",
+    "logo_url": "https://warezcdn.sbs/img/tvevangelizar.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvevangelizar",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tvkidmais",
+    "name": "TV KIDMAIS",
+    "logo_url": "https://warezcdn.sbs/img/tvkidmais.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvkidmais",
+    "category": "Infantil"
+  },
+  {
+    "id": "tvmaanaim",
+    "name": "TV Maanaim",
+    "logo_url": "https://warezcdn.sbs/img/tvmaanaim.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvmaanaim",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tvnovotempo",
+    "name": "TV Novo Tempo",
+    "logo_url": "https://warezcdn.sbs/img/tvnovotempo.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvnovotempo",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tvpaieterno",
+    "name": "TV Pai Eterno",
+    "logo_url": "https://warezcdn.sbs/img/tvpaieterno.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvpaieterno",
+    "category": "Canais Abertos"
+  },
+  {
+    "id": "tvratimbum",
+    "name": "TV Rá Tim Bum",
+    "logo_url": "https://warezcdn.sbs/img/tvratimbum.png",
+    "embed_url": "https://warezcdn.sbs/canal/tvratimbum",
+    "category": "Infantil"
+  },
+  {
+    "id": "tycsports",
+    "name": "TyC Sports (ES)",
+    "logo_url": "https://warezcdn.sbs/img/tycsports.png",
+    "embed_url": "https://warezcdn.sbs/canal/tycsports",
+    "category": "Esportes"
+  },
+  {
+    "id": "ufcfightpass",
+    "name": "UFC Fight Pass",
+    "logo_url": "https://warezcdn.sbs/img/ufcfightpass.png",
+    "embed_url": "https://warezcdn.sbs/canal/ufcfightpass",
+    "category": "Esportes"
+  },
+  {
+    "id": "universalpremiere",
+    "name": "Universal Premiere",
+    "logo_url": "https://warezcdn.sbs/img/universalpremiere.png",
+    "embed_url": "https://warezcdn.sbs/canal/universalpremiere",
+    "category": "Séries"
+  },
+  {
+    "id": "universalreality",
+    "name": "Universal Reality",
+    "logo_url": "https://warezcdn.sbs/img/universalreality.png",
+    "embed_url": "https://warezcdn.sbs/canal/universalreality",
+    "category": "Realitys"
+  },
+  {
+    "id": "universaltv",
+    "name": "Universal TV",
+    "logo_url": "https://warezcdn.sbs/img/universaltv.png",
+    "embed_url": "https://warezcdn.sbs/canal/universaltv",
+    "category": "Séries"
+  },
+  {
+    "id": "usa",
+    "name": "USA",
+    "logo_url": "https://warezcdn.sbs/img/usa.png",
+    "embed_url": "https://warezcdn.sbs/canal/usa",
+    "category": "Séries"
+  },
+  {
+    "id": "warner",
+    "name": "Warner",
+    "logo_url": "https://warezcdn.sbs/img/warner.png",
+    "embed_url": "https://warezcdn.sbs/canal/warner",
+    "category": "Séries"
+  },
+  {
+    "id": "winsports",
+    "name": "Win Sports",
+    "logo_url": "https://warezcdn.sbs/img/winsports.png",
+    "embed_url": "https://warezcdn.sbs/canal/winsports",
+    "category": "Esportes"
+  },
+  {
+    "id": "woohoo",
+    "name": "Woohoo",
+    "logo_url": "https://warezcdn.sbs/img/woohoo.png",
+    "embed_url": "https://warezcdn.sbs/canal/woohoo",
+    "category": "Variedades"
+  },
+  {
+    "id": "xsports",
+    "name": "XSports",
+    "logo_url": "https://warezcdn.sbs/img/xsports.png",
+    "embed_url": "https://warezcdn.sbs/canal/xsports",
+    "category": "Esportes"
+  },
+  {
+    "id": "xtremetv",
+    "name": "XTREME TV",
+    "logo_url": "https://warezcdn.sbs/img/xtremetv.png",
+    "embed_url": "https://warezcdn.sbs/canal/xtremetv",
+    "category": "Séries"
+  },
+  {
+    "id": "24h-5-minute-crafts",
+    "name": "24H - 5-Minute Crafts",
+    "logo_url": "https://warezcdn.sbs/img/24h-5-minute-crafts.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-5-minute-crafts",
+    "category": "24 Horas"
+  },
+  {
+    "id": "24h-chapolin",
+    "name": "24H - Chapolin",
+    "logo_url": "https://warezcdn.sbs/img/24h-chapolin.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-chapolin",
+    "category": "24 Horas"
+  },
+  {
+    "id": "24h-chaves",
+    "name": "24H - Chaves",
+    "logo_url": "https://warezcdn.sbs/img/24h-chaves.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-chaves",
+    "category": "24 Horas"
+  },
+  {
+    "id": "24h-dragon-ball-z",
+    "name": "24H - Dragon Ball Z",
+    "logo_url": "https://warezcdn.sbs/img/24h-dragon-ball-z.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-dragon-ball-z",
+    "category": "24 Horas"
+  },
+  {
+    "id": "24h-invencivel",
+    "name": "24H - Invencivel",
+    "logo_url": "https://warezcdn.sbs/img/24h-invencivel.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-invencivel",
+    "category": "24 Horas"
+  },
+  {
+    "id": "24h-irmao-do-jorel",
+    "name": "24H - Irmão do Jorel",
+    "logo_url": "https://warezcdn.sbs/img/24h-irmao-do-jorel.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-irmao-do-jorel",
+    "category": "24 Horas"
+  },
+  {
+    "id": "24h-master-cheff-brasil",
+    "name": "24H - MasterChef Brasil",
+    "logo_url": "https://warezcdn.sbs/img/24h-master-cheff-brasil.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-master-cheff-brasil",
+    "category": "24 Horas"
+  },
+  {
+    "id": "24h-mr-bean",
+    "name": "24H - Mr. Bean",
+    "logo_url": "https://warezcdn.sbs/img/24h-mr-bean.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-mr-bean",
+    "category": "24 Horas"
+  },
+  {
+    "id": "24h-naruto",
+    "name": "24H - Naruto",
+    "logo_url": "https://warezcdn.sbs/img/24h-naruto.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-naruto",
+    "category": "24 Horas"
+  },
+  {
+    "id": "24h-os-jetsons",
+    "name": "24H - Os Jetsons",
+    "logo_url": "https://warezcdn.sbs/img/24h-os-jetsons.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-os-jetsons",
+    "category": "Desenhos"
+  },
+  {
+    "id": "24h-spacetoday",
+    "name": "24H - SpaceToday",
+    "logo_url": "https://warezcdn.sbs/img/24h-spacetoday.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-spacetoday",
+    "category": "Variedades"
+  },
+  {
+    "id": "24h-todo-mundo-odeia-o-chris",
+    "name": "24H -Todo Mundo Odeia o Chris",
+    "logo_url": "https://warezcdn.sbs/img/24h-todo-mundo-odeia-o-chris.png",
+    "embed_url": "https://warezcdn.sbs/canal/24h-todo-mundo-odeia-o-chris",
+    "category": "24 Horas"
+  }
+]

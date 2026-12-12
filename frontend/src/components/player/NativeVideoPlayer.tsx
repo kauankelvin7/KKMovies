@@ -16,7 +16,7 @@ import {
 import { resolvePlayerSource, type ResolvedPlayerSource } from '../../services/movieService';
 import { progressService, preferencesService } from '../../services/storageService';
 import { useLibraryStore } from '../../store/useLibraryStore';
-import { PLAYER_PERMISSIONS, embedUrl } from '../../player/policy';
+import { PLAYER_PERMISSIONS, embedUrl, sanitizeLiveEmbedUrl } from '../../player/policy';
 import { enterFullscreen, enterVideoFullscreen, leaveFullscreen, fullscreenElement } from '../../player/fullscreen';
 import { remoteKey } from '../../tv/navigation';
 import './player.css';
@@ -95,9 +95,10 @@ export function NativeVideoPlayer({
   const [trackMenuOpen, setTrackMenuOpen] = useState(false);
 
   const isLive = mediaType === 'channel' || mediaType === 'event';
+  const safeLiveUrl = isLive ? sanitizeLiveEmbedUrl(liveUrl) : null;
 
   const directFallbackUrl = isLive
-    ? liveUrl || ''
+    ? safeLiveUrl || ''
     : embedUrl({
         id: movieId,
         type: mediaType,
@@ -136,10 +137,21 @@ export function NativeVideoPlayer({
     setActiveSubtitle(-1);
     setTrackMenuOpen(false);
 
-    resolvePlayerSource(mediaType, movieId, season, episode, liveUrl)
+    if (isLive && !safeLiveUrl) {
+      setSource(null);
+      setLayer('direct');
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    resolvePlayerSource(mediaType, movieId, season, episode, safeLiveUrl ?? liveUrl)
       .then((resolved) => {
         if (cancelled) return;
-        setSource(resolved);
+        const normalizedDirect = isLive
+          ? sanitizeLiveEmbedUrl(resolved.directUrl) || directFallbackUrl
+          : resolved.directUrl || directFallbackUrl;
+        setSource({ ...resolved, directUrl: normalizedDirect });
         if (resolved.mode === 'hls' || resolved.mode === 'mp4') {
           setLayer('native');
         } else if (resolved.mode === 'proxy') {
@@ -164,7 +176,7 @@ export function NativeVideoPlayer({
     return () => {
       cancelled = true;
     };
-  }, [movieId, mediaType, liveUrl, season, episode, revision, directFallbackUrl]);
+  }, [isLive, safeLiveUrl, movieId, mediaType, liveUrl, season, episode, revision, directFallbackUrl]);
 
   // Attach HLS.js (dynamically imported only when needed) or native video when in Layer 1 ('native')
   useEffect(() => {
@@ -399,7 +411,7 @@ export function NativeVideoPlayer({
     setTrackMenuOpen(false);
   };
 
-  const iframeSrc = layer === 'proxy' ? source?.proxyUrl || directFallbackUrl : directFallbackUrl;
+  const iframeSrc = layer === 'proxy' ? source?.proxyUrl || directFallbackUrl : source?.directUrl || directFallbackUrl;
 
   return (
     <div

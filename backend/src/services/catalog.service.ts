@@ -306,6 +306,22 @@ function safeImageUrl(raw: unknown): string | null {
   }
 }
 
+const ADULT_CATEGORY_RE = /^(?:adulto|adult|xxx|18\+)$|\bxxx\b/i;
+const ADULT_NAME_RE = /\b(?:sexy\s*hot|playboy|venus|sextreme|hustler|private|penthouse|xxx)\b/i;
+
+const PRIORITY_CATEGORIES = ['canais abertos', 'esportes', 'filmes', 'séries', 'series', 'notícias', 'noticias', 'variedades', 'documentários', 'infantil'];
+
+function sortCategories(cats: LiveCategory[]): LiveCategory[] {
+  return [...cats].sort((a, b) => {
+    const ia = PRIORITY_CATEGORIES.indexOf(a.name.toLowerCase());
+    const ib = PRIORITY_CATEGORIES.indexOf(b.name.toLowerCase());
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.name.localeCompare(b.name, 'pt-BR');
+  });
+}
+
 function normalizeCategories(raw: any): LiveCategory[] {
   const list = unwrapList(raw);
   const seen = new Set<string>();
@@ -314,7 +330,7 @@ function normalizeCategories(raw: any): LiveCategory[] {
     const name = typeof entry === 'string'
       ? entry.trim()
       : String(entry?.name || entry?.title || entry?.category || entry?.genre || entry?.sport || entry?.label || '').trim();
-    if (!name) continue;
+    if (!name || ADULT_CATEGORY_RE.test(name)) continue;
     const id = typeof entry === 'object' && entry !== null && (entry.slug || entry.id)
       ? String(entry.slug ?? entry.id).trim()
       : name.toLowerCase();
@@ -326,20 +342,21 @@ function normalizeCategories(raw: any): LiveCategory[] {
       : undefined;
     out.push({ id, name, ...(count !== undefined ? { count } : {}) });
   }
-  return out;
+  return sortCategories(out);
 }
 
 function normalizeChannel(raw: any, index: number): LiveChannel | null {
-  if (!raw || typeof raw !== 'object') return null;
+  if (!raw || typeof raw !== 'object' || raw.is_active === false) return null;
+  const category = String(raw.category || raw.genre || raw.group || raw.categoria || 'Geral').trim() || 'Geral';
+  const name = String(raw.name || raw.title || raw.channel || raw.canal || '').trim() || `Canal ${index + 1}`;
+  if (ADULT_CATEGORY_RE.test(category) || ADULT_NAME_RE.test(name)) return null;
   const slug = typeof raw.slug === 'string' && /^[a-z0-9_-]+$/i.test(raw.slug.trim()) ? raw.slug.trim() : null;
   const candidateUrl =
-    raw.url ?? raw.embed ?? raw.embed_url ?? raw.player_url ?? raw.play_url ?? raw.link ?? (slug ? `${providerBase()}/canal/${slug}` : null);
+    raw.embed_url ?? raw.url ?? raw.embed ?? raw.player_url ?? raw.play_url ?? raw.link ?? (slug ? `${providerBase()}/canal/${slug}` : null);
   const streamUrl = sanitizeProviderPlaybackUrl(candidateUrl, false);
   if (!streamUrl) return null;
-  const name = String(raw.name || raw.title || raw.channel || raw.canal || '').trim() || `Canal ${index + 1}`;
-  const category = String(raw.category || raw.genre || raw.group || raw.categoria || 'Geral').trim() || 'Geral';
   const id = String(raw.id ?? raw.slug ?? `ch-${index + 1}`);
-  const logo = safeImageUrl(raw.logo || raw.image || raw.poster || raw.icon || raw.channel_logo);
+  const logo = safeImageUrl(raw.logo_url || raw.logo || raw.image || raw.poster || raw.icon || raw.channel_logo);
   return { id, name, logo, category, streamUrl };
 }
 

@@ -18,20 +18,24 @@ main>div>h1 {
 .eyebrow {
   display: flex;
   align-items: center;
-  gap: 9px;
-  color: #c9b7fc;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .2em;
-  margin-bottom: 18px;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  margin-bottom: 14px;
 }
 
 .live-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #c4a7ff;
-  box-shadow: 0 0 14px #ac8cff;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.live-dot.is-broadcast {
+  background: #ef4444;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.65);
 }
 
 .glass-button,
@@ -56,10 +60,10 @@ main>div>h1 {
 
 .glass-button.primary,
 .btn-primary {
-  color: #171021;
-  background: linear-gradient(130deg, #fff, #e6dbff);
-  border-color: #fff8;
-  box-shadow: 0 5px 28px #b08cff20, inset 0 1px 0 white;
+  color: #0b0c10;
+  background: #f5f5f7;
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 #ffffff;
 }
 
 .glass-button:hover,
@@ -634,9 +638,9 @@ h4,
 }
 
 .eyebrow {
-  letter-spacing: .12em;
+  letter-spacing: 0.03em;
   font-weight: 500;
-  color: #b3a9c3
+  color: rgba(255, 255, 255, 0.68)
 }
 
 .shelf-heading h2 {
@@ -1198,10 +1202,10 @@ h4,
 }
 
 .brand i {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: #b79aff;
+  background: rgba(255, 255, 255, 0.55);
   margin: 12px 0 0 4px
 }
 
@@ -1542,7 +1546,7 @@ button:disabled {
 
 .library-tabs button.active {
   color: white;
-  border-color: #bc9df9
+  border-color: rgba(255, 255, 255, 0.75)
 }
 
 .library-tabs button span {
@@ -2090,8 +2094,18 @@ button:disabled {
 }
 
 .card-movie:focus-visible {
-  outline: 2px solid #c6afff;
-  outline-offset: 4px
+  outline: 1.5px solid rgba(255, 255, 255, 0.42);
+  outline-offset: 2px
+}
+
+.glass-icon-btn:focus-visible,
+.hero-ctrl-btn:focus-visible,
+.live-search-clear:focus-visible,
+.toast button:focus-visible,
+.site-header .desktop-links a:focus-visible {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .poster-caption,
@@ -2262,8 +2276,8 @@ button:disabled {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #b79aff;
-  color: #171021;
+  background: rgba(255, 255, 255, 0.9);
+  color: #0b0c10;
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
@@ -2341,7 +2355,7 @@ button:disabled {
 .brand-link { display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none; }
 .brand { display: inline-flex; align-items: baseline; gap: 0; font-family: var(--font-brand); font-weight: 800; font-size: 26px; line-height: 1; letter-spacing: -0.025em; white-space: nowrap; }
 .brand span { font: inherit; }
-.brand i { width: 5px; height: 5px; border-radius: 50%; margin-left: 5px; background: #c4b5fd; }
+.brand i { width: 4px; height: 4px; border-radius: 50%; margin-left: 5px; background: rgba(255, 255, 255, 0.55); }
 
 /* Fixed Floating Liquid Glass Pill Header (always anchored at top center) */
 .site-header {
@@ -2529,7 +2543,7 @@ button:disabled {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(circle at 18% 72%, rgba(167, 139, 250, 0.14), transparent 48%);
+  background: radial-gradient(circle at 18% 72%, rgba(255, 255, 255, 0.05), transparent 48%);
 }
 
 .cinema-hero-content {
@@ -2562,18 +2576,17 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 13px;
-  margin-bottom: 18px;
+  padding: 5px 12px;
+  margin-bottom: 16px;
   border-radius: 999px;
-  background: var(--liquid-glass-bg);
+  background: rgba(12, 13, 18, 0.74);
   backdrop-filter: var(--liquid-glass-blur);
   -webkit-backdrop-filter: var(--liquid-glass-blur);
-  border: var(--liquid-glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  color: #dfd4ff;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(245, 245, 247, 0.84);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 .cinema-hero .hero-title {
@@ -2707,7 +2720,7 @@ button:disabled {
   width: 100%;
   height: 3px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #d8ccff, #ffffff);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.75), #ffffff);
   opacity: 0;
 }
 
@@ -2835,10 +2848,10 @@ button:disabled {
   padding: 18px;
   text-align: center;
   background:
-    radial-gradient(ellipse at 25% 15%, rgba(167, 139, 250, 0.24), transparent 65%),
-    linear-gradient(160deg, #1b1c2c 0%, #10111b 100%);
+    radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, 0.07), transparent 65%),
+    linear-gradient(160deg, #161822 0%, #0d0e15 100%);
 }
-.poster-fallback-icon { color: rgba(215, 200, 255, 0.55); }
+.poster-fallback-icon { color: rgba(255, 255, 255, 0.45); }
 .poster-fallback span {
   font-family: var(--font-display);
   font-size: clamp(14px, 1.4vw, 19px);
@@ -2980,18 +2993,16 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 13px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: var(--liquid-glass-bg);
+  background: rgba(12, 13, 18, 0.74);
   backdrop-filter: var(--liquid-glass-blur);
   -webkit-backdrop-filter: var(--liquid-glass-blur);
-  border: var(--liquid-glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  color: #e4d8ff;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(245, 245, 247, 0.84);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 .spotlight-copy h2 { font-family: var(--font-display); font-size: clamp(32px, 3.8vw, 56px); font-weight: 700; line-height: 1.04; letter-spacing: -0.03em; margin: 16px 0 10px; text-wrap: balance; color: #fff; }
 .spotlight-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
@@ -3021,7 +3032,7 @@ button:disabled {
 .detail-synopsis { margin: 0 0 32px; max-width: 720px; }
 .detail-synopsis h2 { font-family: var(--font-base); font-size: 13px; font-weight: 650; margin-bottom: 12px; color: #f0e9f5; }
 .detail-synopsis p { font-size: 15px; font-weight: 400; line-height: 1.8; color: var(--text-secondary); }
-.detail-synopsis button { margin-top: 4px; color: #c9b4ef; }
+.detail-synopsis button { margin-top: 4px; color: rgba(255, 255, 255, 0.82); }
 .home-discovery { padding-block: 20px 32px; }
 .movies-index { padding-block: 30px; }
 #page-content:focus { outline: none; }
@@ -3045,7 +3056,7 @@ button:disabled {
 @media (hover: hover) {
   .collection-tile:hover { transform: translateY(-4px); }
   .spotlight-card:hover > img { transform: scale(1.03); }
-  .spotlight-card:hover .spotlight-cta { color: #d5c4ff; }
+  .spotlight-card:hover .spotlight-cta { color: #ffffff; }
 }
 
 @media (hover: none) {
@@ -3201,9 +3212,9 @@ button:disabled {
 }
 
 .live-tab-btn.active {
-  background: linear-gradient(135deg, rgba(167, 139, 250, 0.34), rgba(124, 92, 255, 0.22));
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .live-tab-count {
@@ -3288,8 +3299,8 @@ button:disabled {
 }
 
 .live-chip.active {
-  background: linear-gradient(135deg, rgba(167, 139, 250, 0.34), rgba(124, 92, 255, 0.24));
-  border-color: rgba(196, 181, 253, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
   color: #fff;
 }
 
@@ -3366,10 +3377,10 @@ button:disabled {
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 600;
-  color: #fff;
-  background: rgba(167, 139, 250, 0.22);
-  border: 1px solid rgba(196, 181, 253, 0.3);
+  font-weight: 500;
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .live-events-grid {
@@ -3431,12 +3442,12 @@ button:disabled {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(248, 113, 113, 0.55);
-  color: #fecaca;
+  background: rgba(12, 13, 18, 0.74);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #f5f5f7;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   flex-shrink: 0;
 }
 

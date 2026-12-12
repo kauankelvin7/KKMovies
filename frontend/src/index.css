@@ -31,11 +31,11 @@
   --glass-shadow: var(--liquid-glass-shadow);
   --glass-blur: var(--liquid-glass-blur);
 
-  /* Accents */
-  --accent-blue: #b7a0ff;
-  --accent-blue-dim: rgba(169, 139, 250, 0.14);
-  --accent-blue-border: rgba(190, 167, 255, 0.36);
-  --accent-blue-glow: rgba(183, 160, 255, 0.42);
+  /* Accents — Neutral Apple TV+ monochrome */
+  --accent-blue: #f5f5f7;
+  --accent-blue-dim: rgba(255, 255, 255, 0.1);
+  --accent-blue-border: rgba(255, 255, 255, 0.24);
+  --accent-blue-glow: rgba(255, 255, 255, 0.2);
   --accent-gold: #f5c469;
 
   /* Typography */
@@ -100,8 +100,8 @@
   }
 
   :where(button, a, input, select, [tabindex]):focus-visible {
-    outline: 2px solid #d5c4ff;
-    outline-offset: 4px;
+    outline: 1.5px solid rgba(255, 255, 255, 0.36);
+    outline-offset: 2px;
   }
 
   select option {
@@ -137,30 +137,30 @@
     outline: none;
   }
 
-  /* Badges */
+  /* Badges — Apple TV+ monochrome subtle pills */
   .badge {
     display: inline-flex;
     align-items: center;
     padding: 3px 9px;
     border-radius: 999px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    text-transform: none;
   }
 
   .badge-new {
-    background: rgba(183, 160, 255, 0.24);
-    border: 1px solid rgba(214, 198, 255, 0.45);
-    color: #f3ecff;
+    background: rgba(12, 13, 18, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f5f5f7;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
 
   .badge-category {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid var(--glass-border);
-    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.84);
   }
 
   .badge-sub {
@@ -170,15 +170,15 @@
   }
 
   .badge-episode-glass {
-    background: rgba(12, 13, 22, 0.68);
+    background: rgba(12, 13, 18, 0.74);
     backdrop-filter: blur(14px) saturate(160%);
     -webkit-backdrop-filter: blur(14px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
     color: #f5f5f7;
-    font-size: 10px;
-    font-weight: 650;
-    letter-spacing: 0.05em;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
   }
 
   /* Liquid Glass Skeletons (Exact Geometry, Diagonal Continuous Shimmer) */
@@ -272,7 +272,7 @@
 
   .progress-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #b7a0ff, #e0d4ff);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.72), #ffffff);
   }
 
   .card-progress {
@@ -285,8 +285,7 @@
 
   .card-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #b7a0ff, #ffffff);
-    box-shadow: 0 0 10px rgba(212, 196, 255, 0.65);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.75), #ffffff);
   }
 
   /* Mobile iOS Liquid Glass Floating Pill Tab Bar */
@@ -344,7 +343,6 @@
 
   .ios-tab-bar-icon-active {
     color: #fff;
-    filter: drop-shadow(0 0 10px rgba(183, 160, 255, 0.45));
   }
 
   .ios-tab-bar-label {

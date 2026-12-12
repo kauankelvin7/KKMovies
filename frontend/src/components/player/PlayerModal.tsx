@@ -5,6 +5,7 @@ import { usePlayerStore } from '../../store/usePlayerStore';
 import { useLibraryStore } from '../../store/useLibraryStore';
 import { getSeriesDetails, getSeriesSeasonDetails } from '../../services/movieService';
 import { enterFullscreen, leaveFullscreen, fullscreenElement } from '../../player/fullscreen';
+import { sanitizeLiveEmbedUrl } from '../../player/policy';
 import { useTVMode } from '../../hooks/useTVMode';
 import { NativeVideoPlayer } from './NativeVideoPlayer';
 import type { Season, Episode } from '../../types/movie';
@@ -40,6 +41,7 @@ export function PlayerModal() {
   const [loadingEpisodes, setLoadingEpisodes] = useState(false);
 
   const isLive = mediaType === 'channel' || mediaType === 'event';
+  const safeLiveStreamUrl = isLive ? sanitizeLiveEmbedUrl(streamUrl) : null;
   const activeSeason = mediaType === 'tv' ? (episodeInfo?.season ?? selectedSeason) : undefined;
   const activeEpisode = mediaType === 'tv' ? (episodeInfo?.episode ?? 1) : undefined;
   const baseTitle = isLive ? movieTitle : movieTitle.replace(/\s+[ST]\d{1,2}E\d{1,2}$/i, '').trim();
@@ -181,7 +183,7 @@ export function PlayerModal() {
     }
   }, [expanded]);
 
-  if (!isOpen || (!movieId && !isLive)) return null;
+  if (!isOpen || (!movieId && !isLive) || (isLive && !safeLiveStreamUrl)) return null;
 
   const currentEpIdx = episodes.findIndex((e) => e.episode_number === activeEpisode && e.season_number === activeSeason);
   const nextEpisode = currentEpIdx >= 0 && currentEpIdx + 1 < episodes.length ? episodes[currentEpIdx + 1] : null;
@@ -213,13 +215,13 @@ export function PlayerModal() {
               {isLive ? (
                 <>
                   <span className="live-badge-pill">
-                    <span className="live-dot" aria-hidden="true" /> AO VIVO
+                    <span className="live-dot is-broadcast" aria-hidden="true" /> Ao vivo
                   </span>
-                  <span>{mediaType === 'channel' ? 'CANAL' : 'EVENTO'}</span>
+                  <span>{mediaType === 'channel' ? 'Canal' : 'Evento'}</span>
                 </>
               ) : (
                 <>
-                  {mediaType === 'tv' ? 'SÉRIE' : 'FILME'}
+                  {mediaType === 'tv' ? 'Série' : 'Filme'}
                   {activeSeason !== undefined && activeEpisode !== undefined
                     ? ` · S${String(activeSeason).padStart(2, '0')}E${String(activeEpisode).padStart(2, '0')}`
                     : ''}
@@ -280,7 +282,7 @@ export function PlayerModal() {
           <NativeVideoPlayer
             movieId={movieId ?? 0}
             mediaType={mediaType}
-            liveUrl={isLive ? streamUrl : undefined}
+            liveUrl={isLive ? safeLiveStreamUrl ?? undefined : undefined}
             title={baseTitle}
             posterPath={posterPath}
             backdropPath={backdropPath}

@@ -59,3 +59,33 @@ export function embedUrl(target: WatchTarget): string {
 export function detailPath(target: WatchTarget): string {
   return `/${target.type === 'tv' ? 'series' : 'filme'}/${target.id}`;
 }
+
+export interface LiveWatchTarget {
+  type: 'channel' | 'event';
+  embedUrl: string;
+}
+
+/** Validates that a live channel/event embed URL belongs strictly to https://warezcdn.sbs/ and appends #noLink#transparent. */
+export function sanitizeLiveEmbedUrl(raw?: string | null): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith(`${PLAYER_ORIGIN}/`)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.origin !== PLAYER_ORIGIN || parsed.protocol !== 'https:') return null;
+    const base = `${parsed.origin}${parsed.pathname}${parsed.search}`;
+    return `${base}#noLink#transparent`;
+  } catch {
+    return null;
+  }
+}
+
+export function parseLiveWatchTarget(pathname: string, search: string): LiveWatchTarget | null {
+  if (pathname !== '/watch.html') return null;
+  const params = new URLSearchParams(search);
+  const type = params.get('type');
+  if (type !== 'channel' && type !== 'event') return null;
+  const embed = sanitizeLiveEmbedUrl(params.get('embed'));
+  if (!embed) return null;
+  return { type, embedUrl: embed };
+}

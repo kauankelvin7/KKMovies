@@ -90,7 +90,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
     return (
       <section className="section-container pt-32 pb-10">
         <span className="hero-eyebrow-pill">
-          <span className="live-dot" /> KKMOVIES
+          <span className="live-dot" /> KKMovies
         </span>
         <h1 className="hero-title mt-4">Filmes e séries para explorar.</h1>
         <Link className="glass-button mt-6" to="/explorar">
@@ -218,7 +218,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
         <div className="cinema-hero-main">
           <div className="cinema-hero-copy">
             <span className="hero-eyebrow-pill">
-              <span className="live-dot" /> EM DESTAQUE · {isTV ? 'SÉRIE' : 'FILME'}
+              <span className="live-dot" /> Em destaque · {isTV ? 'Série' : 'Filme'}
             </span>
             <h1 className="hero-title">{title}</h1>
             <div className="hero-metadata">

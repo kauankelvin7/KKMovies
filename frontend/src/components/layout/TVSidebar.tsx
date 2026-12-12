@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useLayoutEffect, useRef } from 'react';
 import { remoteKey } from '../../tv/navigation';
-import { Home, Film, Tv, Radio, Search, Compass, Bookmark, Trophy, Settings, X } from 'lucide-react';
+import { Home, Film, Tv, Radio, Search, Compass, Bookmark, Trophy, Settings } from 'lucide-react';
 import { Brand } from './Brand';
 import { useAppStore } from '../../store/useAppStore';
 
@@ -74,11 +74,6 @@ export function TVSidebar({
           <div className="tv-rail-brand-slot">
             <Brand compact={!open} />
           </div>
-          {open && (
-            <button type="button" className="tv-rail-close" onClick={onClose} aria-label="Fechar menu">
-              <X aria-hidden="true" size={20} />
-            </button>
-          )}
         </div>
 
         <nav aria-label="Navegação principal">
@@ -111,13 +106,6 @@ export function TVSidebar({
             <span className="tv-rail-label">Preferências</span>
           </button>
         </nav>
-
-        {open && (
-          <p className="tv-rail-hint">
-            ↑ ↓ Navegar · OK Selecionar
-            <br />→ ou Voltar: recolher menu
-          </p>
-        )}
       </aside>
     </>
   );

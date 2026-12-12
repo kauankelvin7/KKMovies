@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, RotateCw, Film, Tv, Bookmark, Info } from 'lucide-react';
+import { ArrowUpRight, RotateCw, Film, Tv, Bookmark } from 'lucide-react';
 import { HeroBanner } from '../components/HeroBanner';
 import { ContentCarousel } from '../components/ContentCarousel';
 import { CatalogCollections } from '../components/CatalogCollections';
@@ -85,17 +85,6 @@ export default function HomePage() {
           </Link>
         </div>
       </div>
-
-      {!data.availabilityFiltered && (
-        <div className="section-container">
-          <div className="availability-banner" role="status">
-            <span className="flex items-center gap-2">
-              <Info size={16} aria-hidden="true" />
-              Catálogo completo — alguns títulos podem estar temporariamente indisponíveis para reprodução.
-            </span>
-          </div>
-        </div>
-      )}
 
       {data.error && (
         <div className="section-container">

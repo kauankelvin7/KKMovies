@@ -137,7 +137,7 @@ const MovieCard: React.FC<Props> = ({
         </span>
       );
     }
-    if (isNewRelease(movie.release_date)) return <span className="badge badge-new">NOVO</span>;
+    if (isNewRelease(movie.release_date)) return <span className="badge badge-new">Novo</span>;
     return null;
   })();
 

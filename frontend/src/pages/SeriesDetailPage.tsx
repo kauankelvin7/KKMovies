@@ -174,7 +174,7 @@ const SeriesDetailPage: React.FC = () => {
 
           <div className="detail-copy flex-1 max-w-4xl pt-4">
             <span className="badge badge-category mb-3">
-              <Tv className="w-3.5 h-3.5 mr-1.5" /> SÉRIE
+              <Tv className="w-3.5 h-3.5 mr-1.5" /> Série
             </span>
             
             <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white mb-4 lg:mb-5">
@@ -226,7 +226,7 @@ const SeriesDetailPage: React.FC = () => {
 
               <button
                 onClick={handleToggleList}
-                className={`glass-button text-[15px] px-5 py-2.5 ${inList ? 'text-[var(--accent-blue)] border-[var(--accent-blue-border)]' : ''}`}
+                className={`glass-button text-[15px] px-5 py-2.5 ${inList ? 'border-white/35 bg-white/15 text-white' : ''}`}
                 aria-pressed={inList}
                 aria-label={inList ? 'Remover da lista' : 'Adicionar à lista'}
               >

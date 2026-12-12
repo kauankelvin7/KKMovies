@@ -6,8 +6,8 @@ import { createRoot } from 'react-dom/client';
 import { BlockerInstall } from '../components/BlockerInstall';
 import { NativeVideoPlayer } from '../components/player/NativeVideoPlayer';
 import { ArrowLeft, Maximize, Minimize, CircleHelp, X } from 'lucide-react';
-import { parseWatchTarget, detailPath } from './policy';
-import type { WatchTarget } from './policy';
+import { parseWatchTarget, parseLiveWatchTarget, detailPath } from './policy';
+import type { WatchTarget, LiveWatchTarget } from './policy';
 import './watch.css';
 import '../tv.css';
 
@@ -55,13 +55,14 @@ function WatchPage() {
   }, []);
 
   let target: WatchTarget | undefined;
+  let liveTarget: LiveWatchTarget | null = null;
   try {
     target = parseWatchTarget(location.pathname, location.search);
   } catch {
-    /* Invalid routes never mount a player. */
+    liveTarget = parseLiveWatchTarget(location.pathname, location.search);
   }
 
-  const back = target ? detailPath(target) : '/';
+  const back = target ? detailPath(target) : liveTarget ? '/canais' : '/';
   const { isTV } = useTVMode();
   const goBack = useCallback(() => {
     if (expanded || fullscreenElement()) void exitExpanded();
@@ -98,7 +99,7 @@ function WatchPage() {
     }
   }, [targetId, targetType]);
 
-  if (!target) {
+  if (!target && !liveTarget) {
     return (
       <main className="watch-invalid">
         <h1>Endereço de reprodução inválido</h1>
@@ -107,6 +108,16 @@ function WatchPage() {
       </main>
     );
   }
+
+  const mediaType = liveTarget ? liveTarget.type : target!.type;
+  const mediaLabel =
+    mediaType === 'channel'
+      ? 'Canal ao vivo'
+      : mediaType === 'event'
+        ? 'Evento ao vivo'
+        : mediaType === 'tv'
+          ? 'Série'
+          : 'Filme';
 
   return (
     <main ref={page} className={`watch-page${expanded ? ' watch-expanded' : ''}`}>
@@ -128,15 +139,17 @@ function WatchPage() {
         </a>
         <div className="watch-title">
           <span className="watch-eyebrow">
-            KKMOVIES <i /> {target.type === 'tv' ? 'SÉRIE' : 'FILME'}
+            KKMovies <i /> {mediaLabel}
           </span>
           <h1>{title}</h1>
           <p>
-            {target.type === 'tv'
+            {target?.type === 'tv'
               ? target.season !== undefined
                 ? `Temporada ${target.season}${target.episode !== undefined ? ` · Episódio ${target.episode}` : ''}`
                 : 'Temporadas disponíveis no player'
-              : 'Seu cinema, do seu jeito.'}
+              : liveTarget
+                ? 'Transmissão em tempo real'
+                : 'Seu cinema, do seu jeito.'}
           </p>
         </div>
         <div className="watch-actions">
@@ -158,11 +171,12 @@ function WatchPage() {
       </header>
       <section className="watch-stage" aria-label="Reprodução">
         <NativeVideoPlayer
-          movieId={target.id}
-          mediaType={target.type}
+          movieId={target?.id ?? 0}
+          mediaType={mediaType}
+          liveUrl={liveTarget?.embedUrl}
           title={title}
-          season={target.season}
-          episode={target.episode}
+          season={target?.season}
+          episode={target?.episode}
           onBack={goBack}
           containerRef={page}
         />

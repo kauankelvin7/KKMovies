@@ -442,14 +442,14 @@
 }
 
 .kkm-drawer-ep.active {
-  background: rgba(167, 139, 250, 0.2);
-  border-color: rgba(167, 139, 250, 0.55);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
 .kkm-ep-num {
   font-size: 0.78rem;
-  font-weight: 700;
-  color: #c4b5fd;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
   min-width: 34px;
 }
 

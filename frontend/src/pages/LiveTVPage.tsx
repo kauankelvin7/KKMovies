@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Radio, Search, Play, Trophy, Tv, Clock, RefreshCw, X } from 'lucide-react';
 import {
-  getChannelCategories,
+  getLiveChannelCategories,
   getEventCategories,
   getLiveChannels,
   getLiveEvents,
+  invalidateLiveChannelsCache,
   type LiveCategory,
   type LiveChannel,
   type LiveEvent,
@@ -45,7 +46,7 @@ export default function LiveTVPage() {
   // Load categories once (or on manual refresh)
   useEffect(() => {
     let cancelled = false;
-    getChannelCategories()
+    getLiveChannelCategories(reloadTick > 0)
       .then((res) => { if (!cancelled) setChannelCategories(res.categories); })
       .catch(() => { if (!cancelled) setChannelCategories([]); });
     getEventCategories()
@@ -54,13 +55,14 @@ export default function LiveTVPage() {
     return () => { cancelled = true; };
   }, [reloadTick]);
 
-  // Load channels
+  // Load channels (3-layer fallback: API -> direct -> bundled snapshot)
   useEffect(() => {
     let cancelled = false;
     setLoadingChannels(true);
     getLiveChannels({
       q: tab === 'channels' && debouncedQuery ? debouncedQuery : undefined,
       genre: selectedGenre || undefined,
+      forceRefresh: reloadTick > 0,
     })
       .then((res) => {
         if (cancelled) return;
@@ -127,18 +129,21 @@ export default function LiveTVPage() {
       <header className="live-tv-header">
         <div>
           <p className="eyebrow flex items-center gap-2">
-            <span className="live-dot" aria-hidden="true" /> TRANSMISSÃO EM TEMPO REAL
+            <span className="live-dot is-broadcast" aria-hidden="true" /> Transmissão ao vivo
           </p>
           <h1 className="page-title">TV ao Vivo</h1>
           <p className="text-sm text-white/65 mt-1">
-            Acompanhe canais ao vivo e eventos esportivos em um só lugar.
+            Canais abertos, esportes, notícias e eventos em tempo real.
           </p>
         </div>
 
         <button
           type="button"
           className="glass-button"
-          onClick={() => setReloadTick((n) => n + 1)}
+          onClick={() => {
+            invalidateLiveChannelsCache();
+            setReloadTick((n) => n + 1);
+          }}
           aria-label="Atualizar programação ao vivo"
         >
           <RefreshCw size={16} aria-hidden="true" /> Atualizar
@@ -300,7 +305,7 @@ export default function LiveTVPage() {
               aria-pressed={liveOnly}
               onClick={() => setLiveOnly((v) => !v)}
             >
-              <span className="live-dot" aria-hidden="true" /> Ao vivo agora
+              <span className="live-dot is-broadcast" aria-hidden="true" /> Ao vivo agora
             </button>
             <button
               type="button"
@@ -373,7 +378,7 @@ export default function LiveTVPage() {
                       </div>
                       {isLiveNow ? (
                         <span className="live-badge-pill">
-                          <span className="live-dot" aria-hidden="true" /> AO VIVO
+                          <span className="live-dot is-broadcast" aria-hidden="true" /> Ao vivo
                         </span>
                       ) : event.startTime ? (
                         <span className="live-time-pill">
