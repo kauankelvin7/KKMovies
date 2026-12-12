@@ -40,3 +40,5 @@ Thumbs.db
 .temp/
 .vercel
 .env*
+android-tv/android/
+KKMovies-TV.apk

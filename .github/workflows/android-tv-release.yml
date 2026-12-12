@@ -57,31 +57,7 @@ jobs:
           # Remove default Java MainActivity if generated alongside Kotlin MainActivity
           rm -f android/app/src/main/java/com/kkmovies/tv/MainActivity.java
           # Enable Kotlin Android plugin + align Java 17 / Kotlin 17 JVM target
-          node -e "
-            const fs = require('fs');
-            let rootGradle = fs.readFileSync('android/build.gradle', 'utf8');
-            if (!rootGradle.includes('kotlin-gradle-plugin')) {
-              rootGradle = rootGradle.replace(
-                /dependencies\s*\{/,
-                \"dependencies {\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'\"
-              );
-              fs.writeFileSync('android/build.gradle', rootGradle);
-            }
-            let appGradle = fs.readFileSync('android/app/build.gradle', 'utf8');
-            if (!appGradle.includes('kotlin-android')) {
-              appGradle = appGradle.replace(
-                /apply plugin:\s*'com\.android\.application'/,
-                \"apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'\"
-              );
-            }
-            if (!appGradle.includes('kotlinOptions')) {
-              appGradle = appGradle.replace(
-                /android\s*\{/,
-                \"android {\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions {\n        jvmTarget = '17'\n    }\"
-              );
-            }
-            fs.writeFileSync('android/app/build.gradle', appGradle);
-          "
+          node patch-gradle.mjs
 
       - name: Build APK (Signed Release if keystore secrets exist, else Debug fallback)
         working-directory: android-tv/android
