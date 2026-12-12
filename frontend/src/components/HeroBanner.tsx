@@ -15,7 +15,10 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [artLoaded, setArtLoaded] = useState(false);
+  const [artFailed, setArtFailed] = useState(false);
+  const [blurFailed, setBlurFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
+  const blurRef = useRef<HTMLImageElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const [reducedMotion, setReducedMotion] = useState(() =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -42,20 +45,22 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
   const movie = picks[activeIdx];
   const nextMovie = picks.length > 1 ? picks[(activeIdx + 1) % picks.length] : null;
 
-  // Preload next slide backdrop for seamless zero-shift crossfade
+  // Preload next slide (blur + main) so the blur layer is ready under the main fade
   useEffect(() => {
     if (!nextMovie?.backdrop_path) return;
+    const blur = new Image();
+    blur.src = getImageUrl(nextMovie.backdrop_path, 'w780');
     const img = new Image();
     img.src = getImageUrl(nextMovie.backdrop_path, 'w1280');
   }, [nextMovie?.id, nextMovie?.backdrop_path]);
 
   useEffect(() => {
     const el = imgRef.current;
-    if (el && el.complete && el.naturalWidth > 0) {
-      setArtLoaded(true);
-    } else {
-      setArtLoaded(false);
-    }
+    const blur = blurRef.current;
+    const done = (node: HTMLImageElement | null) => !!node && node.complete && !!node.currentSrc;
+    setArtLoaded(!!el && done(el) && el.naturalWidth > 0);
+    setArtFailed(!!el && done(el) && el.naturalWidth === 0);
+    setBlurFailed(!!blur && done(blur) && blur.naturalWidth === 0);
   }, [movie?.id, movie?.backdrop_path]);
 
   const openPlayer = usePlayerStore((state) => state.openPlayer);
@@ -96,6 +101,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
 
   const isTV = movie.media_type === 'tv';
   const title = movie.title || movie.name || '';
+  const artClass = artFailed ? 'is-failed' : artLoaded ? 'is-loaded' : 'is-loading';
   const inList = watchlist.some((item) => item.id === movie.id && item.type === (isTV ? 'tv' : 'movie'));
   const lastEp = isTV ? getLastEpisode(movie.id) : null;
   const year = (movie.release_date || movie.first_air_date || '').slice(0, 4);
@@ -146,7 +152,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
 
   return (
     <section
-      className={`cinema-hero ${isAutoPlaying ? 'hero-ken-burns' : 'hero-paused'}`}
+      className={`cinema-hero ${isAutoPlaying ? 'hero-ken-burns' : 'hero-paused'}${artFailed ? ' art-failed' : ''}`}
       aria-label="Destaques do catálogo"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -173,24 +179,36 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
         }
       }}
     >
-      <img
-        key={`blur-${movie.id}`}
-        className="cinema-hero-art-blur"
-        src={getImageUrl(movie.backdrop_path, 'w780')}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-      />
+      {(artFailed || blurFailed) && <div className="cinema-hero-fallback" aria-hidden="true" />}
+      {!blurFailed && (
+        <img
+          ref={blurRef}
+          key={`blur-${movie.id}`}
+          className="cinema-hero-art-blur"
+          src={getImageUrl(movie.backdrop_path, 'w780')}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          onError={() => setBlurFailed(true)}
+        />
+      )}
       <img
         ref={imgRef}
         key={movie.id}
-        className={`cinema-hero-art ${artLoaded ? 'is-loaded' : 'is-loading'}`}
+        className={`cinema-hero-art ${artClass}`}
         src={getImageUrl(movie.backdrop_path, 'w1280')}
         alt=""
+        aria-hidden={artFailed || undefined}
         decoding="async"
         {...({ fetchpriority: 'high' } as Record<string, string>)}
-        onLoad={() => setArtLoaded(true)}
-        onError={() => setArtLoaded(true)}
+        onLoad={() => {
+          setArtLoaded(true);
+          setArtFailed(false);
+        }}
+        onError={() => {
+          setArtLoaded(false);
+          setArtFailed(true);
+        }}
       />
       <div className="cinema-hero-shade" aria-hidden="true" />
       <div className="cinema-hero-ambient" aria-hidden="true" />

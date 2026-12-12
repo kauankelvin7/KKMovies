@@ -158,15 +158,7 @@ main>div>h1 {
   background: #11121b;
 }
 
-.cinema-hero-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 65% 32%;
-  z-index: -3;
-}
+/* .cinema-hero-art: consolidated with the blur/fallback layers further below (search "Hero art stack") */
 
 .cinema-hero-shade {
   position: absolute;
@@ -497,11 +489,6 @@ main>div>h1 {
   .cinema-hero {
     height: auto;
     min-height: 710px;
-  }
-
-  .cinema-hero-art {
-    height: 65%;
-    object-position: 62% top;
   }
 
   .cinema-hero-shade {
@@ -1699,10 +1686,6 @@ button:disabled {
   min-width: 0
 }
 
-.cinema-hero-art {
-  animation: art-reveal .6s ease both
-}
-
 .hero-loading-content {
   max-width: 600px;
   width: 100%
@@ -1763,18 +1746,6 @@ button:disabled {
 
 .hero-pagination {
   gap: 10px
-}
-
-@keyframes art-reveal {
-  from {
-    opacity: .45;
-    transform: scale(1.025)
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1)
-  }
 }
 
 .catalog-grid>.skeleton,
@@ -2473,6 +2444,16 @@ button:disabled {
   background: var(--surface-0);
 }
 
+/* Hero art stack (inside .cinema-hero isolation context):
+   -5 fallback gradient  ->  -4 blur (w780)  ->  -3 main art (w1280)  ->  -2 shade */
+.cinema-hero-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface-0) 78%);
+  pointer-events: none;
+}
+
 .cinema-hero-art-blur {
   position: absolute;
   inset: 0;
@@ -2488,6 +2469,14 @@ button:disabled {
 }
 
 .cinema-hero-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 32%;
+  z-index: -3;
+  pointer-events: none;
   will-change: transform, opacity;
   transition: opacity 0.7s var(--ease-apple);
   -webkit-mask-image:
@@ -2506,6 +2495,16 @@ button:disabled {
 
 .cinema-hero-art.is-loaded {
   opacity: 1;
+}
+
+/* Main art failed: hide it and let the blur layer carry the slide */
+.cinema-hero-art.is-failed {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.cinema-hero.art-failed .cinema-hero-art-blur {
+  opacity: 0.8;
 }
 
 .cinema-hero.hero-ken-burns .cinema-hero-art.is-loaded {
