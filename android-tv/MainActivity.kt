@@ -1,32 +1,68 @@
 package com.kkmovies.tv
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import com.getcapacitor.BridgeActivity
 
 class MainActivity : BridgeActivity() {
 
     private var kkmWebViewClient: KKMoviesWebViewClient? = null
     private var webViewConfigured: Boolean = false
+    private lateinit var exoPlayerLauncher: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+        exoPlayerLauncher = registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                kkmWebViewClient?.setPlayerState(false, "", false)
+                bridge?.webView?.evaluateJavascript(
+                    "window.KKMoviesTV?.onNativePlayerClosed?.('user')",
+                    null
+                )
+            } else if (result.resultCode == Activity.RESULT_CANCELED) {
+                val failedUrl = result.data?.getStringExtra(ExoPlayerActivity.EXTRA_FAILED_URL)
+                kkmWebViewClient?.markUrlFailed(failedUrl)
+            }
+        }
+
+        val backCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val webView = bridge?.webView
-                if (webView != null && webView.canGoBack()) {
-                    webView.goBack()
-                } else {
+                if (webView == null) {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
+                    return
+                }
+                webView.evaluateJavascript(
+                    "Boolean(document.querySelector('dialog[open], [aria-modal=\"true\"], .tv-rail.expanded'))"
+                ) { raw ->
+                    val hasOverlay = raw?.trim() == "true"
+                    if (hasOverlay) {
+                        webView.evaluateJavascript(
+                            "(function(){ if (window.KKMoviesTV && typeof window.KKMoviesTV.onBackPressed === 'function') { window.KKMoviesTV.onBackPressed(); } else { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true })); } })()",
+                            null
+                        )
+                    } else if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
                 }
             }
-        })
+        }
+        onBackPressedDispatcher.addCallback(this, backCallback)
     }
 
     override fun onStart() {
@@ -34,7 +70,9 @@ class MainActivity : BridgeActivity() {
         val webView = bridge?.webView ?: return
         if (!webViewConfigured) {
             webViewConfigured = true
-            val client = KKMoviesWebViewClient(this)
+            val client = KKMoviesWebViewClient(this) { intent ->
+                exoPlayerLauncher.launch(intent)
+            }
             kkmWebViewClient = client
             webView.settings.mediaPlaybackRequiresUserGesture = false
             webView.settings.setSupportMultipleWindows(true)
@@ -77,7 +115,7 @@ class MainActivity : BridgeActivity() {
                     referer = referer?.takeIf { it.isNotBlank() },
                     cookie = cookie
                 )
-                startActivity(intent)
+                exoPlayerLauncher.launch(intent)
             }
         }
 

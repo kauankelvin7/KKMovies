@@ -1,6 +1,7 @@
 package com.kkmovies.tv
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -17,14 +18,12 @@ import java.io.ByteArrayInputStream
 /**
  * Native Android TV / Fire TV / Google TV WebView ad & popup blocker + Media3 ExoPlayer stream interceptor.
  *
- * Why this works without breaking the video player:
  * - Never injects or requires an iframe `sandbox` attribute.
  * - Enforces a strict main-frame allowlist in `shouldOverrideUrlLoading` (blocks 100% of popunders).
- * - Blocks ad-network & tracker domains at the network layer via `shouldInterceptRequest`,
- *   while strictly protecting app/provider/TMDB hosts and media segments (.m3u8, .ts, .mp4, .vtt).
- * - Captures .m3u8 / .mp4 stream URLs (with Referer, Origin, User-Agent, Cookie) while the player modal
- *   is active and launches native fullscreen ExoPlayerActivity with 4s deduplication cooldown.
- * - Blocks all `window.open` / `_blank` popups at the WebView layer via `onCreateWindow`.
+ * - Blocks ad-network & tracker domains at the network layer via `shouldInterceptRequest`.
+ * - Excludes video ad streams (VAST/VPAID/preroll/midroll/etc.) on BOTH .m3u8 and .mp4.
+ * - Prioritizes HLS (.m3u8) immediately and delays .mp4 launch by 2500ms (auto-cancelled if .m3u8 arrives).
+ * - Tracks failed URLs per session so broken streams never reopen in a loop.
  */
 object KKMoviesAdShield {
     private val ALLOWED_MAIN_FRAME_HOSTS = setOf(
@@ -133,11 +132,18 @@ object KKMoviesAdShield {
         WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
 }
 
-class KKMoviesWebViewClient(private val context: Context) : WebViewClient() {
+class KKMoviesWebViewClient(
+    private val context: Context,
+    private val onLaunchPlayer: (Intent) -> Unit
+) : WebViewClient() {
 
     companion object {
         private const val CAPTURE_COOLDOWN_MS = 4_000L
-        private val IGNORED_MEDIA_PATTERN = Regex("(?:trailer|preview|intro|ad_|ads/|thumbnail|poster|sprite)", RegexOption.IGNORE_CASE)
+        private const val MP4_DELAY_MS = 2_500L
+        private val AD_VIDEO_EXCLUSION_PATTERN = Regex(
+            "(?:vast|vpaid|preroll|midroll|postroll|ad_|/ads/|adserver|adservice|commercial|promo|trailer|preview|intro|doubleclick|googlesyndication|ima3|pixel|tracking|banner|sprite|thumbnail)",
+            RegexOption.IGNORE_CASE
+        )
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -147,32 +153,64 @@ class KKMoviesWebViewClient(private val context: Context) : WebViewClient() {
     @Volatile var currentTitle: String = "KKMovies"
     @Volatile var currentIsLive: Boolean = false
 
+    private val failedUrls = mutableSetOf<String>()
     private var lastCapturedUrl: String = ""
     private var lastCapturedAtMs: Long = 0L
+    private var pendingMp4Runnable: Runnable? = null
 
     fun setPlayerState(active: Boolean, title: String, isLive: Boolean) {
         playerActive = active
         currentTitle = title.ifBlank { "KKMovies" }
         currentIsLive = isLive
         if (!active) {
-            synchronized(captureLock) {
+            clearFailedUrls()
+        }
+    }
+
+    fun markUrlFailed(url: String?) {
+        val clean = url?.trim().orEmpty()
+        if (clean.isBlank()) return
+        synchronized(captureLock) {
+            failedUrls.add(clean)
+            if (lastCapturedUrl == clean) {
                 lastCapturedUrl = ""
                 lastCapturedAtMs = 0L
             }
         }
     }
 
-    private fun isCapturableStream(uri: Uri): Boolean {
-        val scheme = uri.scheme?.lowercase() ?: return false
-        if (scheme != "https" && scheme != "http") return false
-        if (KKMoviesAdShield.isAdHost(uri.host)) return false
+    fun clearFailedUrls() {
+        synchronized(captureLock) {
+            failedUrls.clear()
+            lastCapturedUrl = ""
+            lastCapturedAtMs = 0L
+            cancelPendingMp4Locked()
+        }
+    }
+
+    private fun cancelPendingMp4Locked() {
+        pendingMp4Runnable?.let { mainHandler.removeCallbacks(it) }
+        pendingMp4Runnable = null
+    }
+
+    private fun classifyStream(uri: Uri): String? {
+        val scheme = uri.scheme?.lowercase() ?: return null
+        if (scheme != "https" && scheme != "http") return null
+        if (KKMoviesAdShield.isAdHost(uri.host)) return null
+
+        val fullUrl = uri.toString()
+        if (AD_VIDEO_EXCLUSION_PATTERN.containsMatchIn(fullUrl)) return null
+
         val path = uri.path?.lowercase().orEmpty()
-        if (path.endsWith(".ts") || path.endsWith(".m4s") || path.endsWith(".vtt")) return false
+        if (path.endsWith(".ts") || path.endsWith(".m4s") || path.endsWith(".vtt")) return null
+
         val isHls = path.endsWith(".m3u8") || path.contains(".m3u8")
+        if (isHls) return "hls"
+
         val isMp4 = path.endsWith(".mp4")
-        if (!isHls && !isMp4) return false
-        if (isMp4 && IGNORED_MEDIA_PATTERN.containsMatchIn(uri.toString())) return false
-        return true
+        if (isMp4) return "mp4"
+
+        return null
     }
 
     private fun headerIgnoreCase(headers: Map<String, String>?, name: String): String? {
@@ -183,18 +221,9 @@ class KKMoviesWebViewClient(private val context: Context) : WebViewClient() {
     private fun tryLaunchNativePlayer(request: WebResourceRequest) {
         if (!playerActive || ExoPlayerActivity.isRunning()) return
         val uri = request.url ?: return
-        if (!isCapturableStream(uri)) return
+        val streamType = classifyStream(uri) ?: return
 
         val urlStr = uri.toString()
-        val now = SystemClock.elapsedRealtime()
-        synchronized(captureLock) {
-            if (ExoPlayerActivity.isRunning()) return
-            if (urlStr == lastCapturedUrl && (now - lastCapturedAtMs) < CAPTURE_COOLDOWN_MS) return
-            if ((now - lastCapturedAtMs) < 1_500L) return
-            lastCapturedUrl = urlStr
-            lastCapturedAtMs = now
-        }
-
         val headers = request.requestHeaders
         val referer = headerIgnoreCase(headers, "Referer")
         val origin = headerIgnoreCase(headers, "Origin")
@@ -204,23 +233,62 @@ class KKMoviesWebViewClient(private val context: Context) : WebViewClient() {
         } catch (_: Exception) {
             null
         }
-
         val title = currentTitle
         val isLive = currentIsLive
 
-        mainHandler.post {
-            if (!playerActive || ExoPlayerActivity.isRunning()) return@post
-            val intent = ExoPlayerActivity.createIntent(
-                context = context,
-                streamUrl = urlStr,
-                title = title,
-                isLive = isLive,
-                userAgent = userAgent,
-                referer = referer,
-                origin = origin,
-                cookie = cookie
-            )
-            context.startActivity(intent)
+        if (streamType == "hls") {
+            val now = SystemClock.elapsedRealtime()
+            synchronized(captureLock) {
+                if (ExoPlayerActivity.isRunning() || failedUrls.contains(urlStr)) return
+                if (urlStr == lastCapturedUrl && (now - lastCapturedAtMs) < CAPTURE_COOLDOWN_MS) return
+                // Valid HLS takes priority: cancel any delayed MP4 preroll candidate
+                cancelPendingMp4Locked()
+                lastCapturedUrl = urlStr
+                lastCapturedAtMs = now
+            }
+
+            mainHandler.post {
+                if (!playerActive || ExoPlayerActivity.isRunning()) return@post
+                val intent = ExoPlayerActivity.createIntent(
+                    context = context,
+                    streamUrl = urlStr,
+                    title = title,
+                    isLive = isLive,
+                    userAgent = userAgent,
+                    referer = referer,
+                    origin = origin,
+                    cookie = cookie
+                )
+                onLaunchPlayer(intent)
+            }
+        } else {
+            // MP4 fallback: wait 2500ms so HLS (.m3u8) can supersede potential MP4 pre-roll ads
+            synchronized(captureLock) {
+                if (ExoPlayerActivity.isRunning() || failedUrls.contains(urlStr)) return
+                if (urlStr == lastCapturedUrl && (SystemClock.elapsedRealtime() - lastCapturedAtMs) < CAPTURE_COOLDOWN_MS) return
+                cancelPendingMp4Locked()
+                val delayed = Runnable {
+                    synchronized(captureLock) {
+                        pendingMp4Runnable = null
+                        if (!playerActive || ExoPlayerActivity.isRunning() || failedUrls.contains(urlStr)) return@Runnable
+                        lastCapturedUrl = urlStr
+                        lastCapturedAtMs = SystemClock.elapsedRealtime()
+                    }
+                    val intent = ExoPlayerActivity.createIntent(
+                        context = context,
+                        streamUrl = urlStr,
+                        title = title,
+                        isLive = isLive,
+                        userAgent = userAgent,
+                        referer = referer,
+                        origin = origin,
+                        cookie = cookie
+                    )
+                    onLaunchPlayer(intent)
+                }
+                pendingMp4Runnable = delayed
+                mainHandler.postDelayed(delayed, MP4_DELAY_MS)
+            }
         }
     }
 

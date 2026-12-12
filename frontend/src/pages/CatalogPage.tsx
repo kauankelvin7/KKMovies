@@ -254,8 +254,8 @@ const CatalogPage: React.FC = () => {
       </header>
 
       {/* Toolbar */}
-      <div className="explore-toolbar">
-        <div className="type-tabs" role="group" aria-label="Tipo de conteúdo">
+      <div className="explore-toolbar" data-tv-row="explore-toolbar">
+        <div className="type-tabs" role="group" aria-label="Tipo de conteúdo" data-tv-row="explore-type-tabs">
           <button
             type="button"
             className={contentType === 'movie' ? 'active' : ''}
@@ -276,7 +276,7 @@ const CatalogPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="explore-tools">
+        <div className="explore-tools" data-tv-row="explore-tools">
           <button
             type="button"
             className="glass-button"
@@ -322,6 +322,7 @@ const CatalogPage: React.FC = () => {
         <section
           id="explore-filters"
           className="explore-filters"
+          data-tv-row="explore-filters"
           aria-label="Filtros do catálogo"
         >
           <label htmlFor="filter-genre">

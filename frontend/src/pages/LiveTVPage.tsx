@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Radio, Search, Play, Trophy, Tv, Clock, RefreshCw, X } from 'lucide-react';
+import { useTVMode } from '../hooks/useTVMode';
 import {
   getLiveChannelCategories,
   getEventCategories,
@@ -17,6 +18,9 @@ type LiveTab = 'channels' | 'events';
 
 export default function LiveTVPage() {
   const openPlayer = usePlayerStore((s) => s.openPlayer);
+  const { isTV } = useTVMode();
+  const pageRef = useRef<HTMLElement>(null);
+  const initialFocusDone = useRef(false);
 
   const [tab, setTab] = useState<LiveTab>('channels');
   const [query, setQuery] = useState('');
@@ -42,6 +46,24 @@ export default function LiveTVPage() {
   useEffect(() => {
     document.title = 'TV ao Vivo — KKMovies';
   }, []);
+
+  // In TV Mode, focus the first category chip or channel card once loaded so focus never strands on body
+  useEffect(() => {
+    if (!isTV || loadingChannels || initialFocusDone.current) return;
+    const root = pageRef.current;
+    if (!root) return;
+    const active = document.activeElement as HTMLElement | null;
+    const onHeaderRefresh = Boolean(active?.closest('.live-tv-header'));
+    if (!active || active === document.body || active.id === 'page-content' || onHeaderRefresh || !root.contains(active)) {
+      const target =
+        root.querySelector<HTMLElement>('[data-tv-row="live-categories"] .live-chip') ||
+        root.querySelector<HTMLElement>('.live-channel-card');
+      if (target) {
+        initialFocusDone.current = true;
+        target.focus({ preventScroll: true });
+      }
+    }
+  }, [isTV, loadingChannels, channelCategories.length, channels.length]);
 
   // Load categories once (or on manual refresh)
   useEffect(() => {
@@ -125,7 +147,7 @@ export default function LiveTVPage() {
   };
 
   return (
-    <main className="live-tv-page section-container">
+    <main ref={pageRef} className="live-tv-page section-container">
       <header className="live-tv-header">
         <div>
           <p className="eyebrow flex items-center gap-2">

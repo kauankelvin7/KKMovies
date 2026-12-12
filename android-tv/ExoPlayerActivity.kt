@@ -13,7 +13,6 @@ import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -47,6 +46,7 @@ class ExoPlayerActivity : AppCompatActivity() {
         const val EXTRA_REFERER = "referer"
         const val EXTRA_ORIGIN = "origin"
         const val EXTRA_COOKIE = "cookie"
+        const val EXTRA_FAILED_URL = "failed_url"
 
         private val running = AtomicBoolean(false)
 
@@ -76,6 +76,7 @@ class ExoPlayerActivity : AppCompatActivity() {
     private var player: ExoPlayer? = null
     private lateinit var playerView: PlayerView
     private lateinit var topOverlay: LinearLayout
+    private var currentStreamUrl: String = ""
     private var isLive: Boolean = false
     private var fallbackTriggered: Boolean = false
 
@@ -87,7 +88,7 @@ class ExoPlayerActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableImmersiveFullscreen()
 
-        val streamUrl = intent.getStringExtra(EXTRA_STREAM_URL).orEmpty().trim()
+        currentStreamUrl = intent.getStringExtra(EXTRA_STREAM_URL).orEmpty().trim()
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "KKMovies" }
         isLive = intent.getBooleanExtra(EXTRA_IS_LIVE, false)
         val userAgent = intent.getStringExtra(EXTRA_USER_AGENT).orEmpty()
@@ -95,7 +96,7 @@ class ExoPlayerActivity : AppCompatActivity() {
         val origin = intent.getStringExtra(EXTRA_ORIGIN).orEmpty()
         val cookie = intent.getStringExtra(EXTRA_COOKIE).orEmpty()
 
-        if (streamUrl.isBlank()) {
+        if (currentStreamUrl.isBlank()) {
             setResult(Activity.RESULT_CANCELED)
             finish()
             return
@@ -132,7 +133,7 @@ class ExoPlayerActivity : AppCompatActivity() {
         )
 
         setContentView(root)
-        initializePlayer(streamUrl, userAgent, referer, origin, cookie)
+        initializePlayer(currentStreamUrl, userAgent, referer, origin, cookie)
     }
 
     private fun enableImmersiveFullscreen() {
@@ -240,7 +241,10 @@ class ExoPlayerActivity : AppCompatActivity() {
                 fallbackTriggered = true
                 releasePlayer()
                 Toast.makeText(this@ExoPlayerActivity, "Alternando player…", Toast.LENGTH_SHORT).show()
-                setResult(Activity.RESULT_CANCELED)
+                val data = Intent().apply {
+                    putExtra(EXTRA_FAILED_URL, currentStreamUrl)
+                }
+                setResult(Activity.RESULT_CANCELED, data)
                 finish()
             }
         })
@@ -267,6 +271,7 @@ class ExoPlayerActivity : AppCompatActivity() {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_BACK -> {
                     releasePlayer()
+                    setResult(Activity.RESULT_OK)
                     finish()
                     return true
                 }

@@ -12,6 +12,8 @@ interface KKMoviesTVBridge {
   setPlayerActive(active: boolean, title: string, isLive: boolean): void;
   openNativePlayer(url: string, title: string, isLive: boolean, referer: string): void;
   tapCenter(): void;
+  onNativePlayerClosed?: (reason: 'user' | 'error') => void;
+  onBackPressed?: () => void;
 }
 
 interface Window {

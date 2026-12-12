@@ -54,7 +54,7 @@ jobs:
           cp MainActivity.kt android/app/src/main/java/com/kkmovies/tv/MainActivity.kt
           cp ExoPlayerActivity.kt android/app/src/main/java/com/kkmovies/tv/ExoPlayerActivity.kt
           cp AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-          cp res/drawable/tv_banner.png android/app/src/main/res/drawable/tv_banner.png
+          cp -r res/* android/app/src/main/res/
           # Remove default Java MainActivity if generated alongside Kotlin MainActivity
           rm -f android/app/src/main/java/com/kkmovies/tv/MainActivity.java
           # Enable Kotlin Android plugin + align Java 17 / Kotlin 17 JVM target

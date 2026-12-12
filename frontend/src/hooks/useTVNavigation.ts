@@ -72,11 +72,25 @@ export function useTVNavigation(enabled: boolean, route: string, onBack: () => v
       invalidateCache();
     };
 
+    // Track last focused element inside #page-content so closing PlayerModal/SettingsModal restores focus to the card
+    let lastContentFocus: HTMLElement | null = null;
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && target.closest('#page-content') && target.id !== 'page-content' && isFocusable(target)) {
+        lastContentFocus = target;
+      }
+    };
+
     const recover = () => {
+      const scope = getScope();
       const items = getTargets();
       const active = document.activeElement as HTMLElement | null;
       const inCollapsedRail = Boolean(active?.closest('.tv-rail.collapsed'));
       if (!active || active === document.body || inCollapsedRail || !items.some((item) => item.el === active)) {
+        if (scope === document && lastContentFocus?.isConnected && isFocusable(lastContentFocus)) {
+          focusElement(lastContentFocus);
+          return;
+        }
         const preferred = items.find((item) => item.el.closest('#page-content')) || items[0];
         focusElement(preferred?.el);
       }
@@ -109,6 +123,7 @@ export function useTVNavigation(enabled: boolean, route: string, onBack: () => v
     };
 
     document.addEventListener('close', onDialogClose, true);
+    document.addEventListener('focusin', onFocusIn, true);
     document.addEventListener('focusout', onFocusOut, true);
     window.addEventListener('resize', invalidateCache, { passive: true });
     window.addEventListener('scroll', invalidateCache, { passive: true, capture: true });
@@ -129,7 +144,6 @@ export function useTVNavigation(enabled: boolean, route: string, onBack: () => v
         }
         const scope = getScope();
         if (scope !== document) {
-          if (event.key === 'Escape') return;
           event.preventDefault();
           event.stopPropagation();
           if (scope instanceof HTMLDialogElement) {
@@ -247,6 +261,7 @@ export function useTVNavigation(enabled: boolean, route: string, onBack: () => v
       if (recoverFrame) cancelAnimationFrame(recoverFrame);
       observer.disconnect();
       document.removeEventListener('close', onDialogClose, true);
+      document.removeEventListener('focusin', onFocusIn, true);
       document.removeEventListener('focusout', onFocusOut, true);
       window.removeEventListener('resize', invalidateCache);
       window.removeEventListener('scroll', invalidateCache, true);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Maximize, Minimize, ListVideo, SkipForward, ChevronDown, Play } from 'lucide-react';
+import { X, Maximize, Minimize, ListVideo, SkipForward, ChevronDown, Play, LoaderCircle, Eye, EyeOff } from 'lucide-react';
 import { usePlayerStore } from '../../store/usePlayerStore';
 import { useLibraryStore } from '../../store/useLibraryStore';
 import { getSeriesDetails, getSeriesSeasonDetails } from '../../services/movieService';
@@ -32,6 +32,8 @@ export function PlayerModal() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [cssExpanded, setCssExpanded] = useState(false);
+  const [revealWebPlayer, setRevealWebPlayer] = useState(false);
+  const hasNativeBridge = typeof window !== 'undefined' && Boolean(window.KKMoviesTV);
 
   // Series continuity + quick episode drawer
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -69,21 +71,37 @@ export function PlayerModal() {
     });
   }, [isOpen, movieId, mediaType, episodeInfo, getLastEpisode, updateEpisode]);
 
-  // Inform Android TV native bridge when player modal opens/closes and focus iframe in TV Mode
+  // Inform Android TV native bridge when player modal opens/closes and wire Back / native close callbacks
   useEffect(() => {
-    if (!isOpen) return;
-    window.KKMoviesTV?.setPlayerActive(true, displayTitle, isLive);
+    if (!isOpen) {
+      setRevealWebPlayer(false);
+      return;
+    }
+    const bridge = window.KKMoviesTV;
+    bridge?.setPlayerActive(true, displayTitle, isLive);
+    if (bridge) {
+      bridge.onNativePlayerClosed = (reason) => {
+        if (reason === 'user') closePlayer();
+      };
+      bridge.onBackPressed = () => {
+        closePlayer();
+      };
+    }
     let focusTimer: number | undefined;
     if (isTV) {
       focusTimer = window.setTimeout(() => {
-        dialogRef.current?.querySelector<HTMLIFrameElement>('iframe.kkm-player-iframe')?.focus();
-      }, 450);
+        dialogRef.current?.querySelector<HTMLButtonElement>('.player-toolbar button')?.focus();
+      }, 200);
     }
     return () => {
       if (focusTimer !== undefined) window.clearTimeout(focusTimer);
-      window.KKMoviesTV?.setPlayerActive(false, '', false);
+      if (bridge) {
+        bridge.onNativePlayerClosed = undefined;
+        bridge.onBackPressed = undefined;
+        bridge.setPlayerActive(false, '', false);
+      }
     };
-  }, [isOpen, displayTitle, isLive, isTV]);
+  }, [isOpen, displayTitle, isLive, isTV, closePlayer]);
 
   // Record watch history without full-page reload (movies & series only)
   useEffect(() => {
@@ -253,15 +271,26 @@ export function PlayerModal() {
           </div>
 
           <div className="kkm-toolbar-actions">
-            {isTV && typeof window !== 'undefined' && window.KKMoviesTV?.tapCenter && (
-              <button
-                type="button"
-                className="glass-button kkm-toolbar-btn"
-                onClick={() => window.KKMoviesTV?.tapCenter()}
-              >
-                <Play size={15} fill="currentColor" aria-hidden="true" />
-                <span>Reproduzir</span>
-              </button>
+            {isTV && hasNativeBridge && (
+              <>
+                <button
+                  type="button"
+                  className="glass-button primary kkm-toolbar-btn"
+                  onClick={() => window.KKMoviesTV?.tapCenter()}
+                >
+                  <Play size={15} fill="currentColor" aria-hidden="true" />
+                  <span>Reproduzir</span>
+                </button>
+                <button
+                  type="button"
+                  className="glass-button kkm-toolbar-btn"
+                  aria-pressed={revealWebPlayer}
+                  onClick={() => setRevealWebPlayer((v) => !v)}
+                >
+                  {revealWebPlayer ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                  <span>{revealWebPlayer ? 'Ocultar player' : 'Mostrar player na tela'}</span>
+                </button>
+              </>
             )}
             {mediaType === 'tv' && nextEpisode && (
               <button
@@ -304,7 +333,7 @@ export function PlayerModal() {
           </div>
         </header>
 
-        <div className="kkm-modal-body">
+        <div className={`kkm-modal-body${isTV && hasNativeBridge && !revealWebPlayer ? ' kkm-tv-shield-stage' : ''}`}>
           <NativeVideoPlayer
             movieId={movieId ?? 0}
             mediaType={mediaType}
@@ -320,6 +349,13 @@ export function PlayerModal() {
             isExpanded={expanded}
             onToggleExpand={toggleFullscreen}
           />
+          {isTV && hasNativeBridge && !revealWebPlayer && (
+            <div className="kkm-tv-shield-overlay" role="status" aria-live="polite">
+              <LoaderCircle size={36} className="spin" aria-hidden="true" />
+              <strong>Preparando transmissão…</strong>
+              <span>Pressione OK em Reproduzir se a tela não iniciar automaticamente.</span>
+            </div>
+          )}
 
           {mediaType === 'tv' && drawerOpen && (
             <aside className="kkm-episode-drawer" aria-label="Selecionar temporada e episódio">

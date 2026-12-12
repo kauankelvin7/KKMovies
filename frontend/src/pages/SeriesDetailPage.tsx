@@ -279,7 +279,7 @@ const SeriesDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="episode-toolbar"><p>{seasons.find(season => season.season_number === selectedSeason)?.overview || 'Escolha um episódio para assistir.'}</p><div><input aria-label="Buscar episódio nesta temporada" placeholder="Nome ou número do episódio" value={episodeQuery} onChange={event => setEpisodeQuery(event.target.value)}/><button className="glass-button" onClick={() => setReverseEpisodes(value => !value)}>{reverseEpisodes ? 'Mais recentes primeiro' : 'Ordem dos episódios'}</button></div></div>
+        <div className="episode-toolbar"><p>{seasons.find(season => season.season_number === selectedSeason)?.overview || 'Escolha um episódio para assistir.'}</p><div data-tv-row="episode-toolbar"><input aria-label="Buscar episódio nesta temporada" placeholder="Nome ou número do episódio" value={episodeQuery} onChange={event => setEpisodeQuery(event.target.value)}/><button className="glass-button" onClick={() => setReverseEpisodes(value => !value)}>{reverseEpisodes ? 'Mais recentes primeiro' : 'Ordem dos episódios'}</button></div></div>
 
         {/* Episode Grid */}
         {loadingEpisodes ? (
