@@ -4,9 +4,9 @@ const axios = require('axios');
 const catalog = require('../dist/services/catalog.service');
 
 test('player URLs validate identifiers and use the single documented provider', () => {
-  assert.equal(catalog.playerUrl('movie', 'tt0068646'), 'https://warezcdn.sbs/filme/tt0068646#color:a78bfa');
-  assert.equal(catalog.playerUrl('tv', '1396', '0', '1'), 'https://warezcdn.sbs/serie/1396/0/1#color:a78bfa');
-  assert.equal(catalog.playerUrl('tv', '1396'), 'https://warezcdn.sbs/serie/1396#color:a78bfa');
+  assert.equal(catalog.playerUrl('movie', 'tt0068646'), 'https://warezcdn.sbs/filme/tt0068646#color:a78bfa#noLink#transparent');
+  assert.equal(catalog.playerUrl('tv', '1396', '0', '1'), 'https://warezcdn.sbs/serie/1396/0/1#color:a78bfa#noLink#transparent#noEpList');
+  assert.equal(catalog.playerUrl('tv', '1396'), 'https://warezcdn.sbs/serie/1396#color:a78bfa#noLink#transparent#noEpList');
   for (const id of ['../test', '0', '123#evil', 'https://other.example']) assert.throws(() => catalog.playerUrl('movie', id), /inválido/);
   assert.throws(() => catalog.playerUrl('tv', '1396', '1', '0'), /inválido/);
 });
@@ -82,7 +82,54 @@ test('resolveStream falls back silently to direct embed when provider blocks dat
   try {
     const res = await player.resolveStream('movie', '550');
     assert.equal(res.mode, 'direct');
-    assert.equal(res.streamUrl, 'https://warezcdn.sbs/filme/550#color:a78bfa');
+    assert.equal(res.streamUrl, 'https://warezcdn.sbs/filme/550#color:a78bfa#noLink#transparent');
+  } finally {
+    axios.get = original;
+  }
+});
+
+test('live channels and events validate provider origin and normalize payloads', async () => {
+  const original = axios.get;
+  axios.get = async (url, options) => {
+    if (url.endsWith('/lista')) {
+      const cat = options.params.category;
+      if (cat === 'canais') {
+        return {
+          data: [
+            { id: 'c1', name: 'ESPN Brasil', category: 'Esportes', url: 'https://warezcdn.sbs/canal/espn' },
+            { id: 'bad', name: 'Evil', category: 'Esportes', url: 'https://evil.example/popunder' },
+          ],
+        };
+      }
+      if (cat === 'channel_categories') {
+        return { data: [{ id: 'esportes', name: 'Esportes' }, 'Filmes'] };
+      }
+      if (cat === 'eventos') {
+        return {
+          data: [
+            { id: 'e1', title: 'Time A x Time B', sport: 'Futebol', status: 'live', start_time: '20:00', play_event_url: 'https://warezcdn.sbs/evento/1' },
+            { id: 'e2', title: 'Outro', sport: 'Futebol', status: 'upcoming', play_event_url: 'https://evil.example/x' },
+          ],
+        };
+      }
+      if (cat === 'event_categories') {
+        return { data: [{ id: 'futebol', name: 'Futebol' }] };
+      }
+    }
+    throw new Error('unexpected request: ' + url);
+  };
+  try {
+    const ch = await catalog.streamingRoute(['channels'], {});
+    assert.equal(ch.items.length, 1);
+    assert.equal(ch.items[0].streamUrl, 'https://warezcdn.sbs/canal/espn#color:a78bfa#noLink#transparent');
+    const cats = await catalog.streamingRoute(['channel-categories'], {});
+    assert.equal(cats.categories.length, 2);
+    const ev = await catalog.streamingRoute(['events'], {});
+    assert.equal(ev.items.length, 1);
+    assert.equal(ev.items[0].status, 'live');
+    assert.equal(ev.items[0].playEventUrl, 'https://warezcdn.sbs/evento/1#color:a78bfa#noLink#transparent');
+    const ecats = await catalog.streamingRoute(['event-categories'], {});
+    assert.equal(ecats.categories.length, 1);
   } finally {
     axios.get = original;
   }

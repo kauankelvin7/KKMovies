@@ -53,7 +53,7 @@ export function embedUrl(target: WatchTarget): string {
   const valid = new URL(watchPath(target), 'https://local.invalid');
   const { id, type, season, episode } = parseWatchTarget(valid.pathname, valid.search);
   const suffix = type === 'tv' && season !== undefined ? `/${season}${episode !== undefined ? `/${episode}` : ''}` : '';
-  return `${PLAYER_ORIGIN}/${type === 'tv' ? 'serie' : 'filme'}/${id}${suffix}#color:a78bfa`;
+  return `${PLAYER_ORIGIN}/${type === 'tv' ? 'serie' : 'filme'}/${id}${suffix}#color:a78bfa#noLink#transparent${type === 'tv' ? '#noEpList' : ''}`;
 }
 
 export function detailPath(target: WatchTarget): string {

@@ -12,12 +12,14 @@ import type { Season, Episode } from '../../types/movie';
 export function PlayerModal() {
   const {
     isOpen,
+    streamUrl,
     movieId,
     movieTitle,
     posterPath,
     backdropPath,
     mediaType,
     episodeInfo,
+    subtitle,
     closePlayer,
     updateEpisode,
   } = usePlayerStore();
@@ -37,9 +39,10 @@ export function PlayerModal() {
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [loadingEpisodes, setLoadingEpisodes] = useState(false);
 
+  const isLive = mediaType === 'channel' || mediaType === 'event';
   const activeSeason = mediaType === 'tv' ? (episodeInfo?.season ?? selectedSeason) : undefined;
   const activeEpisode = mediaType === 'tv' ? (episodeInfo?.episode ?? 1) : undefined;
-  const baseTitle = movieTitle.replace(/\s+[ST]\d{1,2}E\d{1,2}$/i, '').trim();
+  const baseTitle = isLive ? movieTitle : movieTitle.replace(/\s+[ST]\d{1,2}E\d{1,2}$/i, '').trim();
   const displayTitle =
     mediaType === 'tv' && activeSeason !== undefined && activeEpisode !== undefined
       ? `${baseTitle} S${String(activeSeason).padStart(2, '0')}E${String(activeEpisode).padStart(2, '0')}`
@@ -64,9 +67,9 @@ export function PlayerModal() {
     });
   }, [isOpen, movieId, mediaType, episodeInfo, getLastEpisode, updateEpisode]);
 
-  // Record watch history without full-page reload (updates on every episode change)
+  // Record watch history without full-page reload (movies & series only)
   useEffect(() => {
-    if (!isOpen || !movieId) return;
+    if (!isOpen || !movieId || isLive) return;
     recordWatch({
       id: movieId,
       type: mediaType,
@@ -77,7 +80,7 @@ export function PlayerModal() {
       episode: activeEpisode,
       episodeName: mediaType === 'tv' ? episodeInfo?.name : undefined,
     });
-  }, [isOpen, movieId, mediaType, baseTitle, posterPath, backdropPath, activeSeason, activeEpisode, episodeInfo?.name, recordWatch]);
+  }, [isOpen, movieId, isLive, mediaType, baseTitle, posterPath, backdropPath, activeSeason, activeEpisode, episodeInfo?.name, recordWatch]);
 
   // Load seasons for quick selector when playing a series
   useEffect(() => {
@@ -178,7 +181,7 @@ export function PlayerModal() {
     }
   }, [expanded]);
 
-  if (!isOpen || !movieId) return null;
+  if (!isOpen || (!movieId && !isLive)) return null;
 
   const currentEpIdx = episodes.findIndex((e) => e.episode_number === activeEpisode && e.season_number === activeSeason);
   const nextEpisode = currentEpIdx >= 0 && currentEpIdx + 1 < episodes.length ? episodes[currentEpIdx + 1] : null;
@@ -206,17 +209,28 @@ export function PlayerModal() {
       <div className="kkm-modal-shell">
         <header className="player-toolbar" data-tv-row="player-toolbar">
           <div className="min-w-0">
-            <p className="eyebrow">
-              {mediaType === 'tv' ? 'SÉRIE' : 'FILME'}
-              {activeSeason !== undefined && activeEpisode !== undefined
-                ? ` · S${String(activeSeason).padStart(2, '0')}E${String(activeEpisode).padStart(2, '0')}`
-                : ''}
+            <p className="eyebrow flex items-center gap-2">
+              {isLive ? (
+                <>
+                  <span className="live-badge-pill">
+                    <span className="live-dot" aria-hidden="true" /> AO VIVO
+                  </span>
+                  <span>{mediaType === 'channel' ? 'CANAL' : 'EVENTO'}</span>
+                </>
+              ) : (
+                <>
+                  {mediaType === 'tv' ? 'SÉRIE' : 'FILME'}
+                  {activeSeason !== undefined && activeEpisode !== undefined
+                    ? ` · S${String(activeSeason).padStart(2, '0')}E${String(activeEpisode).padStart(2, '0')}`
+                    : ''}
+                </>
+              )}
             </p>
             <h2 id="playback-title" className="truncate text-lg font-semibold">
               {displayTitle}
             </h2>
-            {episodeInfo?.name && (
-              <p className="text-xs text-white/60 truncate">{episodeInfo.name}</p>
+            {(episodeInfo?.name || subtitle) && (
+              <p className="text-xs text-white/60 truncate">{episodeInfo?.name || subtitle}</p>
             )}
           </div>
 
@@ -264,8 +278,9 @@ export function PlayerModal() {
 
         <div className="kkm-modal-body">
           <NativeVideoPlayer
-            movieId={movieId}
+            movieId={movieId ?? 0}
             mediaType={mediaType}
+            liveUrl={isLive ? streamUrl : undefined}
             title={baseTitle}
             posterPath={posterPath}
             backdropPath={backdropPath}

@@ -374,3 +374,16 @@ html.tv-mode *::after {
   .tv-rail-hint { font-size: 12px; }
   .tv-mode .cinema-hero-content { padding-top: 7vh; }
 }
+
+/* Live TV page in TV Mode (solid dark surfaces, zero backdrop-filter) */
+.tv-mode .live-tv-page { padding-top: 4vh; }
+.tv-mode .live-tab-group,
+.tv-mode .live-channel-card,
+.tv-mode .live-event-card {
+  background: rgba(16, 13, 24, 0.94);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.tv-mode .live-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5vw;
+}

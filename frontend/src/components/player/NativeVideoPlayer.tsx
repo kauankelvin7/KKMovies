@@ -23,7 +23,8 @@ import './player.css';
 
 export interface NativeVideoPlayerProps {
   movieId: number;
-  mediaType: 'movie' | 'tv';
+  mediaType: 'movie' | 'tv' | 'channel' | 'event';
+  liveUrl?: string;
   title: string;
   posterPath?: string;
   backdropPath?: string;
@@ -49,6 +50,7 @@ function formatTime(sec: number): string {
 export function NativeVideoPlayer({
   movieId,
   mediaType,
+  liveUrl,
   title,
   posterPath,
   backdropPath,
@@ -88,16 +90,21 @@ export function NativeVideoPlayer({
   const [activeSubtitle, setActiveSubtitle] = useState(-1);
   const [trackMenuOpen, setTrackMenuOpen] = useState(false);
 
-  const directFallbackUrl = embedUrl({
-    id: movieId,
-    type: mediaType,
-    season: mediaType === 'tv' ? season : undefined,
-    episode: mediaType === 'tv' ? episode : undefined,
-  });
+  const isLive = mediaType === 'channel' || mediaType === 'event';
 
-  // Persist real playback progress
+  const directFallbackUrl = isLive
+    ? liveUrl || ''
+    : embedUrl({
+        id: movieId,
+        type: mediaType,
+        season: mediaType === 'tv' ? season : undefined,
+        episode: mediaType === 'tv' ? episode : undefined,
+      });
+
+  // Persist real playback progress (movies & series only)
   const persistPosition = useCallback(
     (force = false) => {
+      if (isLive) return;
       const video = videoRef.current;
       if (!video || !Number.isFinite(video.duration) || video.duration <= 10) return;
       const now = Date.now();
@@ -113,7 +120,7 @@ export function NativeVideoPlayer({
         episodeName,
       });
     },
-    [movieId, mediaType, title, posterPath, backdropPath, season, episode, episodeName, saveProgress],
+    [isLive, movieId, mediaType, title, posterPath, backdropPath, season, episode, episodeName, saveProgress],
   );
 
   // Layer 1 resolution -> fallback to Layer 2 sanitized proxy
@@ -125,7 +132,7 @@ export function NativeVideoPlayer({
     setActiveSubtitle(-1);
     setTrackMenuOpen(false);
 
-    resolvePlayerSource(mediaType, movieId, season, episode)
+    resolvePlayerSource(mediaType, movieId, season, episode, liveUrl)
       .then((resolved) => {
         if (cancelled) return;
         setSource(resolved);
@@ -134,7 +141,6 @@ export function NativeVideoPlayer({
         } else if (resolved.mode === 'proxy') {
           setLayer('proxy');
         } else {
-          // Instant silent fallback to functional embed (no sandbox) when server IP is blocked
           setLayer('direct');
         }
       })
@@ -154,7 +160,7 @@ export function NativeVideoPlayer({
     return () => {
       cancelled = true;
     };
-  }, [movieId, mediaType, season, episode, revision, directFallbackUrl]);
+  }, [movieId, mediaType, liveUrl, season, episode, revision, directFallbackUrl]);
 
   // Attach HLS.js (dynamically imported only when needed) or native video when in Layer 1 ('native')
   useEffect(() => {

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { CatalogError, playerUrl, providerBase } from './catalog.service';
+import { CatalogError, playerUrl, providerBase, sanitizeProviderPlaybackUrl } from './catalog.service';
 
 export interface SubtitleTrack {
   label: string;
@@ -393,6 +393,102 @@ export function sanitizeEmbedHtml(html: string, baseOrigin: string): string {
   }
 
   return clean;
+}
+
+export function buildLiveProxyPath(type: 'channel' | 'event', targetUrl: string): string {
+  const safe = sanitizeProviderPlaybackUrl(targetUrl, false);
+  if (!safe) throw new CatalogError('Endereço de transmissão inválido.', 400);
+  const params = new URLSearchParams({ type, url: safe.split('#')[0] });
+  return `/api/streaming/proxy?${params.toString()}`;
+}
+
+export async function resolveLiveStream(type: 'channel' | 'event', rawUrl: string): Promise<ResolvedStream> {
+  const directUrl = sanitizeProviderPlaybackUrl(rawUrl, false);
+  if (!directUrl) throw new CatalogError('Endereço de transmissão inválido.', 400);
+  const proxyUrl = buildLiveProxyPath(type, directUrl);
+  const fetchUrl = directUrl.split('#')[0];
+  const cacheKey = `${type}:${fetchUrl}`;
+
+  const hit = resolveCache.get(cacheKey);
+  if (hit && hit.expires > Date.now()) return hit.value;
+
+  const baseOrigin = providerBase();
+  const directFallback: ResolvedStream = {
+    mode: 'direct',
+    streamUrl: directUrl,
+    proxyUrl,
+    directUrl,
+    subtitles: [],
+    server: 'warezcdn',
+  };
+
+  try {
+    const response = await axios.get<string>(fetchUrl, {
+      timeout: 5_000,
+      responseType: 'text',
+      maxContentLength: 2_000_000,
+      validateStatus: (status) => status >= 200 && status < 500,
+      headers: { ...BROWSER_HEADERS, Referer: `${baseOrigin}/` },
+    });
+
+    const html = response.data;
+    if (response.status >= 400 || typeof html !== 'string' || html.length < 120 || BOT_CHALLENGE_PATTERN.test(html)) {
+      return directFallback;
+    }
+
+    let extracted = extractStreamsFromHtml(html, baseOrigin);
+    if (!extracted.hls && !extracted.mp4 && extracted.nestedEmbed) {
+      try {
+        const nestedRes = await axios.get<string>(extracted.nestedEmbed, {
+          timeout: 4_000,
+          responseType: 'text',
+          maxContentLength: 2_000_000,
+          headers: { ...BROWSER_HEADERS, Referer: fetchUrl },
+        });
+        if (typeof nestedRes.data === 'string' && nestedRes.data && !BOT_CHALLENGE_PATTERN.test(nestedRes.data)) {
+          extracted = extractStreamsFromHtml(nestedRes.data, baseOrigin);
+        }
+      } catch {
+        // Keep proxy/direct option
+      }
+    }
+
+    const resolved: ResolvedStream = extracted.hls
+      ? { mode: 'hls', streamUrl: extracted.hls, proxyUrl, directUrl, subtitles: extracted.subtitles, server: 'warezcdn' }
+      : extracted.mp4
+        ? { mode: 'mp4', streamUrl: extracted.mp4, proxyUrl, directUrl, subtitles: extracted.subtitles, server: 'warezcdn' }
+        : { mode: 'proxy', streamUrl: proxyUrl, proxyUrl, directUrl, subtitles: extracted.subtitles, server: 'warezcdn' };
+
+    if (resolveCache.size >= 150) resolveCache.delete(resolveCache.keys().next().value!);
+    resolveCache.set(cacheKey, { expires: Date.now() + 2 * 60_000, value: resolved });
+    return resolved;
+  } catch {
+    return directFallback;
+  }
+}
+
+export async function fetchSanitizedLiveEmbed(rawUrl: string): Promise<{ html: string; status: number }> {
+  const directUrl = sanitizeProviderPlaybackUrl(rawUrl, false);
+  if (!directUrl) throw new CatalogError('Endereço de transmissão inválido.', 400);
+  const baseOrigin = providerBase();
+  const fetchUrl = directUrl.split('#')[0];
+
+  try {
+    const response = await axios.get<string>(fetchUrl, {
+      timeout: 8_000,
+      responseType: 'text',
+      maxContentLength: 2_500_000,
+      validateStatus: (status) => status >= 200 && status < 500,
+      headers: { ...BROWSER_HEADERS, Referer: `${baseOrigin}/` },
+    });
+    if (response.status >= 400 || typeof response.data !== 'string') {
+      throw new CatalogError('Transmissão temporariamente indisponível.', 502);
+    }
+    return { html: sanitizeEmbedHtml(response.data, baseOrigin), status: 200 };
+  } catch (error) {
+    if (error instanceof CatalogError) throw error;
+    throw new CatalogError('Não foi possível carregar a transmissão.', 502);
+  }
 }
 
 /**

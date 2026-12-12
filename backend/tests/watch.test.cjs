@@ -20,7 +20,7 @@ test('watch routes round-trip movie, series and specials without accepting URLs'
     assert.equal(JSON.stringify(policy.parseWatchTarget(route.pathname, route.search)), JSON.stringify(target));
     assert.equal(new URL(policy.embedUrl(target)).origin, 'https://warezcdn.sbs');
   }
-  assert.equal(policy.embedUrl({ id: 42, type: 'tv', season: 2, episode: 4 }), 'https://warezcdn.sbs/serie/42/2/4#color:a78bfa');
+  assert.equal(policy.embedUrl({ id: 42, type: 'tv', season: 2, episode: 4 }), 'https://warezcdn.sbs/serie/42/2/4#color:a78bfa#noLink#transparent#noEpList');
   assert.equal(policy.detailPath({ id: 42, type: 'tv' }), '/series/42');
 });
 

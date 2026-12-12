@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { catalogRoute, streamingRoute, CatalogError } from '../../backend/src/services/catalog.service';
-import { resolveStream, fetchSanitizedEmbed } from '../../backend/src/services/player.service';
+import { resolveStream, fetchSanitizedEmbed, resolveLiveStream, fetchSanitizedLiveEmbed } from '../../backend/src/services/player.service';
 import { cors, handleOptions } from './helpers';
 
 export function contentHandler(type: 'movie' | 'tv' | 'streaming') {
@@ -14,6 +14,20 @@ export function contentHandler(type: 'movie' | 'tv' | 'streaming') {
       const query = Object.fromEntries(Object.entries(req.query).filter(([, value]) => typeof value === 'string')) as Record<string, string>;
 
       if (type === 'streaming' && parts.length === 1 && (parts[0] === 'resolve' || parts[0] === 'proxy')) {
+        const isLive = query.type === 'channel' || query.type === 'event';
+        if (isLive) {
+          if (!query.url) throw new CatalogError('Endereço de transmissão inválido.', 400);
+          if (parts[0] === 'resolve') {
+            const resolved = await resolveLiveStream(query.type as 'channel' | 'event', query.url);
+            res.setHeader('Cache-Control', 'private, s-maxage=120');
+            return res.status(200).json(resolved);
+          }
+          const { html, status } = await fetchSanitizedLiveEmbed(query.url);
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          return res.status(status).send(html);
+        }
         const mediaType = query.type === 'tv' ? 'tv' : query.type === 'movie' ? 'movie' : null;
         if (!mediaType || !query.id) throw new CatalogError('Parâmetros de reprodução inválidos.', 400);
         if (parts[0] === 'resolve') {

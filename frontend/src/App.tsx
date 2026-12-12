@@ -28,6 +28,7 @@ const SeriesPage = lazy(() => import('./pages/SeriesPage'));
 const SeriesDetailPage = lazy(() => import('./pages/SeriesDetailPage')); // <-- IMPORTADO AQUI
 const MyListPage = lazy(() => import('./pages/MyListPage'));
 const Top10Page = lazy(() => import('./pages/Top10Page'));
+const LiveTVPage = lazy(() => import('./pages/LiveTVPage'));
 
 /* Loading fallback — minimal spinner */
 function PageLoader() {
@@ -112,6 +113,7 @@ function AppShell() {
               <Route path="/explorar" element={<CatalogPage />} />
               <Route path="/minha-lista" element={<MyListPage />} />
               <Route path="/top10" element={<Top10Page />} />
+              <Route path="/canais" element={<LiveTVPage />} />
               {/* Legacy routes redirect to modal via HomePage */}
               <Route path="/watch/:id" element={<WatchFallbackPage />} />
               <Route path="/filme/:id" element={<MovieDetailsPage />} />

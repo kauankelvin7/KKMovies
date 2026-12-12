@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useLayoutEffect, useRef } from 'react';
 import { remoteKey } from '../../tv/navigation';
-import { Home, Film, Tv, Search, Compass, Bookmark, Trophy, Settings, X } from 'lucide-react';
+import { Home, Film, Tv, Radio, Search, Compass, Bookmark, Trophy, Settings, X } from 'lucide-react';
 import { Brand } from './Brand';
 import { useAppStore } from '../../store/useAppStore';
 
@@ -10,6 +10,7 @@ const links = [
   { to: '/buscar', label: 'Buscar', icon: Search },
   { to: '/filmes', label: 'Filmes', icon: Film },
   { to: '/series', label: 'Séries', icon: Tv },
+  { to: '/canais', label: 'TV ao Vivo', icon: Radio },
   { to: '/explorar', label: 'Explorar', icon: Compass },
   { to: '/top10', label: 'Top 10', icon: Trophy },
   { to: '/minha-lista', label: 'Minha lista', icon: Bookmark },

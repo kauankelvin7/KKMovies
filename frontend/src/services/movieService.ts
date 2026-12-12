@@ -330,14 +330,60 @@ const PLAYER_BASE = (import.meta.env.VITE_WAREZCDN_BASE_URL || 'https://warezcdn
 export function getStreamingUrl(movieId: number, imdbId?: string): string {
   const id = imdbId && /^tt\d{7,}$/.test(imdbId) ? imdbId : String(movieId);
   if (!/^(?:tt\d{7,}|[1-9]\d*)$/.test(id)) throw new Error('ID de filme inválido');
-  return `${PLAYER_BASE}/filme/${id}#color:a78bfa`;
+  return `${PLAYER_BASE}/filme/${id}#color:a78bfa#noLink#transparent`;
 }
 
 export function getSeriesStreamingUrl(id: number, season?: number, episode?: number): string {
   if (!Number.isSafeInteger(id) || id <= 0) throw new Error('ID de série inválido');
   if (season !== undefined && (!Number.isInteger(season) || season < 0)) throw new Error('Temporada inválida');
   if (episode !== undefined && (season === undefined || !Number.isInteger(episode) || episode < 1)) throw new Error('Episódio inválido');
-  return `${PLAYER_BASE}/serie/${id}${season !== undefined ? `/${season}${episode !== undefined ? `/${episode}` : ''}` : ''}#color:a78bfa`;
+  return `${PLAYER_BASE}/serie/${id}${season !== undefined ? `/${season}${episode !== undefined ? `/${episode}` : ''}` : ''}#color:a78bfa#noLink#transparent#noEpList`;
+}
+
+export interface LiveChannel {
+  id: string;
+  name: string;
+  logo: string | null;
+  category: string;
+  streamUrl: string;
+}
+
+export interface LiveEvent {
+  id: string;
+  title: string;
+  sport: string;
+  competition: string;
+  status: 'live' | 'upcoming' | 'finished';
+  startTime: string | null;
+  eventLogo: string | null;
+  competitionLogo: string | null;
+  playEventUrl: string;
+}
+
+export interface LiveCategory {
+  id: string;
+  name: string;
+  count?: number;
+}
+
+export async function getLiveChannels(params?: { q?: string; genre?: string; limit?: number }): Promise<{ items: LiveChannel[]; total: number; unavailable?: boolean }> {
+  const { data } = await api.get('/api/streaming/channels', { params });
+  return { items: Array.isArray(data?.items) ? data.items : [], total: Number(data?.total || 0), unavailable: Boolean(data?.unavailable) };
+}
+
+export async function getChannelCategories(): Promise<{ categories: LiveCategory[]; unavailable?: boolean }> {
+  const { data } = await api.get('/api/streaming/channel-categories');
+  return { categories: Array.isArray(data?.categories) ? data.categories : [], unavailable: Boolean(data?.unavailable) };
+}
+
+export async function getLiveEvents(params?: { sport?: string; status?: string; q?: string; limit?: number }): Promise<{ items: LiveEvent[]; total: number; unavailable?: boolean }> {
+  const { data } = await api.get('/api/streaming/events', { params });
+  return { items: Array.isArray(data?.items) ? data.items : [], total: Number(data?.total || 0), unavailable: Boolean(data?.unavailable) };
+}
+
+export async function getEventCategories(): Promise<{ categories: LiveCategory[]; unavailable?: boolean }> {
+  const { data } = await api.get('/api/streaming/event-categories');
+  return { categories: Array.isArray(data?.categories) ? data.categories : [], unavailable: Boolean(data?.unavailable) };
 }
 
 export interface ResolvedPlayerSource {
@@ -350,14 +396,18 @@ export interface ResolvedPlayerSource {
 }
 
 export async function resolvePlayerSource(
-  type: 'movie' | 'tv',
+  type: 'movie' | 'tv' | 'channel' | 'event',
   id: number | string,
   season?: number,
   episode?: number,
+  liveUrl?: string,
 ): Promise<ResolvedPlayerSource> {
-  const params: Record<string, string | number> = { type, id };
-  if (season !== undefined) params.season = season;
-  if (episode !== undefined) params.episode = episode;
+  const params: Record<string, string | number> =
+    type === 'channel' || type === 'event'
+      ? { type, url: liveUrl || '' }
+      : { type, id };
+  if (type === 'tv' && season !== undefined) params.season = season;
+  if (type === 'tv' && episode !== undefined) params.episode = episode;
   const { data } = await api.get<ResolvedPlayerSource>('/api/streaming/resolve', { params, timeout: 9000 });
   return data;
 }

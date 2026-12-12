@@ -7,16 +7,19 @@ export interface EpisodeInfo {
   totalEpisodes?: number;
   totalSeasons?: number;
 }
+export type PlayerMediaType = 'movie' | 'tv' | 'channel' | 'event';
+
 interface PlayerOptions {
   streamUrl: string;
   movieId: number;
   movieTitle: string;
   posterPath?: string;
   backdropPath?: string;
-  mediaType?: 'movie' | 'tv';
+  mediaType?: PlayerMediaType;
   episodeInfo?: EpisodeInfo | null;
   resumePosition?: number;
   imdbId?: string;
+  subtitle?: string;
 }
 interface PlayerState {
   isOpen: boolean;
@@ -25,15 +28,16 @@ interface PlayerState {
   movieTitle: string;
   posterPath: string;
   backdropPath: string;
-  mediaType: 'movie' | 'tv';
+  mediaType: PlayerMediaType;
   episodeInfo: EpisodeInfo | null;
   resumePosition?: number;
   imdbId?: string;
+  subtitle?: string;
   openPlayer: (options: PlayerOptions) => void;
   closePlayer: () => void;
   updateEpisode: (episode: EpisodeInfo) => void;
 }
-const initial = { isOpen: false, streamUrl: '', movieId: null, movieTitle: '', posterPath: '', backdropPath: '', mediaType: 'movie' as const, episodeInfo: null, resumePosition: undefined, imdbId: undefined };
+const initial = { isOpen: false, streamUrl: '', movieId: null, movieTitle: '', posterPath: '', backdropPath: '', mediaType: 'movie' as PlayerMediaType, episodeInfo: null, resumePosition: undefined, imdbId: undefined, subtitle: undefined };
 export const usePlayerStore = create<PlayerState>(set => ({
   ...initial,
   openPlayer: options => set({ ...initial, ...options, isOpen: true }),

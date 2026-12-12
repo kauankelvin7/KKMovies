@@ -226,11 +226,170 @@ export async function catalogRoute(type: MediaType, parts: string[], query: Para
   return catalogList(type, routes[first], { page });
 }
 
+export function applyPlayerHash(rawUrl: string, hideEpisodes = false): string {
+  const base = rawUrl.split('#')[0];
+  return `${base}#color:a78bfa#noLink#transparent${hideEpisodes ? '#noEpList' : ''}`;
+}
+
+export function sanitizeProviderPlaybackUrl(raw: unknown, hideEpisodes = false): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || /^(?:javascript|data):/i.test(trimmed)) return null;
+  try {
+    const base = providerBase();
+    const expectedOrigin = new URL(base).origin;
+    const parsed = new URL(trimmed, `${base}/`);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    if (parsed.origin !== expectedOrigin) return null;
+    return applyPlayerHash(parsed.toString(), hideEpisodes);
+  } catch {
+    return null;
+  }
+}
+
 export function playerUrl(type: MediaType, id: string, season?: string, episode?: string) {
   if (!(type === 'movie' ? /^(?:tt\d{7,}|[1-9]\d*)$/ : /^[1-9]\d*$/).test(id)) throw new CatalogError('ID inválido.', 400);
   if (season !== undefined && !/^\d+$/.test(season)) throw new CatalogError('Temporada inválida.', 400);
   if (episode !== undefined && (!season || !/^[1-9]\d*$/.test(episode))) throw new CatalogError('Episódio inválido.', 400);
-  return `${providerBase()}/${type === 'movie' ? 'filme' : 'serie'}/${id}${type === 'tv' && season !== undefined ? `/${season}${episode !== undefined ? `/${episode}` : ''}` : ''}#color:a78bfa`;
+  const path = `${providerBase()}/${type === 'movie' ? 'filme' : 'serie'}/${id}${type === 'tv' && season !== undefined ? `/${season}${episode !== undefined ? `/${episode}` : ''}` : ''}`;
+  return applyPlayerHash(path, type === 'tv');
+}
+
+const CHANNELS_TTL_MS = 5 * 60_000;
+const EVENTS_TTL_MS = 2 * 60_000;
+
+export interface LiveChannel {
+  id: string;
+  name: string;
+  logo: string | null;
+  category: string;
+  streamUrl: string;
+}
+
+export interface LiveEvent {
+  id: string;
+  title: string;
+  sport: string;
+  competition: string;
+  status: 'live' | 'upcoming' | 'finished';
+  startTime: string | null;
+  eventLogo: string | null;
+  competitionLogo: string | null;
+  playEventUrl: string;
+}
+
+export interface LiveCategory {
+  id: string;
+  name: string;
+  count?: number;
+}
+
+function unwrapList(data: any): any[] {
+  if (Array.isArray(data)) return data;
+  if (!data || typeof data !== 'object') return [];
+  for (const key of ['data', 'results', 'items', 'channels', 'canais', 'events', 'eventos', 'categories', 'categorias']) {
+    if (Array.isArray(data[key])) return data[key];
+  }
+  return [];
+}
+
+function safeImageUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed, `${providerBase()}/`);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function normalizeCategories(raw: any): LiveCategory[] {
+  const list = unwrapList(raw);
+  const seen = new Set<string>();
+  const out: LiveCategory[] = [];
+  for (const entry of list) {
+    const name = typeof entry === 'string'
+      ? entry.trim()
+      : String(entry?.name || entry?.title || entry?.category || entry?.genre || entry?.sport || entry?.label || '').trim();
+    if (!name) continue;
+    const id = typeof entry === 'object' && entry !== null && (entry.slug || entry.id)
+      ? String(entry.slug ?? entry.id).trim()
+      : name.toLowerCase();
+    const key = id.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const count = typeof entry === 'object' && entry !== null && Number.isFinite(Number(entry.count))
+      ? Number(entry.count)
+      : undefined;
+    out.push({ id, name, ...(count !== undefined ? { count } : {}) });
+  }
+  return out;
+}
+
+function normalizeChannel(raw: any, index: number): LiveChannel | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const slug = typeof raw.slug === 'string' && /^[a-z0-9_-]+$/i.test(raw.slug.trim()) ? raw.slug.trim() : null;
+  const candidateUrl =
+    raw.url ?? raw.embed ?? raw.embed_url ?? raw.player_url ?? raw.play_url ?? raw.link ?? (slug ? `${providerBase()}/canal/${slug}` : null);
+  const streamUrl = sanitizeProviderPlaybackUrl(candidateUrl, false);
+  if (!streamUrl) return null;
+  const name = String(raw.name || raw.title || raw.channel || raw.canal || '').trim() || `Canal ${index + 1}`;
+  const category = String(raw.category || raw.genre || raw.group || raw.categoria || 'Geral').trim() || 'Geral';
+  const id = String(raw.id ?? raw.slug ?? `ch-${index + 1}`);
+  const logo = safeImageUrl(raw.logo || raw.image || raw.poster || raw.icon || raw.channel_logo);
+  return { id, name, logo, category, streamUrl };
+}
+
+function normalizeEventStatus(raw: unknown): 'live' | 'upcoming' | 'finished' {
+  const s = String(raw || '').trim().toLowerCase();
+  if (['live', 'ao vivo', 'aovivo', 'playing', 'in_progress', 'ongoing', '1', 'true'].includes(s)) return 'live';
+  if (['finished', 'ended', 'encerrado', 'finalizado', 'completed'].includes(s)) return 'finished';
+  return 'upcoming';
+}
+
+function normalizeEvent(raw: any, index: number): LiveEvent | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const candidateUrl = raw.play_event_url ?? raw.embed_url ?? raw.embed ?? raw.player_url ?? raw.url ?? raw.link;
+  const playEventUrl = sanitizeProviderPlaybackUrl(candidateUrl, false);
+  if (!playEventUrl) return null;
+  const title = String(raw.title || raw.name || raw.event || raw.match || '').trim() || `Evento ${index + 1}`;
+  const sport = String(raw.sport || raw.category || raw.esporte || 'Esportes').trim() || 'Esportes';
+  const competition = String(raw.competition || raw.league || raw.tournament || raw.campeonato || '').trim();
+  const status = normalizeEventStatus(raw.status ?? (raw.is_live ? 'live' : 'upcoming'));
+  const startTime = typeof (raw.start_time ?? raw.startTime ?? raw.time ?? raw.date ?? raw.hora) === 'string'
+    ? String(raw.start_time ?? raw.startTime ?? raw.time ?? raw.date ?? raw.hora).trim() || null
+    : null;
+  const eventLogo = safeImageUrl(raw.event_logo || raw.logo || raw.image || raw.thumbnail);
+  const competitionLogo = safeImageUrl(raw.competition_logo || raw.league_logo || raw.tournament_logo);
+  const id = String(raw.id ?? raw.slug ?? `ev-${index + 1}`);
+  return { id, title, sport, competition, status, startTime, eventLogo, competitionLogo, playEventUrl };
+}
+
+function parseLimit(value: unknown, max = 200): number | undefined {
+  if (value === undefined || value === '') return undefined;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) return undefined;
+  return Math.min(n, max);
+}
+
+async function fetchLiveLista(params: Params, ttl: number): Promise<any> {
+  const key = `lista:${JSON.stringify(params)}`;
+  return cached(
+    key,
+    async () => {
+      try {
+        return await request(`${providerBase()}/lista`, params, 6_000);
+      } catch (error) {
+        console.warn('[catalog] Live lista unavailable:', error instanceof Error ? error.message : error);
+        return null;
+      }
+    },
+    ttl,
+    (val) => (val === null ? AVAILABILITY_FAILURE_TTL : ttl),
+  );
 }
 
 export async function streamingRoute(parts: string[], query: Params) {
@@ -240,6 +399,75 @@ export async function streamingRoute(parts: string[], query: Params) {
   if (first === 'list' && parts.length === 1) {
     if (!['filme', 'movie', 'serie', 'series'].includes(String(query.category))) throw new CatalogError('Selecione filmes ou séries.', 400);
     return [...await availableIds(['filme', 'movie'].includes(String(query.category)) ? 'movie' : 'tv')];
+  }
+  if (first === 'channels' && parts.length === 1) {
+    const q = String(query.q || '').trim().slice(0, 100);
+    const genre = String(query.genre || '').trim().slice(0, 80);
+    const limit = parseLimit(query.limit);
+    const params: Params = { category: 'canais', format: 'json' };
+    if (q) params.q = q;
+    if (genre) params.genre = genre;
+    if (limit) params.limit = limit;
+    const raw = await fetchLiveLista(params, CHANNELS_TTL_MS);
+    if (raw === null) return { items: [], total: 0, unavailable: true };
+    let items = unwrapList(raw)
+      .map((item, idx) => normalizeChannel(item, idx))
+      .filter((item): item is LiveChannel => item !== null);
+    if (genre) {
+      const g = genre.toLowerCase();
+      items = items.filter((c) => c.category.toLowerCase() === g || c.category.toLowerCase().includes(g));
+    }
+    if (q) {
+      const needle = q.toLowerCase();
+      items = items.filter((c) => c.name.toLowerCase().includes(needle) || c.category.toLowerCase().includes(needle));
+    }
+    if (limit) items = items.slice(0, limit);
+    return { items, total: items.length };
+  }
+  if (first === 'channel-categories' && parts.length === 1) {
+    const raw = await fetchLiveLista({ category: 'channel_categories', format: 'json' }, CHANNELS_TTL_MS);
+    if (raw === null) return { categories: [], unavailable: true };
+    return { categories: normalizeCategories(raw) };
+  }
+  if (first === 'events' && parts.length === 1) {
+    const sport = String(query.sport || '').trim().slice(0, 80);
+    const status = String(query.status || '').trim().toLowerCase().slice(0, 30);
+    const q = String(query.q || '').trim().slice(0, 100);
+    const limit = parseLimit(query.limit);
+    const params: Params = { category: 'eventos', format: 'json' };
+    if (sport) params.sport = sport;
+    if (status) params.status = status;
+    if (q) params.q = q;
+    if (limit) params.limit = limit;
+    const raw = await fetchLiveLista(params, EVENTS_TTL_MS);
+    if (raw === null) return { items: [], total: 0, unavailable: true };
+    let items = unwrapList(raw)
+      .map((item, idx) => normalizeEvent(item, idx))
+      .filter((item): item is LiveEvent => item !== null);
+    if (sport) {
+      const sp = sport.toLowerCase();
+      items = items.filter((e) => e.sport.toLowerCase() === sp || e.sport.toLowerCase().includes(sp));
+    }
+    if (status && ['live', 'upcoming', 'finished'].includes(status)) {
+      items = items.filter((e) => e.status === status);
+    }
+    if (q) {
+      const needle = q.toLowerCase();
+      items = items.filter((e) =>
+        e.title.toLowerCase().includes(needle) ||
+        e.competition.toLowerCase().includes(needle) ||
+        e.sport.toLowerCase().includes(needle),
+      );
+    }
+    // Keep live events first
+    items.sort((a, b) => (a.status === 'live' ? 0 : 1) - (b.status === 'live' ? 0 : 1));
+    if (limit) items = items.slice(0, limit);
+    return { items, total: items.length };
+  }
+  if (first === 'event-categories' && parts.length === 1) {
+    const raw = await fetchLiveLista({ category: 'event_categories', format: 'json' }, CHANNELS_TTL_MS);
+    if (raw === null) return { categories: [], unavailable: true };
+    return { categories: normalizeCategories(raw) };
   }
   if ((first === 'movie' && parts.length === 2) || (first === 'series' && parts.length >= 2 && parts.length <= 4)) {
     const url = playerUrl(first === 'movie' ? 'movie' : 'tv', id, season, episode);

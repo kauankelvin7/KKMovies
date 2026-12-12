@@ -1,10 +1,11 @@
 /* KKMovies — Bottom Navigation (iOS Tab Bar) */
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Search, Heart, Clock } from 'lucide-react';
+import { Home, Search, Heart, Clock, Radio } from 'lucide-react';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Início', icon: Home },
+  { to: '/canais', label: 'TV ao Vivo', icon: Radio },
   { to: '/buscar', label: 'Buscar', icon: Search },
   { to: '/minha-lista', label: 'Minha Lista', icon: Heart },
   { to: '/explorar', label: 'Explorar', icon: Clock },

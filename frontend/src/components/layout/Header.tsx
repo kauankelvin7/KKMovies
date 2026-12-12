@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Search, Menu, X, ArrowUpRight, Bookmark, Settings } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { Brand } from './Brand';
-const links = [{ to: '/', label: 'Início' }, { to: '/filmes', label: 'Filmes' }, { to: '/series', label: 'Séries' }, { to: '/explorar', label: 'Explorar' }, { to: '/minha-lista', label: 'Minha Lista' }];
+const links = [{ to: '/', label: 'Início' }, { to: '/filmes', label: 'Filmes' }, { to: '/series', label: 'Séries' }, { to: '/canais', label: 'TV ao Vivo' }, { to: '/explorar', label: 'Explorar' }, { to: '/minha-lista', label: 'Minha Lista' }];
 export function Header() {
   const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu } = useAppStore();
   const location = useLocation();
