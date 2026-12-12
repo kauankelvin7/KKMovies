@@ -198,11 +198,27 @@ function migrateLegacyHistory(): HistoryItem[] {
   return migrated.slice(0, MAX_HISTORY);
 }
 
+const EPISODE_SUFFIX = /\s+[ST]\d{1,2}E\d{1,2}$/i;
+
+/** Strips legacy "S01E01" suffixes from titles; rewrites storage only when something changed. */
+function normalizeHistoryTitles(items: HistoryItem[]): HistoryItem[] {
+  let changed = false;
+  const normalized = items.map((item) => {
+    if (!item || typeof item.title !== 'string') return item;
+    const title = item.title.replace(EPISODE_SUFFIX, '').trim();
+    if (title === item.title) return item;
+    changed = true;
+    return { ...item, title };
+  });
+  if (changed) write(KEYS.history, normalized);
+  return normalized;
+}
+
 export const historyService = {
   getAll(): HistoryItem[] {
     const saved = read<HistoryItem[]>(KEYS.history);
-    if (Array.isArray(saved)) return saved;
-    return migrateLegacyHistory();
+    if (Array.isArray(saved)) return normalizeHistoryTitles(saved);
+    return normalizeHistoryTitles(migrateLegacyHistory());
   },
 
   add(item: Omit<HistoryItem, 'watchedAt'>): void {

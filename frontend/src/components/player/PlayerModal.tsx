@@ -70,14 +70,14 @@ export function PlayerModal() {
     recordWatch({
       id: movieId,
       type: mediaType,
-      title: displayTitle,
+      title: baseTitle,
       posterPath: posterPath || null,
       backdropPath: backdropPath || null,
       season: activeSeason,
       episode: activeEpisode,
       episodeName: mediaType === 'tv' ? episodeInfo?.name : undefined,
     });
-  }, [isOpen, movieId, mediaType, displayTitle, posterPath, backdropPath, activeSeason, activeEpisode, episodeInfo?.name, recordWatch]);
+  }, [isOpen, movieId, mediaType, baseTitle, posterPath, backdropPath, activeSeason, activeEpisode, episodeInfo?.name, recordWatch]);
 
   // Load seasons for quick selector when playing a series
   useEffect(() => {
@@ -266,7 +266,7 @@ export function PlayerModal() {
           <NativeVideoPlayer
             movieId={movieId}
             mediaType={mediaType}
-            title={displayTitle}
+            title={baseTitle}
             posterPath={posterPath}
             backdropPath={backdropPath}
             season={activeSeason}
