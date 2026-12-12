@@ -52,6 +52,7 @@ jobs:
           mkdir -p android/app/src/main/res/drawable
           cp KKMoviesWebViewClient.kt android/app/src/main/java/com/kkmovies/tv/KKMoviesWebViewClient.kt
           cp MainActivity.kt android/app/src/main/java/com/kkmovies/tv/MainActivity.kt
+          cp ExoPlayerActivity.kt android/app/src/main/java/com/kkmovies/tv/ExoPlayerActivity.kt
           cp AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp res/drawable/tv_banner.png android/app/src/main/res/drawable/tv_banner.png
           # Remove default Java MainActivity if generated alongside Kotlin MainActivity

@@ -153,7 +153,17 @@ export function NativeVideoPlayer({
           : resolved.directUrl || directFallbackUrl;
         setSource({ ...resolved, directUrl: normalizedDirect });
         if (resolved.mode === 'hls' || resolved.mode === 'mp4') {
-          setLayer('native');
+          if (typeof window !== 'undefined' && window.KKMoviesTV?.openNativePlayer) {
+            window.KKMoviesTV.openNativePlayer(
+              resolved.streamUrl,
+              title,
+              isLive,
+              normalizedDirect.split('#')[0],
+            );
+            setLayer('direct');
+          } else {
+            setLayer('native');
+          }
         } else if (resolved.mode === 'proxy') {
           setLayer('proxy');
         } else {
@@ -176,7 +186,7 @@ export function NativeVideoPlayer({
     return () => {
       cancelled = true;
     };
-  }, [isLive, safeLiveUrl, movieId, mediaType, liveUrl, season, episode, revision, directFallbackUrl]);
+  }, [isLive, safeLiveUrl, movieId, mediaType, title, liveUrl, season, episode, revision, directFallbackUrl]);
 
   // Attach HLS.js (dynamically imported only when needed) or native video when in Layer 1 ('native')
   useEffect(() => {

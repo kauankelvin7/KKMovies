@@ -156,7 +156,14 @@ export function useTVNavigation(enabled: boolean, route: string, onBack: () => v
       }
 
       if (key === 'Enter') {
-        if (active?.tagName === 'IFRAME') return;
+        if (active?.tagName === 'IFRAME') {
+          if (!event.repeat && window.KKMoviesTV?.tapCenter) {
+            event.preventDefault();
+            event.stopPropagation();
+            window.KKMoviesTV.tapCenter();
+          }
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         if (!event.repeat) active?.click();

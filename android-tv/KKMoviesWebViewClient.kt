@@ -1,7 +1,12 @@
 package com.kkmovies.tv
 
+import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.Message
+import android.os.SystemClock
+import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -10,13 +15,15 @@ import android.webkit.WebViewClient
 import java.io.ByteArrayInputStream
 
 /**
- * Native Android TV / Fire TV / Google TV WebView ad & popup blocker.
+ * Native Android TV / Fire TV / Google TV WebView ad & popup blocker + Media3 ExoPlayer stream interceptor.
  *
  * Why this works without breaking the video player:
  * - Never injects or requires an iframe `sandbox` attribute.
  * - Enforces a strict main-frame allowlist in `shouldOverrideUrlLoading` (blocks 100% of popunders).
  * - Blocks ad-network & tracker domains at the network layer via `shouldInterceptRequest`,
  *   while strictly protecting app/provider/TMDB hosts and media segments (.m3u8, .ts, .mp4, .vtt).
+ * - Captures .m3u8 / .mp4 stream URLs (with Referer, Origin, User-Agent, Cookie) while the player modal
+ *   is active and launches native fullscreen ExoPlayerActivity with 4s deduplication cooldown.
  * - Blocks all `window.open` / `_blank` popups at the WebView layer via `onCreateWindow`.
  */
 object KKMoviesAdShield {
@@ -126,17 +133,107 @@ object KKMoviesAdShield {
         WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
 }
 
-class KKMoviesWebViewClient : WebViewClient() {
+class KKMoviesWebViewClient(private val context: Context) : WebViewClient() {
+
+    companion object {
+        private const val CAPTURE_COOLDOWN_MS = 4_000L
+        private val IGNORED_MEDIA_PATTERN = Regex("(?:trailer|preview|intro|ad_|ads/|thumbnail|poster|sprite)", RegexOption.IGNORE_CASE)
+    }
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val captureLock = Any()
+
+    @Volatile var playerActive: Boolean = false
+    @Volatile var currentTitle: String = "KKMovies"
+    @Volatile var currentIsLive: Boolean = false
+
+    private var lastCapturedUrl: String = ""
+    private var lastCapturedAtMs: Long = 0L
+
+    fun setPlayerState(active: Boolean, title: String, isLive: Boolean) {
+        playerActive = active
+        currentTitle = title.ifBlank { "KKMovies" }
+        currentIsLive = isLive
+        if (!active) {
+            synchronized(captureLock) {
+                lastCapturedUrl = ""
+                lastCapturedAtMs = 0L
+            }
+        }
+    }
+
+    private fun isCapturableStream(uri: Uri): Boolean {
+        val scheme = uri.scheme?.lowercase() ?: return false
+        if (scheme != "https" && scheme != "http") return false
+        if (KKMoviesAdShield.isAdHost(uri.host)) return false
+        val path = uri.path?.lowercase().orEmpty()
+        if (path.endsWith(".ts") || path.endsWith(".m4s") || path.endsWith(".vtt")) return false
+        val isHls = path.endsWith(".m3u8") || path.contains(".m3u8")
+        val isMp4 = path.endsWith(".mp4")
+        if (!isHls && !isMp4) return false
+        if (isMp4 && IGNORED_MEDIA_PATTERN.containsMatchIn(uri.toString())) return false
+        return true
+    }
+
+    private fun headerIgnoreCase(headers: Map<String, String>?, name: String): String? {
+        if (headers.isNullOrEmpty()) return null
+        return headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
+    }
+
+    private fun tryLaunchNativePlayer(request: WebResourceRequest) {
+        if (!playerActive || ExoPlayerActivity.isRunning()) return
+        val uri = request.url ?: return
+        if (!isCapturableStream(uri)) return
+
+        val urlStr = uri.toString()
+        val now = SystemClock.elapsedRealtime()
+        synchronized(captureLock) {
+            if (ExoPlayerActivity.isRunning()) return
+            if (urlStr == lastCapturedUrl && (now - lastCapturedAtMs) < CAPTURE_COOLDOWN_MS) return
+            if ((now - lastCapturedAtMs) < 1_500L) return
+            lastCapturedUrl = urlStr
+            lastCapturedAtMs = now
+        }
+
+        val headers = request.requestHeaders
+        val referer = headerIgnoreCase(headers, "Referer")
+        val origin = headerIgnoreCase(headers, "Origin")
+        val userAgent = headerIgnoreCase(headers, "User-Agent")
+        val cookie = try {
+            CookieManager.getInstance().getCookie(urlStr)
+        } catch (_: Exception) {
+            null
+        }
+
+        val title = currentTitle
+        val isLive = currentIsLive
+
+        mainHandler.post {
+            if (!playerActive || ExoPlayerActivity.isRunning()) return@post
+            val intent = ExoPlayerActivity.createIntent(
+                context = context,
+                streamUrl = urlStr,
+                title = title,
+                isLive = isLive,
+                userAgent = userAgent,
+                referer = referer,
+                origin = origin,
+                cookie = cookie
+            )
+            context.startActivity(intent)
+        }
+    }
+
     override fun shouldInterceptRequest(
         view: WebView?,
         request: WebResourceRequest?
     ): WebResourceResponse? {
         val url: Uri = request?.url ?: return super.shouldInterceptRequest(view, request)
-        if (KKMoviesAdShield.isProtectedResource(url)) {
-            return super.shouldInterceptRequest(view, request)
-        }
-        if (KKMoviesAdShield.isAdHost(url.host)) {
+        if (!KKMoviesAdShield.isProtectedResource(url) && KKMoviesAdShield.isAdHost(url.host)) {
             return KKMoviesAdShield.emptyBlockedResponse()
+        }
+        if (playerActive) {
+            tryLaunchNativePlayer(request)
         }
         return super.shouldInterceptRequest(view, request)
     }

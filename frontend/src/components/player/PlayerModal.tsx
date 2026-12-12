@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Maximize, Minimize, ListVideo, SkipForward, ChevronDown } from 'lucide-react';
+import { X, Maximize, Minimize, ListVideo, SkipForward, ChevronDown, Play } from 'lucide-react';
 import { usePlayerStore } from '../../store/usePlayerStore';
 import { useLibraryStore } from '../../store/useLibraryStore';
 import { getSeriesDetails, getSeriesSeasonDetails } from '../../services/movieService';
@@ -68,6 +68,22 @@ export function PlayerModal() {
       still_path: null,
     });
   }, [isOpen, movieId, mediaType, episodeInfo, getLastEpisode, updateEpisode]);
+
+  // Inform Android TV native bridge when player modal opens/closes and focus iframe in TV Mode
+  useEffect(() => {
+    if (!isOpen) return;
+    window.KKMoviesTV?.setPlayerActive(true, displayTitle, isLive);
+    let focusTimer: number | undefined;
+    if (isTV) {
+      focusTimer = window.setTimeout(() => {
+        dialogRef.current?.querySelector<HTMLIFrameElement>('iframe.kkm-player-iframe')?.focus();
+      }, 450);
+    }
+    return () => {
+      if (focusTimer !== undefined) window.clearTimeout(focusTimer);
+      window.KKMoviesTV?.setPlayerActive(false, '', false);
+    };
+  }, [isOpen, displayTitle, isLive, isTV]);
 
   // Record watch history without full-page reload (movies & series only)
   useEffect(() => {
@@ -237,6 +253,16 @@ export function PlayerModal() {
           </div>
 
           <div className="kkm-toolbar-actions">
+            {isTV && typeof window !== 'undefined' && window.KKMoviesTV?.tapCenter && (
+              <button
+                type="button"
+                className="glass-button kkm-toolbar-btn"
+                onClick={() => window.KKMoviesTV?.tapCenter()}
+              >
+                <Play size={15} fill="currentColor" aria-hidden="true" />
+                <span>Reproduzir</span>
+              </button>
+            )}
             {mediaType === 'tv' && nextEpisode && (
               <button
                 type="button"
