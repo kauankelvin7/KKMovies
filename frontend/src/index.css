@@ -353,11 +353,13 @@
     letter-spacing: 0.01em;
   }
 
-  /* Toasts */
+  /* Toasts (top: never collides with .install-banner or .ios-tab-bar) */
   .toast-container {
     position: fixed;
-    right: clamp(14px, 3vw, 28px);
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    top: calc(var(--header-offset, 72px) + env(safe-area-inset-top, 0px) + 8px);
+    left: 14px;
+    right: 14px;
+    bottom: auto;
     z-index: 950;
     display: flex;
     flex-direction: column;
@@ -367,7 +369,10 @@
 
   @media (min-width: 768px) {
     .toast-container {
-      bottom: 24px;
+      top: 84px;
+      left: auto;
+      right: 24px;
+      bottom: auto;
     }
   }
 
@@ -451,7 +456,7 @@
 @keyframes kkm-toast-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(-10px) scale(0.97);
   }
   to {
     opacity: 1;
