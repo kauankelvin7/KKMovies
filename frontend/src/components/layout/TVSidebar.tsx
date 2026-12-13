@@ -18,11 +18,11 @@ const links = [
 
 export function TVSidebar({
   open,
-  onOpen,
+  onOpen: _onOpen,
   onClose,
 }: {
   open: boolean;
-  onOpen: () => void;
+  onOpen?: () => void;
   onClose: () => void;
 }) {
   const openSettings = useAppStore((state) => state.openSettings);
@@ -52,8 +52,8 @@ export function TVSidebar({
         className={`tv-rail tv-sidebar ${open ? 'expanded' : 'collapsed'}`}
         role={open ? 'dialog' : 'navigation'}
         aria-modal={open ? true : undefined}
+        aria-hidden={!open || undefined}
         aria-label="Menu de navegação"
-        onMouseEnter={() => { if (!open) onOpen(); }}
         onMouseLeave={() => { if (open) onClose(); }}
         onKeyDown={(event) => {
           const key = remoteKey(event.key, event.keyCode);

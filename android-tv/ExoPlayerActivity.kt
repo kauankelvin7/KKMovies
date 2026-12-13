@@ -47,6 +47,8 @@ class ExoPlayerActivity : AppCompatActivity() {
         const val EXTRA_ORIGIN = "origin"
         const val EXTRA_COOKIE = "cookie"
         const val EXTRA_FAILED_URL = "failed_url"
+        const val EXTRA_REJECTED_AD = "rejected_ad"
+        private const val MIN_CONTENT_DURATION_MS = 45_000L
 
         private val running = AtomicBoolean(false)
 
@@ -236,6 +238,23 @@ class ExoPlayerActivity : AppCompatActivity() {
             .build()
 
         exo.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY && !isLive && !fallbackTriggered) {
+                    val durationMs = exo.duration
+                    if (durationMs in 1..MIN_CONTENT_DURATION_MS) {
+                        // Short pre-roll ad (< 45s): reject silently without interrupting web player
+                        fallbackTriggered = true
+                        releasePlayer()
+                        val data = Intent().apply {
+                            putExtra(EXTRA_FAILED_URL, currentStreamUrl)
+                            putExtra(EXTRA_REJECTED_AD, true)
+                        }
+                        setResult(Activity.RESULT_CANCELED, data)
+                        finish()
+                    }
+                }
+            }
+
             override fun onPlayerError(error: PlaybackException) {
                 if (fallbackTriggered) return
                 fallbackTriggered = true

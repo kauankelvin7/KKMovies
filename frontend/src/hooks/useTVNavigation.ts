@@ -188,6 +188,14 @@ export function useTVNavigation(enabled: boolean, route: string, onBack: () => v
       event.preventDefault();
       event.stopPropagation();
 
+      if (key === 'ArrowUp' && active?.tagName === 'IFRAME') {
+        const toolbarBtn = getScope().querySelector<HTMLElement>('.player-toolbar button');
+        if (toolbarBtn) {
+          focusElement(toolbarBtn);
+          return;
+        }
+      }
+
       if (!active) {
         recover();
         return;

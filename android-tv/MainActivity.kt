@@ -32,7 +32,8 @@ class MainActivity : BridgeActivity() {
                 )
             } else if (result.resultCode == Activity.RESULT_CANCELED) {
                 val failedUrl = result.data?.getStringExtra(ExoPlayerActivity.EXTRA_FAILED_URL)
-                kkmWebViewClient?.markUrlFailed(failedUrl)
+                val rejectedAd = result.data?.getBooleanExtra(ExoPlayerActivity.EXTRA_REJECTED_AD, false) ?: false
+                kkmWebViewClient?.blockHostAndUrl(failedUrl, rejectedAd)
             }
         }
 

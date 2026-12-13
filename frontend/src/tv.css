@@ -21,13 +21,13 @@ html.tv-mode {
   --tv-rail-pill-border: rgba(255, 255, 255, 0.18);
   --section-padding: max(48px, 4.5vw);
   --catalog-gap: 1.5vw;
-  --shelf-card: calc((100vw - var(--tv-rail-collapsed) - 2 * var(--section-padding) - 4 * var(--catalog-gap)) / 5.2);
+  --shelf-card: calc((100vw - 2 * var(--section-padding) - 4 * var(--catalog-gap)) / 5.2);
   scroll-padding: 5vh 4vw;
 }
 
 .tv-mode body { overflow-x: hidden; }
 .tv-mode #page-content {
-  margin-left: var(--tv-rail-collapsed);
+  margin-left: 0;
   padding: 0 0 5vh;
   min-width: 0;
 }
@@ -92,22 +92,28 @@ html.tv-mode *::after {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 200;
-  width: var(--tv-rail-collapsed);
-  padding: 3.2vh 12px;
+  width: var(--tv-rail-expanded);
+  padding: 3.6vh 24px;
   display: flex;
   flex-direction: column;
   gap: 2.8vh;
-  background: var(--tv-rail-surface);
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0b0c10;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
   overflow-x: hidden;
   overflow-y: auto;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.tv-rail.collapsed {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .tv-rail.expanded {
-  width: var(--tv-rail-expanded);
-  padding: 3.6vh 24px;
-  background: #0b0c10;
-  border-right-color: rgba(255, 255, 255, 0.1);
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
   box-shadow: 28px 0 72px rgba(0, 0, 0, 0.72);
 }
 
@@ -370,34 +376,16 @@ html.tv-mode *::after {
   gap: 1.5vw;
 }
 
-/* Native Android TV player loading veil (keeps iframe active at 2% opacity for stream capture) */
-.kkm-tv-shield-stage .kkm-player-iframe {
-  opacity: 0.02;
+/* Compact TV PlayerModal: full-bleed visible player below D-Pad toolbar */
+.tv-mode .kkm-cinema-modal .player-toolbar {
+  padding: 12px 24px;
 }
 
-.kkm-tv-shield-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 24px;
-  text-align: center;
-  background: #06070c;
-  color: #f5f5f7;
-  pointer-events: none;
+.tv-mode .kkm-cinema-modal .kkm-toolbar-btn {
+  min-height: 44px;
+  padding: 8px 16px;
 }
 
-.kkm-tv-shield-overlay strong {
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.kkm-tv-shield-overlay span {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.68);
-  max-width: 42em;
+.tv-mode .kkm-player-iframe {
+  opacity: 1;
 }

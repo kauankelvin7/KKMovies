@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Maximize, Minimize, ListVideo, SkipForward, ChevronDown, Play, LoaderCircle, Eye, EyeOff } from 'lucide-react';
+import { X, Maximize, Minimize, ListVideo, SkipForward, ChevronDown, Play } from 'lucide-react';
 import { usePlayerStore } from '../../store/usePlayerStore';
 import { useLibraryStore } from '../../store/useLibraryStore';
 import { getSeriesDetails, getSeriesSeasonDetails } from '../../services/movieService';
@@ -32,8 +32,6 @@ export function PlayerModal() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [cssExpanded, setCssExpanded] = useState(false);
-  const [revealWebPlayer, setRevealWebPlayer] = useState(false);
-  const hasNativeBridge = typeof window !== 'undefined' && Boolean(window.KKMoviesTV);
 
   // Series continuity + quick episode drawer
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -73,10 +71,7 @@ export function PlayerModal() {
 
   // Inform Android TV native bridge when player modal opens/closes and wire Back / native close callbacks
   useEffect(() => {
-    if (!isOpen) {
-      setRevealWebPlayer(false);
-      return;
-    }
+    if (!isOpen) return;
     const bridge = window.KKMoviesTV;
     bridge?.setPlayerActive(true, displayTitle, isLive);
     if (bridge) {
@@ -271,26 +266,27 @@ export function PlayerModal() {
           </div>
 
           <div className="kkm-toolbar-actions">
-            {isTV && hasNativeBridge && (
-              <>
-                <button
-                  type="button"
-                  className="glass-button primary kkm-toolbar-btn"
-                  onClick={() => window.KKMoviesTV?.tapCenter()}
-                >
-                  <Play size={15} fill="currentColor" aria-hidden="true" />
-                  <span>Reproduzir</span>
-                </button>
-                <button
-                  type="button"
-                  className="glass-button kkm-toolbar-btn"
-                  aria-pressed={revealWebPlayer}
-                  onClick={() => setRevealWebPlayer((v) => !v)}
-                >
-                  {revealWebPlayer ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
-                  <span>{revealWebPlayer ? 'Ocultar player' : 'Mostrar player na tela'}</span>
-                </button>
-              </>
+            {isTV && (
+              <button
+                type="button"
+                className="glass-button primary kkm-toolbar-btn"
+                onClick={() => {
+                  window.KKMoviesTV?.tapCenter();
+                  const frame = dialogRef.current?.querySelector<HTMLIFrameElement>('iframe.kkm-player-iframe');
+                  if (frame) {
+                    frame.focus();
+                  } else {
+                    const video = dialogRef.current?.querySelector<HTMLVideoElement>('video');
+                    if (video) {
+                      if (video.paused) void video.play().catch(() => {});
+                      else video.pause();
+                    }
+                  }
+                }}
+              >
+                <Play size={15} fill="currentColor" aria-hidden="true" />
+                <span>Dar Play / Pausar</span>
+              </button>
             )}
             {mediaType === 'tv' && nextEpisode && (
               <button
@@ -324,16 +320,17 @@ export function PlayerModal() {
             </button>
             <button
               type="button"
-              className="glass-icon-btn"
+              className={isTV ? 'glass-button kkm-toolbar-btn' : 'glass-icon-btn'}
               aria-label="Fechar player"
               onClick={closePlayer}
             >
-              <X size={20} />
+              <X size={isTV ? 16 : 20} aria-hidden="true" />
+              {isTV && <span>Fechar</span>}
             </button>
           </div>
         </header>
 
-        <div className={`kkm-modal-body${isTV && hasNativeBridge && !revealWebPlayer ? ' kkm-tv-shield-stage' : ''}`}>
+        <div className="kkm-modal-body">
           <NativeVideoPlayer
             movieId={movieId ?? 0}
             mediaType={mediaType}
@@ -349,13 +346,6 @@ export function PlayerModal() {
             isExpanded={expanded}
             onToggleExpand={toggleFullscreen}
           />
-          {isTV && hasNativeBridge && !revealWebPlayer && (
-            <div className="kkm-tv-shield-overlay" role="status" aria-live="polite">
-              <LoaderCircle size={36} className="spin" aria-hidden="true" />
-              <strong>Preparando transmissão…</strong>
-              <span>Pressione OK em Reproduzir se a tela não iniciar automaticamente.</span>
-            </div>
-          )}
 
           {mediaType === 'tv' && drawerOpen && (
             <aside className="kkm-episode-drawer" aria-label="Selecionar temporada e episódio">
