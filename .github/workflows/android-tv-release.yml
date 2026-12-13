@@ -29,6 +29,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android-tv/package.json', 'android-tv/patch-gradle.mjs') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Accept Android SDK licenses
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
@@ -54,6 +64,11 @@ jobs:
           cp MainActivity.kt android/app/src/main/java/com/kkmovies/tv/MainActivity.kt
           cp ExoPlayerActivity.kt android/app/src/main/java/com/kkmovies/tv/ExoPlayerActivity.kt
           cp AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          # Remove default Capacitor adaptive icon files so only our custom KK. launcher icon & TV banner ship in the APK
+          rm -f android/app/src/main/res/drawable/ic_launcher_foreground.xml \
+                android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml \
+                android/app/src/main/res/values/ic_launcher_background.xml \
+                android/app/src/main/res/mipmap-*/ic_launcher_foreground.png
           cp -r res/* android/app/src/main/res/
           # Remove default Java MainActivity if generated alongside Kotlin MainActivity
           rm -f android/app/src/main/java/com/kkmovies/tv/MainActivity.java

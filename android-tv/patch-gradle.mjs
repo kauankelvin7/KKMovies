@@ -5,15 +5,22 @@ const rootGradlePath = path.resolve('android/build.gradle');
 const appGradlePath = path.resolve('android/app/build.gradle');
 const variablesGradlePath = path.resolve('android/variables.gradle');
 
-// 1. Ensure Kotlin Gradle plugin in android/build.gradle
+// 1. Ensure Google Maven Central mirror (avoids 429 on GitHub Actions) + Kotlin Gradle plugin in android/build.gradle
 let rootGradle = fs.readFileSync(rootGradlePath, 'utf8');
+const gcsMirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }";
+if (!rootGradle.includes('maven-central.storage-download.googleapis.com')) {
+  rootGradle = rootGradle.replace(
+    /mavenCentral\(\)/g,
+    `${gcsMirror}\n        mavenCentral()`,
+  );
+}
 if (!rootGradle.includes('kotlin-gradle-plugin')) {
   rootGradle = rootGradle.replace(
     /dependencies\s*\{/,
     "dependencies {\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'",
   );
-  fs.writeFileSync(rootGradlePath, rootGradle, 'utf8');
 }
+fs.writeFileSync(rootGradlePath, rootGradle, 'utf8');
 
 // 2. Ensure minSdkVersion >= 23 in android/variables.gradle (required for Media3 + modern WebView)
 if (fs.existsSync(variablesGradlePath)) {
