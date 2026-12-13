@@ -45,7 +45,7 @@
 .tv-mode .kkm-cinema-modal .player-toolbar {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: rgba(16, 13, 24, 0.96);
+  background: #0b0c10;
 }
 
 .kkm-toolbar-actions {
@@ -82,8 +82,8 @@
 }
 
 .kkm-toolbar-btn.is-active {
-  background: linear-gradient(135deg, rgba(167, 139, 250, 0.34), rgba(109, 74, 255, 0.24));
-  border-color: rgba(216, 204, 255, 0.65);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
   color: #ffffff !important;
 }
 
@@ -93,6 +93,7 @@
   min-height: 0;
   display: flex;
   background: #000;
+  overflow: hidden;
 }
 
 .kkm-player-stage {
@@ -100,7 +101,7 @@
   flex: 1;
   width: 100%;
   height: 100%;
-  min-height: 300px;
+  min-height: 0;
   background: #000;
   overflow: hidden;
   display: flex;
@@ -282,6 +283,7 @@
   flex: 1;
   width: 100%;
   height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
@@ -290,8 +292,40 @@
   flex: 1;
   width: 100%;
   height: 100%;
+  min-height: 0;
   border: 0;
   background: #000;
+  display: block;
+}
+
+/* Mobile landscape & compact screens: reclaim full viewport height so video is never cropped */
+@media (max-height: 540px) {
+  .kkm-cinema-modal .player-toolbar {
+    padding: 6px clamp(12px, 3vw, 24px);
+    gap: 8px;
+  }
+  .kkm-cinema-modal .player-toolbar .eyebrow {
+    display: none;
+  }
+  .kkm-cinema-modal .player-toolbar h2 {
+    font-size: 0.92rem;
+  }
+  .kkm-cinema-modal .kkm-toolbar-btn,
+  .tv-mode .kkm-cinema-modal .kkm-toolbar-btn {
+    min-height: 34px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+  }
+  .kkm-cinema-modal .glass-icon-btn,
+  .tv-mode .kkm-cinema-modal .glass-icon-btn {
+    min-width: 34px;
+    min-height: 34px;
+    width: 34px;
+    height: 34px;
+  }
+  .kkm-iframe-footer {
+    display: none;
+  }
 }
 
 .kkm-iframe-footer {

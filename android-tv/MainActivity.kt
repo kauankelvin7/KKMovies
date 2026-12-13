@@ -2,24 +2,44 @@ package com.kkmovies.tv
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.getcapacitor.BridgeActivity
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MainActivity : BridgeActivity() {
 
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var kkmWebViewClient: KKMoviesWebViewClient? = null
     private var webViewConfigured: Boolean = false
     private lateinit var exoPlayerLauncher: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Edge-to-edge landscape cutout support so phones & TVs never crop the viewport
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
 
         exoPlayerLauncher = registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
@@ -45,13 +65,41 @@ class MainActivity : BridgeActivity() {
                     onBackPressedDispatcher.onBackPressed()
                     return
                 }
+
+                // Fast-path 1: if the player modal is open, NEVER block waiting on a potentially frozen iframe!
+                if (kkmWebViewClient?.playerActive == true) {
+                    kkmWebViewClient?.setPlayerState(false, "", false)
+                    webView.stopLoading()
+                    webView.evaluateJavascript(
+                        "(function(){ if (window.KKMoviesTV && typeof window.KKMoviesTV.onBackPressed === 'function') { window.KKMoviesTV.onBackPressed(); } else { var d = document.querySelector('dialog[open]'); if (d) d.dispatchEvent(new Event('cancel', { cancelable: true })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true })); } })()",
+                        null
+                    )
+                    return
+                }
+
+                // Fast-path 2: 300ms watchdog so Back NEVER freezes if the WebView JS thread is busy
+                val handled = AtomicBoolean(false)
+                val fallbackBack = Runnable {
+                    if (!handled.compareAndSet(false, true)) return@Runnable
+                    webView.stopLoading()
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+                mainHandler.postDelayed(fallbackBack, 300L)
+
                 webView.evaluateJavascript(
                     "Boolean(document.querySelector('dialog[open], [aria-modal=\"true\"], .tv-rail.expanded'))"
                 ) { raw ->
+                    if (!handled.compareAndSet(false, true)) return@evaluateJavascript
+                    mainHandler.removeCallbacks(fallbackBack)
                     val hasOverlay = raw?.trim() == "true"
                     if (hasOverlay) {
                         webView.evaluateJavascript(
-                            "(function(){ if (window.KKMoviesTV && typeof window.KKMoviesTV.onBackPressed === 'function') { window.KKMoviesTV.onBackPressed(); } else { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true })); } })()",
+                            "(function(){ if (window.KKMoviesTV && typeof window.KKMoviesTV.onBackPressed === 'function') { window.KKMoviesTV.onBackPressed(); } else { var d = document.querySelector('dialog[open]'); if (d) d.dispatchEvent(new Event('cancel', { cancelable: true })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true })); } })()",
                             null
                         )
                     } else if (webView.canGoBack()) {
