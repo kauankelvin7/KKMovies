@@ -86,7 +86,7 @@ jobs:
           chmod +x gradlew
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.keystore
-            ./gradlew assembleRelease --no-daemon \
+            ./gradlew assembleRelease --no-daemon --init-script ../maven-mirror.gradle \
               -Pandroid.injected.signing.store.file="$(pwd)/release.keystore" \
               -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
@@ -94,7 +94,7 @@ jobs:
             cp app/build/outputs/apk/release/app-release.apk ../../KKMovies-TV.apk
             rm -f release.keystore
           else
-            ./gradlew assembleDebug --no-daemon
+            ./gradlew assembleDebug --no-daemon --init-script ../maven-mirror.gradle
             cp app/build/outputs/apk/debug/app-debug.apk ../../KKMovies-TV.apk
           fi
 

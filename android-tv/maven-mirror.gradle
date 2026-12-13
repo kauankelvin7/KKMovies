@@ -1,0 +1,28 @@
+// Global Gradle init script: redirects Maven Central in-place to Google's GCS mirror across ALL projects
+// (root, :app, :capacitor-android, :capacitor-cordova-android-plugins) including buildscript blocks,
+// preventing HTTP 429 rate limits from repo.maven.apache.org on GitHub Actions runners.
+def GCS_MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2'
+
+def redirectMavenCentral = { RepositoryHandler repos ->
+    repos.all { ArtifactRepository repo ->
+        if (repo instanceof MavenArtifactRepository) {
+            def url = repo.url.toString()
+            if (url.startsWith('https://repo.maven.apache.org/maven2') ||
+                url.startsWith('https://repo1.maven.org/maven2')) {
+                repo.setUrl(GCS_MIRROR)
+            }
+        }
+    }
+}
+
+gradle.allprojects {
+    buildscript {
+        redirectMavenCentral(repositories)
+    }
+    redirectMavenCentral(repositories)
+}
+
+gradle.settingsEvaluated { settings ->
+    redirectMavenCentral(settings.pluginManagement.repositories)
+    redirectMavenCentral(settings.dependencyResolutionManagement.repositories)
+}
