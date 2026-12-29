@@ -141,11 +141,22 @@ function WatchFallbackPage() {
   useEffect(() => {
     try {
       const target = parseWatchTarget(location.pathname, location.search);
+      const stateTitle = (location.state as { title?: unknown } | null)?.title;
+      if (typeof stateTitle === 'string' && stateTitle.trim()) {
+        try {
+          sessionStorage.setItem(
+            'kkm-watch-title',
+            JSON.stringify({ id: target.id, type: target.type, title: stateTitle.trim().slice(0, 200) }),
+          );
+        } catch {
+          /* Ignore storage errors. */
+        }
+      }
       window.location.replace(watchDocumentPath(target));
     } catch {
       setError('Endereço de reprodução inválido.');
     }
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, location.state]);
   if (error) return <main className="section-container min-h-[70vh] flex flex-col items-start justify-center gap-5 pt-24"><p className="eyebrow">REPRODUÇÃO</p><h1 className="hero-title">Não foi possível abrir o player.</h1><p className="text-white/60">{error}</p><Link to="/explorar" className="glass-button primary">Explorar catálogo</Link></main>;
   return <main className="section-container min-h-[70vh] flex flex-col items-start justify-center gap-5 pt-24"><p className="eyebrow">REPRODUÇÃO</p><h1 className="hero-title">Abrindo player…</h1><p className="text-white/60">Redirecionando para o ambiente seguro de reprodução.</p></main>;
 }

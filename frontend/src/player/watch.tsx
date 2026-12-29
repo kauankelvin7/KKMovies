@@ -84,20 +84,65 @@ function WatchPage() {
 
   const targetId = target?.id;
   const targetType = target?.type;
+  const liveType = liveTarget?.type;
   useEffect(() => {
+    if (liveType) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('kkm-watch-title') || 'null');
+        if (saved?.type === liveType && typeof saved.title === 'string' && saved.title.trim()) {
+          const name = saved.title.trim().slice(0, 200);
+          setTitle(name);
+          document.title = `${name} — KKMovies`;
+          return;
+        }
+      } catch {
+        /* Ignore storage errors. */
+      }
+      const fallbackLive = liveType === 'event' ? 'Evento ao vivo' : 'TV ao Vivo';
+      setTitle(fallbackLive);
+      document.title = `${fallbackLive} — KKMovies`;
+      return;
+    }
+
     if (!targetId || !targetType) return;
+    let resolvedFromSession = false;
     try {
       const saved = JSON.parse(sessionStorage.getItem('kkm-watch-title') || 'null');
-      if (saved?.id === targetId && saved?.type === targetType && typeof saved.title === 'string') {
-        const name = saved.title.slice(0, 200);
+      if (saved?.id === targetId && saved?.type === targetType && typeof saved.title === 'string' && saved.title.trim()) {
+        const name = saved.title.trim().slice(0, 200);
         setTitle(name);
         document.title = `${name} — KKMovies`;
+        resolvedFromSession = true;
       }
-      sessionStorage.removeItem('kkm-watch-title');
     } catch {
       /* Playback also works when storage is unavailable. */
     }
-  }, [targetId, targetType]);
+    if (resolvedFromSession) return;
+
+    // Fallback when /watch/:id is opened directly or reloaded without sessionStorage handoff
+    let cancelled = false;
+    const endpoint = `/api/${targetType === 'tv' ? 'series' : 'movies'}/${targetId}`;
+    fetch(endpoint)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const resolved =
+          (typeof data.title === 'string' && data.title.trim()) ||
+          (typeof data.name === 'string' && data.name.trim()) ||
+          (typeof data.original_title === 'string' && data.original_title.trim()) ||
+          (typeof data.original_name === 'string' && data.original_name.trim()) ||
+          '';
+        if (resolved) {
+          const name = resolved.slice(0, 200);
+          setTitle(name);
+          document.title = `${name} — KKMovies`;
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [targetId, targetType, liveType]);
 
   if (!target && !liveTarget) {
     return (

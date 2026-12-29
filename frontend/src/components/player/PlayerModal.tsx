@@ -32,6 +32,7 @@ export function PlayerModal() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [cssExpanded, setCssExpanded] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
 
   // Series continuity + quick episode drawer
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -42,15 +43,19 @@ export function PlayerModal() {
 
   const isLive = mediaType === 'channel' || mediaType === 'event';
   const safeLiveStreamUrl = isLive ? sanitizeLiveEmbedUrl(streamUrl) : null;
-  const activeSeason = mediaType === 'tv' ? (episodeInfo?.season ?? selectedSeason) : undefined;
-  const activeEpisode = mediaType === 'tv' ? (episodeInfo?.episode ?? 1) : undefined;
+
+  // Synchronously derive initial series episode so NativeVideoPlayer NEVER resolves S01E01 before continuity loads
+  const fallbackLastEp = isOpen && movieId && mediaType === 'tv' && !episodeInfo ? getLastEpisode(movieId) : null;
+  const activeSeason = mediaType === 'tv' ? (episodeInfo?.season ?? fallbackLastEp?.season ?? 1) : undefined;
+  const activeEpisode = mediaType === 'tv' ? (episodeInfo?.episode ?? fallbackLastEp?.episode ?? 1) : undefined;
+  const activeEpisodeName = mediaType === 'tv' ? (episodeInfo?.name || fallbackLastEp?.name || '') : undefined;
   const baseTitle = isLive ? movieTitle : movieTitle.replace(/\s+[ST]\d{1,2}E\d{1,2}$/i, '').trim();
   const displayTitle =
     mediaType === 'tv' && activeSeason !== undefined && activeEpisode !== undefined
       ? `${baseTitle} S${String(activeSeason).padStart(2, '0')}E${String(activeEpisode).padStart(2, '0')}`
       : movieTitle;
 
-  // Resolve initial episode for series (continuity: last watched or S01E01)
+  // Keep store episodeInfo & selectedSeason synchronized without causing duplicate stream resolution
   useEffect(() => {
     if (!isOpen || !movieId || mediaType !== 'tv') return;
     if (episodeInfo) {
@@ -150,6 +155,7 @@ export function PlayerModal() {
     if (!isOpen) return;
     setDrawerOpen(false);
     setCssExpanded(false);
+    setControlsVisible(true);
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -227,10 +233,13 @@ export function PlayerModal() {
     setDrawerOpen(false);
   };
 
+  const floatingToolbar = expanded && !isTV;
+  const toolbarHidden = floatingToolbar && !controlsVisible && !drawerOpen;
+
   return createPortal(
     <dialog
       ref={dialogRef}
-      className={`cinema-player kkm-cinema-modal${expanded ? ' kkm-player-expanded' : ''}`}
+      className={`cinema-player kkm-cinema-modal${expanded ? ' kkm-player-expanded' : ''}${floatingToolbar ? ' kkm-floating-chrome' : ''}${toolbarHidden ? ' kkm-chrome-hidden' : ''}`}
       aria-labelledby="playback-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -340,11 +349,22 @@ export function PlayerModal() {
             backdropPath={backdropPath}
             season={activeSeason}
             episode={activeEpisode}
-            episodeName={episodeInfo?.name}
+            episodeName={activeEpisodeName}
             onBack={handleClose}
             containerRef={dialogRef}
             isExpanded={expanded}
             onToggleExpand={toggleFullscreen}
+            onControlsVisibilityChange={setControlsVisible}
+            nextEpisode={
+              nextEpisode
+                ? {
+                    season: nextEpisode.season_number,
+                    episode: nextEpisode.episode_number,
+                    name: nextEpisode.name,
+                  }
+                : null
+            }
+            onPlayNextEpisode={nextEpisode ? () => selectEpisode(nextEpisode) : undefined}
           />
 
           {mediaType === 'tv' && drawerOpen && (

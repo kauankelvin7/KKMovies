@@ -588,6 +588,6 @@ export async function resolvePlayerSource(
       : { type, id };
   if (type === 'tv' && season !== undefined) params.season = season;
   if (type === 'tv' && episode !== undefined) params.episode = episode;
-  const { data } = await api.get<ResolvedPlayerSource>('/api/streaming/resolve', { params, timeout: 9000 });
+  const { data } = await api.get<ResolvedPlayerSource>('/api/streaming/resolve', { params, timeout: 5000 });
   return data;
 }

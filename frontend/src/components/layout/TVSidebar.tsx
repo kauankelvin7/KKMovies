@@ -4,6 +4,7 @@ import { remoteKey } from '../../tv/navigation';
 import { Home, Film, Tv, Radio, Search, Compass, Bookmark, Trophy, Settings } from 'lucide-react';
 import { Brand } from './Brand';
 import { useAppStore } from '../../store/useAppStore';
+import { usePlayerStore } from '../../store/usePlayerStore';
 import { prefetchRoute } from '../../utils/routePrefetch';
 
 const links = [
@@ -27,10 +28,11 @@ export function TVSidebar({
   onClose: () => void;
 }) {
   const openSettings = useAppStore((state) => state.openSettings);
+  const playerOpen = usePlayerStore((state) => state.isOpen);
   const railRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || playerOpen) return;
     const rail = railRef.current;
     const previous = document.activeElement as HTMLElement | null;
     (
@@ -42,7 +44,10 @@ export function TVSidebar({
         previous.focus({ preventScroll: true });
       }
     };
-  }, [open]);
+  }, [open, playerOpen]);
+
+  // Never render the TV rail over the active PlayerModal
+  if (playerOpen) return null;
 
   return (
     <>
@@ -53,7 +58,6 @@ export function TVSidebar({
         className={`tv-rail tv-sidebar ${open ? 'expanded' : 'collapsed'}`}
         role={open ? 'dialog' : 'navigation'}
         aria-modal={open ? true : undefined}
-        aria-hidden={!open || undefined}
         aria-label="Menu de navegação"
         onMouseLeave={() => { if (open) onClose(); }}
         onKeyDown={(event) => {
@@ -73,7 +77,12 @@ export function TVSidebar({
       >
         <div className="tv-sidebar-heading">
           <div className="tv-rail-brand-slot">
-            <Brand compact={!open} />
+            <span className="tv-rail-icon">
+              <Brand compact />
+            </span>
+            <span className="tv-rail-label tv-rail-brand-name" aria-hidden={!open}>
+              KK<span>MOVIES</span>
+            </span>
           </div>
         </div>
 
@@ -89,7 +98,9 @@ export function TVSidebar({
               onFocus={() => prefetchRoute(to)}
               title={label}
             >
-              <Icon aria-hidden="true" size={22} />
+              <span className="tv-rail-icon">
+                <Icon aria-hidden="true" size={22} />
+              </span>
               <span className="tv-rail-label">{label}</span>
             </NavLink>
           ))}
@@ -105,7 +116,9 @@ export function TVSidebar({
               openSettings();
             }}
           >
-            <Settings aria-hidden="true" size={22} />
+            <span className="tv-rail-icon">
+              <Settings aria-hidden="true" size={22} />
+            </span>
             <span className="tv-rail-label">Preferências</span>
           </button>
         </nav>
