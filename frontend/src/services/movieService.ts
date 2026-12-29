@@ -11,7 +11,7 @@ import { sanitizeLiveEmbedUrl } from '../player/policy';
 
 
 /* ---- Dual-Layer Cache ---- */
-const LS_PREFIX = 'kk_catalog_v2_';
+const LS_PREFIX = 'kk_catalog_v3_';
 const DEFAULT_TTL = 5 * 60 * 1000;
 
 const TTL_MAP: Record<string, number> = {

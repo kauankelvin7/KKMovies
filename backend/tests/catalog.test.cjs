@@ -30,7 +30,8 @@ test('upstream availability, request deduplication, details, search and errors',
     }
     if (url.endsWith('/movie/101/videos')) return { data: { results: [{ key: 'trailer' }] } };
     if (url.endsWith('/tv/201/season/0')) return { data: { episodes: [{ episode_number: 1 }] } };
-    if (url.endsWith('/movie/101')) return { data: { id: 101, title: 'Filme de teste' } };
+    if (url.endsWith('/movie/101')) return { data: { id: 101, title: 'Filme de teste', append: options.params.append_to_response } };
+    if (url.endsWith('/tv/201')) return { data: { id: 201, name: '', original_name: 'Série Original', append: options.params.append_to_response } };
     if (url.endsWith('/search/multi')) return { data: { page: 1, total_pages: 1, results: [{ id: 101, media_type: 'movie' }, { id: 201, media_type: 'tv', name: 'Série' }, { id: 101, media_type: 'person' }, { id: 999, media_type: 'movie' }] } };
     if (url.endsWith('/movie/upcoming')) { failureCalls++; throw { isAxiosError: true, response: { status: 503 } }; }
     metadataCalls++;
@@ -42,7 +43,13 @@ test('upstream availability, request deduplication, details, search and errors',
     assert.deepEqual(a, b);
     assert.deepEqual(a.results.map(item => item.id), [101]);
     assert.equal(a.total_pages, 500);
-    assert.equal((await catalog.catalogRoute('movie', ['101'], {})).title, 'Filme de teste');
+    const movieDetail = await catalog.catalogRoute('movie', ['101'], {});
+    assert.equal(movieDetail.title, 'Filme de teste');
+    assert.equal(movieDetail.append, 'external_ids,release_dates');
+    const seriesDetail = await catalog.catalogRoute('tv', ['201'], {});
+    assert.equal(seriesDetail.title, 'Série Original');
+    assert.equal(seriesDetail.name, 'Série Original');
+    assert.equal(seriesDetail.append, 'external_ids,content_ratings');
     assert.equal((await catalog.catalogRoute('movie', ['101', 'videos'], {})).results.length, 1);
     assert.equal((await catalog.catalogRoute('tv', ['201', 'season', '0'], {})).episodes.length, 1);
     const unfilteredSeries = await catalog.catalogRoute('tv', ['popular'], {});

@@ -181,6 +181,53 @@
     letter-spacing: 0.02em;
   }
 
+  /* Brazilian ClassInd Age Rating Badges (WCAG AA >= 5.0:1 contrast) */
+  .badge-rating {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge-rating-L {
+    background: #15803d;
+    color: #ffffff;
+  }
+
+  .badge-rating-10 {
+    background: #0369a1;
+    color: #ffffff;
+  }
+
+  .badge-rating-12 {
+    background: #facc15;
+    color: #090a0f;
+  }
+
+  .badge-rating-14 {
+    background: #f97316;
+    color: #090a0f;
+  }
+
+  .badge-rating-16 {
+    background: #b91c1c;
+    color: #ffffff;
+  }
+
+  .badge-rating-18 {
+    background: #18181b;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+  }
+
   /* Liquid Glass Skeletons (Exact Geometry, Diagonal Continuous Shimmer) */
   .skeleton {
     position: relative;
@@ -400,34 +447,40 @@
     border-radius: 999px;
   }
 
-  /* Install Banner (bottom-right on desktop, above BottomNav on mobile — never covers "Explore o catálogo") */
+  /* Install Banner (docked cleanly below top header — never overlaps BottomNav, hero pagination, or posters) */
   .install-banner {
     position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-    z-index: 130;
+    top: calc(var(--header-offset, 72px) + env(safe-area-inset-top, 0px) + 8px);
+    left: 12px;
+    right: 12px;
+    bottom: auto;
+    z-index: 115;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    max-width: 420px;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    max-width: 440px;
     margin-inline: auto;
     padding: 12px 14px;
-    border-radius: 20px;
-    background: var(--liquid-glass-bg-dense);
-    backdrop-filter: var(--liquid-glass-blur);
-    -webkit-backdrop-filter: var(--liquid-glass-blur);
+    border-radius: 18px;
+    background: rgba(14, 15, 24, 0.94);
     border: var(--liquid-glass-border);
     box-shadow: var(--liquid-glass-shadow);
   }
 
   @media (min-width: 768px) {
     .install-banner {
+      top: calc(var(--header-offset, 96px) + 6px);
       left: auto;
       right: 24px;
-      bottom: 24px;
+      bottom: auto;
+      flex-wrap: nowrap;
+      max-width: 410px;
       margin-inline: 0;
+      background: var(--liquid-glass-bg-dense);
+      backdrop-filter: var(--liquid-glass-blur);
+      -webkit-backdrop-filter: var(--liquid-glass-blur);
     }
   }
 }

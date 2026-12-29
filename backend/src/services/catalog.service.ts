@@ -103,7 +103,19 @@ async function metadata(path: string, params: Params = {}) {
 }
 
 export function normalizeItem(item: any, type: MediaType) {
-  return { ...item, media_type: type, title: item.title || item.name || 'Sem título', release_date: item.release_date || item.first_air_date || '' };
+  const title =
+    (typeof item.title === 'string' && item.title.trim()) ||
+    (typeof item.name === 'string' && item.name.trim()) ||
+    (typeof item.original_title === 'string' && item.original_title.trim()) ||
+    (typeof item.original_name === 'string' && item.original_name.trim()) ||
+    'Sem título';
+  return {
+    ...item,
+    media_type: type,
+    title,
+    ...(type === 'tv' ? { name: (typeof item.name === 'string' && item.name.trim()) || title } : {}),
+    release_date: item.release_date || item.first_air_date || '',
+  };
 }
 
 export function pageNumber(value: unknown) {
@@ -186,7 +198,8 @@ export async function catalogRoute(type: MediaType, parts: string[], query: Para
     const available = await availability(type);
     if (available.filtered && !available.ids.has(id)) throw new CatalogError('Este título não está no catálogo disponível.', 404);
     const path = `/${type}/${id}`;
-    if (!second && parts.length === 1) return normalizeItem(await metadata(path, { append_to_response: 'external_ids' }), type);
+    const append = type === 'movie' ? 'external_ids,release_dates' : 'external_ids,content_ratings';
+    if (!second && parts.length === 1) return normalizeItem(await metadata(path, { append_to_response: append }), type);
     if (parts.length === 2 && ['credits', 'videos'].includes(second)) return metadata(`${path}/${second}`);
     if (parts.length === 2 && ['similar', 'recommendations'].includes(second)) return catalogList(type, `${path}/${second}`, { page });
     if (type === 'tv' && second === 'season' && parts.length === 3 && /^\d+$/.test(third)) return metadata(`${path}/season/${Number(third)}`);

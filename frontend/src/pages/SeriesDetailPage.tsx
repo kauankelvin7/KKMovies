@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Play, Star, Calendar, Clock, ChevronLeft, ChevronDown, Plus, Check, Tv, Film } from 'lucide-react';
 import { getSeriesDetails, getSeriesSeasonDetails, getSeriesVideos, getBackdropUrl, getSeriesStreamingUrl } from '../services/movieService';
+import { getBrazilCertification, getMovieTitle } from '../utils/helpers';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
 import { useLibraryStore } from '../store/useLibraryStore';
@@ -62,7 +63,7 @@ const SeriesDetailPage: React.FC = () => {
         const firstSeason = filtered.find((s: Season) => s.season_number === (lastSaved?.season ?? 1)) || filtered[0];
         if (firstSeason) setSelectedSeason(firstSeason.season_number);
         
-        document.title = `${data.name || data.title || 'Série'} — KKMovies`;
+        document.title = `${getMovieTitle(data)} — KKMovies`;
       })
       .catch((err: any) => { if (!cancelled) setError(err.message || 'Erro ao carregar série'); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -133,6 +134,8 @@ const SeriesDetailPage: React.FC = () => {
   }
 
   const backdropUrl = getBackdropUrl(series.backdrop_path);
+  const displayTitle = getMovieTitle(series);
+  const certification = getBrazilCertification(series);
 
 
   return (
@@ -161,24 +164,24 @@ const SeriesDetailPage: React.FC = () => {
 
       {/* Series Info Container */}
       <div className="detail-overview section-container -mt-32 md:-mt-48 relative z-10">
-        <div className="detail-summary flex flex-col md:flex-row gap-8 lg:gap-12 items-start">
+        <div className="detail-summary flex flex-col md:flex-row gap-8 lg:gap-12 items-start min-w-0">
           
           {/* Poster (Glass Card) */}
           {(
             <div className="detail-poster flex-shrink-0 hidden md:block">
               <div className="glass-card p-1 rounded-2xl">
-                <Artwork paths={[series.poster_path, series.backdrop_path]} title={series.name} className="w-48 lg:w-64 aspect-[2/3] rounded-xl object-cover shadow-2xl" />
+                <Artwork paths={[series.poster_path, series.backdrop_path]} title={displayTitle} className="w-48 lg:w-64 aspect-[2/3] rounded-xl object-cover shadow-2xl" />
               </div>
             </div>
           )}
 
-          <div className="detail-copy flex-1 max-w-4xl pt-4">
+          <div className="detail-copy flex-1 min-w-0 w-full max-w-4xl pt-4">
             <span className="badge badge-category mb-3">
               <Tv className="w-3.5 h-3.5 mr-1.5" /> Série
             </span>
             
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white mb-4 lg:mb-5">
-              {series.name}
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white mb-4 lg:mb-5 break-words">
+              {displayTitle}
             </h1>
 
             {/* Meta */}
@@ -200,6 +203,18 @@ const SeriesDetailPage: React.FC = () => {
               <span>{series.number_of_seasons} Temporada{(series.number_of_seasons || 0) !== 1 ? 's' : ''}</span>
               <span className="w-1 h-1 rounded-full bg-[var(--text-hint)] hidden sm:block" />
               <span>{series.number_of_episodes} Episódios</span>
+              {certification && (
+                <>
+                  <span className="w-1 h-1 rounded-full bg-[var(--text-hint)] hidden sm:block" />
+                  <span
+                    className={`badge-rating badge-rating-${certification.code}`}
+                    aria-label={certification.ariaLabel}
+                    title={certification.ariaLabel}
+                  >
+                    {certification.label}
+                  </span>
+                </>
+              )}
             </div>
 
             <Synopsis text={series.overview} />

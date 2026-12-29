@@ -280,7 +280,8 @@ html.tv-mode *::after {
 
 /* Each poster is one remote stop; all actions live on the details page */
 .tv-mode .card-overlay { display: none; }
-.tv-mode .card-movie:focus,
+.tv-mode .card-movie-link:focus { outline: none !important; }
+.tv-mode .card-movie:focus-within,
 .tv-mode .live-channel-card:focus,
 .tv-mode .live-event-card:focus {
   outline: 2px solid rgba(255, 255, 255, 0.75) !important;

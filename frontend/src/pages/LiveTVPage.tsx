@@ -16,6 +16,55 @@ import { useDebounce } from '../hooks/useDebounce';
 
 type LiveTab = 'channels' | 'events';
 
+function getChannelMonogram(name: string): string {
+  const cleaned = name.replace(/[|•·–—-]+/g, ' ').trim();
+  if (!cleaned) return 'TV';
+  if (cleaned.length <= 3) return cleaned.toUpperCase();
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length === 1) {
+    return words[0].slice(0, 3).toUpperCase();
+  }
+  const letters = words
+    .filter((w) => !/^(?:hd|fhd|4k|sd|tv|br)$/i.test(w))
+    .slice(0, 3);
+  const source = letters.length > 0 ? letters : words.slice(0, 3);
+  if (source.length === 1) return source[0].slice(0, 3).toUpperCase();
+  return source
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 3);
+}
+
+function ChannelLogo({ logo, name }: { logo: string | null; name: string }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [logo]);
+
+  if (!logo || failed) {
+    return (
+      <div className="live-channel-logo live-channel-logo--fallback" aria-hidden="true">
+        <span className="live-channel-monogram">{getChannelMonogram(name)}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="live-channel-logo">
+      <img
+        src={logo}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
 export default function LiveTVPage() {
   const openPlayer = usePlayerStore((s) => s.openPlayer);
   const { isTV } = useTVMode();
@@ -270,7 +319,18 @@ export default function LiveTVPage() {
                   ? 'Não foi possível carregar os canais agora. Tente atualizar em alguns instantes.'
                   : 'Tente outro termo de busca ou limpe os filtros selecionados.'}
               </p>
-              {(selectedGenre || query) && (
+              {channelsUnavailable ? (
+                <button
+                  type="button"
+                  className="glass-button primary"
+                  onClick={() => {
+                    invalidateLiveChannelsCache();
+                    setReloadTick((n) => n + 1);
+                  }}
+                >
+                  <RefreshCw size={15} aria-hidden="true" /> Tentar novamente
+                </button>
+              ) : (selectedGenre || query) ? (
                 <button
                   type="button"
                   className="glass-button"
@@ -278,7 +338,7 @@ export default function LiveTVPage() {
                 >
                   Limpar filtros
                 </button>
-              )}
+              ) : null}
             </div>
           ) : (
             <div className="live-grid" data-tv-row="live-channels-grid">
@@ -290,19 +350,7 @@ export default function LiveTVPage() {
                   onClick={() => playChannel(channel)}
                   aria-label={`Assistir ${channel.name}`}
                 >
-                  <div className="live-channel-logo">
-                    {channel.logo ? (
-                      <img
-                        src={channel.logo}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                      />
-                    ) : (
-                      <Tv size={28} className="text-white/50" aria-hidden="true" />
-                    )}
-                  </div>
+                  <ChannelLogo logo={channel.logo} name={channel.name} />
                   <div className="live-channel-meta">
                     <span className="live-channel-name">{channel.name}</span>
                     <span className="live-channel-cat">{channel.category}</span>
@@ -320,38 +368,40 @@ export default function LiveTVPage() {
       {/* Events Panel */}
       {tab === 'events' && (
         <section aria-label="Eventos ao vivo">
-          <div className="live-filter-row" data-tv-row="live-event-categories" role="group" aria-label="Filtros de eventos">
-            <button
-              type="button"
-              className={`live-chip${liveOnly ? ' active' : ''}`}
-              aria-pressed={liveOnly}
-              onClick={() => setLiveOnly((v) => !v)}
-            >
-              <span className="live-dot is-broadcast" aria-hidden="true" /> Ao vivo agora
-            </button>
-            <button
-              type="button"
-              className={`live-chip${selectedSport === '' ? ' active' : ''}`}
-              aria-pressed={selectedSport === ''}
-              onClick={() => setSelectedSport('')}
-            >
-              Todos os esportes
-            </button>
-            {eventCategories.map((cat) => {
-              const active = selectedSport.toLowerCase() === cat.name.toLowerCase();
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={`live-chip${active ? ' active' : ''}`}
-                  aria-pressed={active}
-                  onClick={() => setSelectedSport(active ? '' : cat.name)}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
+          {!(eventsUnavailable && !loadingEvents && events.length === 0) && (
+            <div className="live-filter-row" data-tv-row="live-event-categories" role="group" aria-label="Filtros de eventos">
+              <button
+                type="button"
+                className={`live-chip${liveOnly ? ' active' : ''}`}
+                aria-pressed={liveOnly}
+                onClick={() => setLiveOnly((v) => !v)}
+              >
+                <span className="live-dot is-broadcast" aria-hidden="true" /> Ao vivo agora
+              </button>
+              <button
+                type="button"
+                className={`live-chip${selectedSport === '' ? ' active' : ''}`}
+                aria-pressed={selectedSport === ''}
+                onClick={() => setSelectedSport('')}
+              >
+                Todos os esportes
+              </button>
+              {eventCategories.map((cat) => {
+                const active = selectedSport.toLowerCase() === cat.name.toLowerCase();
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={`live-chip${active ? ' active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => setSelectedSport(active ? '' : cat.name)}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {loadingEvents ? (
             <div className="live-events-grid" aria-busy="true" aria-label="Carregando eventos">
@@ -365,10 +415,18 @@ export default function LiveTVPage() {
               <h2>{eventsUnavailable ? 'Eventos temporariamente indisponíveis' : 'Nenhum evento encontrado'}</h2>
               <p>
                 {eventsUnavailable
-                  ? 'Não foi possível carregar os eventos esportivos agora. Tente atualizar em instantes.'
+                  ? 'Não foi possível carregar os eventos esportivos agora. Tente novamente em instantes.'
                   : 'Nenhum evento corresponde aos filtros selecionados no momento.'}
               </p>
-              {(selectedSport || liveOnly || query) && (
+              {eventsUnavailable ? (
+                <button
+                  type="button"
+                  className="glass-button primary"
+                  onClick={() => setReloadTick((n) => n + 1)}
+                >
+                  <RefreshCw size={15} aria-hidden="true" /> Tentar novamente
+                </button>
+              ) : (selectedSport || liveOnly || query) ? (
                 <button
                   type="button"
                   className="glass-button"
@@ -376,7 +434,7 @@ export default function LiveTVPage() {
                 >
                   Limpar filtros
                 </button>
-              )}
+              ) : null}
             </div>
           ) : (
             <div className="live-events-grid" data-tv-row="live-events-grid">
@@ -393,6 +451,7 @@ export default function LiveTVPage() {
                             className="live-comp-logo"
                             loading="lazy"
                             decoding="async"
+                            referrerPolicy="no-referrer"
                             onError={(e) => { e.currentTarget.style.display = 'none'; }}
                           />
                         )}
@@ -417,6 +476,7 @@ export default function LiveTVPage() {
                           className="live-event-logo"
                           loading="lazy"
                           decoding="async"
+                          referrerPolicy="no-referrer"
                           onError={(e) => { e.currentTarget.style.display = 'none'; }}
                         />
                       )}

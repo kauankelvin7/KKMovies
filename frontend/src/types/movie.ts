@@ -1,5 +1,26 @@
 /* KKMovies — Movie & Media Types */
 
+export interface TMDBReleaseDateEntry {
+  certification: string;
+  iso_639_1?: string;
+  release_date?: string;
+  type?: number;
+}
+
+export interface TMDBReleaseDatesResponse {
+  results?: Array<{
+    iso_3166_1: string;
+    release_dates?: TMDBReleaseDateEntry[];
+  }>;
+}
+
+export interface TMDBContentRatingsResponse {
+  results?: Array<{
+    iso_3166_1: string;
+    rating: string;
+  }>;
+}
+
 export interface Movie {
   id: number;
   title: string;
@@ -28,6 +49,8 @@ export interface Movie {
   production_companies?: ProductionCompany[];
   spoken_languages?: SpokenLanguage[];
   belongs_to_collection?: Collection | null;
+  release_dates?: TMDBReleaseDatesResponse;
+  content_ratings?: TMDBContentRatingsResponse;
   // Series / TV fields when media_type = 'tv'
   name?: string;
   original_name?: string;
@@ -110,6 +133,7 @@ export interface Series {
   number_of_seasons?: number;
   number_of_episodes?: number;
   media_type?: string;
+  content_ratings?: TMDBContentRatingsResponse;
 }
 
 export interface Season {

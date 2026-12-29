@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import * as movieService from '../services/movieService';
 import { getImageUrl, getStreamingUrl } from '../services/movieService';
-import { formatRuntime, getYear, formatNumber } from '../utils/helpers';
+import { formatRuntime, getYear, formatNumber, getBrazilCertification, getMovieTitle } from '../utils/helpers';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
@@ -56,7 +56,7 @@ const MovieDetailsPage: React.FC = () => {
     movieService.getMovieDetails(movieId).then(details => {
       if (cancelled) return;
       setMovie(details);
-      document.title = `${details.title} — KKMovies`;
+      document.title = `${getMovieTitle(details)} — KKMovies`;
     }).catch(() => { if (!cancelled) setError('Não foi possível carregar os detalhes deste filme.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
 
@@ -91,7 +91,7 @@ const MovieDetailsPage: React.FC = () => {
     openPlayer({
       streamUrl: getStreamingUrl(movie.id, movie.imdb_id),
       movieId: movie.id,
-      movieTitle: movie.title,
+      movieTitle: getMovieTitle(movie),
       posterPath: movie.poster_path || '',
       backdropPath: movie.backdrop_path || '',
       mediaType: 'movie',
@@ -104,7 +104,7 @@ const MovieDetailsPage: React.FC = () => {
     const added = toggleWatchlist({
       id: movie.id,
       type: 'movie',
-      title: movie.title,
+      title: getMovieTitle(movie),
       posterPath: movie.poster_path,
       backdropPath: movie.backdrop_path,
       voteAverage: movie.vote_average,
@@ -115,7 +115,7 @@ const MovieDetailsPage: React.FC = () => {
 
   const handleShare = async () => {
     try {
-      if (navigator.share && movie) await navigator.share({ title: movie.title, url: window.location.href });
+      if (navigator.share && movie) await navigator.share({ title: getMovieTitle(movie), url: window.location.href });
       else { await navigator.clipboard.writeText(window.location.href); addToast('Link copiado!', 'success'); }
     } catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) addToast('Não foi possível compartilhar o link.', 'error'); }
   };
@@ -124,6 +124,8 @@ const MovieDetailsPage: React.FC = () => {
   if (error || !movie) return <ErrorMessage message={error || 'Filme não encontrado'} onRetry={() => setRetry(value => value + 1)} />;
 
   const backdropUrl = getImageUrl(movie.backdrop_path, 'w1280');
+  const displayTitle = getMovieTitle(movie);
+  const certification = getBrazilCertification(movie);
 
 
   return (
@@ -152,25 +154,25 @@ const MovieDetailsPage: React.FC = () => {
 
       {/* Content Area */}
       <div className="detail-overview section-container -mt-32 md:-mt-48 relative z-10">
-        <div className="detail-summary flex flex-col md:flex-row gap-8 lg:gap-12">
+        <div className="detail-summary flex flex-col md:flex-row gap-8 lg:gap-12 min-w-0">
 
           {/* Poster (Glass Card style) */}
           {(
             <div className="detail-poster flex-shrink-0 hidden md:block">
               <div className="glass-card p-1 rounded-2xl">
-                <Artwork paths={[movie.poster_path, movie.backdrop_path]} title={movie.title} className="w-64 lg:w-72 aspect-[2/3] rounded-xl object-cover shadow-2xl" />
+                <Artwork paths={[movie.poster_path, movie.backdrop_path]} title={displayTitle} className="w-64 lg:w-72 aspect-[2/3] rounded-xl object-cover shadow-2xl" />
               </div>
             </div>
           )}
 
           {/* Info */}
-          <div className="detail-copy flex-1 max-w-4xl pt-4">
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white mb-2 lg:mb-3">
-              {movie.title}
+          <div className="detail-copy flex-1 min-w-0 w-full max-w-4xl pt-4">
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white mb-2 lg:mb-3 break-words">
+              {displayTitle}
             </h1>
 
             {movie.tagline && (
-              <p className="text-[var(--text-secondary)] italic mb-5 font-light text-base md:text-lg">
+              <p className="text-[var(--text-secondary)] italic mb-5 font-light text-base md:text-lg break-words">
                 "{movie.tagline}"
               </p>
             )}
@@ -191,8 +193,18 @@ const MovieDetailsPage: React.FC = () => {
                   </span>
                 </>
               )}
-              <span className="w-1 h-1 rounded-full bg-[var(--text-hint)] hidden sm:block" />
-              <span className="badge badge-category">{movie.adult ? '18+' : '14+'}</span>
+              {certification && (
+                <>
+                  <span className="w-1 h-1 rounded-full bg-[var(--text-hint)] hidden sm:block" />
+                  <span
+                    className={`badge-rating badge-rating-${certification.code}`}
+                    aria-label={certification.ariaLabel}
+                    title={certification.ariaLabel}
+                  >
+                    {certification.label}
+                  </span>
+                </>
+              )}
             </div>
 
             {/* Genres */}
@@ -251,11 +263,11 @@ const MovieDetailsPage: React.FC = () => {
 
             {/* Cast */}
             {cast.length > 0 && (
-              <div className="mb-12">
+              <div className="mb-12 min-w-0 max-w-full">
                 <h3 className="text-lg font-medium text-white mb-5 tracking-wide">Elenco Principal</h3>
-                <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 -mx-4 px-4 md:mx-0 md:px-0">
+                <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 max-w-full pr-2">
                   {cast.map((person) => (
-                    <div key={person.id} className="flex-shrink-0 text-center w-24">
+                    <div key={person.id} className="flex-shrink-0 text-center w-24 min-w-0">
                       {person.profile_path ? (
                         <div className="w-16 h-16 md:w-20 md:h-20 mx-auto mb-3 rounded-full p-0.5 border border-[var(--glass-separator)] bg-[var(--surface-1)]">
                           <img
@@ -270,8 +282,8 @@ const MovieDetailsPage: React.FC = () => {
                           {person.name.charAt(0)}
                         </div>
                       )}
-                      <p className="text-[13px] font-medium text-white line-clamp-2 leading-tight mb-1">{person.name}</p>
-                      <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 leading-tight">{person.character}</p>
+                      <p className="text-[13px] font-medium text-white line-clamp-2 break-words leading-tight mb-1">{person.name}</p>
+                      <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 break-words leading-tight">{person.character}</p>
                     </div>
                   ))}
                 </div>
@@ -296,7 +308,7 @@ const MovieDetailsPage: React.FC = () => {
       <TrailerModal
         isOpen={trailerOpen}
         videos={videos}
-        title={movie.title}
+        title={displayTitle}
         year={movie.release_date?.split('-')[0]}
         onClose={() => setTrailerOpen(false)}
       />

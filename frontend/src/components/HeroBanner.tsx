@@ -11,12 +11,16 @@ import type { Movie } from '../types/movie';
 const SLIDE_DURATION_MS = 8000;
 
 export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boolean }) {
-  const picks = useMemo(() => movies.filter((movie) => movie.backdrop_path).slice(0, 5), [movies]);
+  const picks = useMemo(() => {
+    const withBackdrop = movies.filter((movie) => movie.backdrop_path).slice(0, 5);
+    return withBackdrop.length > 0 ? withBackdrop : movies.slice(0, 5);
+  }, [movies]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [artLoaded, setArtLoaded] = useState(false);
   const [artFailed, setArtFailed] = useState(false);
+  const [usePosterFallback, setUsePosterFallback] = useState(false);
   const [blurFailed, setBlurFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
   const blurRef = useRef<HTMLImageElement>(null);
@@ -45,24 +49,40 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
   const activeIdx = index % Math.max(picks.length, 1);
   const movie = picks[activeIdx];
   const nextMovie = picks.length > 1 ? picks[(activeIdx + 1) % picks.length] : null;
+  const primaryArtPath = movie?.backdrop_path || movie?.poster_path || null;
+  const activeArtPath = usePosterFallback && movie?.poster_path ? movie.poster_path : primaryArtPath;
+  const isPosterArt = Boolean(activeArtPath && activeArtPath === movie?.poster_path && activeArtPath !== movie?.backdrop_path);
 
   // Preload next slide (blur + main) so the blur layer is ready under the main fade
   useEffect(() => {
-    if (!nextMovie?.backdrop_path) return;
+    const nextArt = nextMovie?.backdrop_path || nextMovie?.poster_path;
+    if (!nextArt) return;
     const blur = new Image();
-    blur.src = getImageUrl(nextMovie.backdrop_path, 'w780');
+    blur.src = getImageUrl(nextArt, 'w780');
     const img = new Image();
-    img.src = getImageUrl(nextMovie.backdrop_path, 'w1280');
-  }, [nextMovie?.id, nextMovie?.backdrop_path]);
+    img.src = getImageUrl(nextArt, nextMovie?.backdrop_path ? 'w1280' : 'w780');
+  }, [nextMovie?.id, nextMovie?.backdrop_path, nextMovie?.poster_path]);
 
   useEffect(() => {
+    setUsePosterFallback(false);
+    setArtFailed(!primaryArtPath);
+    setBlurFailed(!primaryArtPath);
+    setArtLoaded(false);
+  }, [movie?.id, primaryArtPath]);
+
+  useEffect(() => {
+    if (!activeArtPath) return;
     const el = imgRef.current;
     const blur = blurRef.current;
     const done = (node: HTMLImageElement | null) => !!node && node.complete && !!node.currentSrc;
-    setArtLoaded(!!el && done(el) && el.naturalWidth > 0);
-    setArtFailed(!!el && done(el) && el.naturalWidth === 0);
-    setBlurFailed(!!blur && done(blur) && blur.naturalWidth === 0);
-  }, [movie?.id, movie?.backdrop_path]);
+    if (el && done(el)) {
+      setArtLoaded(el.naturalWidth > 0);
+      setArtFailed(el.naturalWidth === 0);
+    }
+    if (blur && done(blur)) {
+      setBlurFailed(blur.naturalWidth === 0);
+    }
+  }, [movie?.id, activeArtPath]);
 
   const openPlayer = usePlayerStore((state) => state.openPlayer);
   const toast = useAppStore((state) => state.addToast);
@@ -180,37 +200,45 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
         }
       }}
     >
-      {(artFailed || blurFailed) && <div className="cinema-hero-fallback" aria-hidden="true" />}
-      {!blurFailed && (
+      <div className="cinema-hero-fallback" aria-hidden="true" />
+      {activeArtPath && !blurFailed && (
         <img
           ref={blurRef}
-          key={`blur-${movie.id}`}
+          key={`blur-${movie.id}-${activeArtPath}`}
           className="cinema-hero-art-blur"
-          src={getImageUrl(movie.backdrop_path, 'w780')}
+          src={getImageUrl(activeArtPath, 'w780')}
           alt=""
           aria-hidden="true"
           decoding="async"
           onError={() => setBlurFailed(true)}
         />
       )}
-      <img
-        ref={imgRef}
-        key={movie.id}
-        className={`cinema-hero-art ${artClass}`}
-        src={getImageUrl(movie.backdrop_path, 'w1280')}
-        alt=""
-        aria-hidden={artFailed || undefined}
-        decoding="async"
-        {...({ fetchpriority: 'high' } as Record<string, string>)}
-        onLoad={() => {
-          setArtLoaded(true);
-          setArtFailed(false);
-        }}
-        onError={() => {
-          setArtLoaded(false);
-          setArtFailed(true);
-        }}
-      />
+      {activeArtPath && (
+        <img
+          ref={imgRef}
+          key={`${movie.id}-${activeArtPath}`}
+          className={`cinema-hero-art ${artClass}${isPosterArt ? ' is-poster-art' : ''}`}
+          src={getImageUrl(activeArtPath, isPosterArt ? 'w780' : 'w1280')}
+          alt=""
+          aria-hidden={artFailed || undefined}
+          decoding="async"
+          {...({ fetchpriority: 'high' } as Record<string, string>)}
+          onLoad={() => {
+            setArtLoaded(true);
+            setArtFailed(false);
+          }}
+          onError={() => {
+            if (!usePosterFallback && movie.poster_path && movie.poster_path !== activeArtPath) {
+              setUsePosterFallback(true);
+              setArtLoaded(false);
+              setArtFailed(false);
+            } else {
+              setArtLoaded(false);
+              setArtFailed(true);
+            }
+          }}
+        />
+      )}
       <div className="cinema-hero-shade" aria-hidden="true" />
       <div className="cinema-hero-ambient" aria-hidden="true" />
 
@@ -234,13 +262,13 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
             </div>
             <p className="hero-synopsis">{movie.overview}</p>
             <div className="hero-actions" data-tv-row="hero-actions">
-              <button className="glass-button primary" onClick={handlePlay}>
+              <button type="button" className="glass-button primary" onClick={handlePlay}>
                 <Play size={19} fill="currentColor" />
                 {isTV && lastEp
                   ? `Continuar T${lastEp.season} · E${lastEp.episode}`
                   : 'Assistir agora'}
               </button>
-              <button className="glass-button" onClick={toggleList} aria-pressed={inList}>
+              <button type="button" className="glass-button" onClick={toggleList} aria-pressed={inList}>
                 {inList ? <Check size={19} /> : <Plus size={19} />} Minha lista
               </button>
               <Link className="hero-details" to={`/${isTV ? 'series' : 'filme'}/${movie.id}`}>
@@ -256,15 +284,17 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
                   {String(activeIdx + 1).padStart(2, '0')}
                   <span> / {String(picks.length).padStart(2, '0')}</span>
                 </span>
-                <div className="hero-bars" role="tablist" aria-label="Destaques">
+                <div className="hero-bars" role="group" aria-label="Selecionar destaque">
                   {picks.map((pick, i) => {
                     const active = i === activeIdx;
                     return (
                       <button
+                        type="button"
                         key={`${pick.id}-${active ? index : 'idle'}`}
                         className={`hero-bar ${active ? 'active' : ''}`}
                         aria-label={`Mostrar ${getMovieTitle(pick)}`}
                         aria-pressed={active}
+                        aria-current={active ? 'true' : undefined}
                         onClick={() => setIndex(i)}
                       >
                         <span
@@ -281,6 +311,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
                 </div>
                 {!reducedMotion && (
                   <button
+                    type="button"
                     className="hero-ctrl-btn"
                     aria-label={paused ? 'Retomar slides' : 'Pausar slides'}
                     aria-pressed={paused}
@@ -290,6 +321,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
                   </button>
                 )}
                 <button
+                  type="button"
                   className="hero-ctrl-btn"
                   aria-label="Destaque anterior"
                   onClick={() => setIndex((index + picks.length - 1) % picks.length)}
@@ -297,6 +329,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
                   <ChevronLeft size={16} />
                 </button>
                 <button
+                  type="button"
                   className="hero-ctrl-btn"
                   aria-label="Próximo destaque"
                   onClick={() => setIndex((index + 1) % picks.length)}

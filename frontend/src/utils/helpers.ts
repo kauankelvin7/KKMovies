@@ -6,7 +6,12 @@ type TitledMedia = Partial<Pick<Movie, 'title' | 'name' | 'original_title' | 'or
 
 /** Best available display title for a movie or series. */
 export function getMovieTitle(m: TitledMedia | null | undefined): string {
-  return m?.title || m?.name || m?.original_title || m?.original_name || 'Sem título';
+  const candidates = [m?.title, m?.name, m?.original_title, m?.original_name];
+  for (const raw of candidates) {
+    const cleaned = typeof raw === 'string' ? raw.trim() : '';
+    if (cleaned && cleaned !== 'Sem título') return cleaned;
+  }
+  return 'Sem título';
 }
 
 export function formatRuntime(minutes: number | undefined): string {
@@ -61,10 +66,82 @@ export function isNewRelease(dateStr: string | undefined): boolean {
 }
 
 export function truncateText(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength).trimEnd() + '…';
+  const normalized = text.trim();
+  if (normalized.length <= maxLength) return normalized;
+  const slice = normalized.slice(0, maxLength);
+  const lastSpace = slice.lastIndexOf(' ');
+  const safe = lastSpace > Math.floor(maxLength * 0.4) ? slice.slice(0, lastSpace) : slice;
+  return safe.replace(/[\s,.;:!?-]+$/, '') + '…';
 }
 
-export function getCertificationLabel(adult: boolean): string {
-  return adult ? '18+' : '14+';
+export type BrazilCertificationCode = 'L' | '10' | '12' | '14' | '16' | '18';
+
+export interface BrazilCertification {
+  code: BrazilCertificationCode;
+  label: string;
+  ariaLabel: string;
+}
+
+const BR_CERT_MAP: Record<string, BrazilCertification> = {
+  L: { code: 'L', label: 'L', ariaLabel: 'Classificação indicativa: Livre' },
+  AL: { code: 'L', label: 'L', ariaLabel: 'Classificação indicativa: Livre' },
+  LIVRE: { code: 'L', label: 'L', ariaLabel: 'Classificação indicativa: Livre' },
+  '0': { code: 'L', label: 'L', ariaLabel: 'Classificação indicativa: Livre' },
+  '10': { code: '10', label: '10', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 10 anos' },
+  '10+': { code: '10', label: '10', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 10 anos' },
+  A10: { code: '10', label: '10', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 10 anos' },
+  '12': { code: '12', label: '12', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 12 anos' },
+  '12+': { code: '12', label: '12', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 12 anos' },
+  A12: { code: '12', label: '12', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 12 anos' },
+  '14': { code: '14', label: '14', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 14 anos' },
+  '14+': { code: '14', label: '14', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 14 anos' },
+  A14: { code: '14', label: '14', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 14 anos' },
+  '16': { code: '16', label: '16', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 16 anos' },
+  '16+': { code: '16', label: '16', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 16 anos' },
+  A16: { code: '16', label: '16', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 16 anos' },
+  '18': { code: '18', label: '18', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 18 anos' },
+  '18+': { code: '18', label: '18', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 18 anos' },
+  A18: { code: '18', label: '18', ariaLabel: 'Classificação indicativa: Não recomendado para menores de 18 anos' },
+};
+
+function normalizeBrazilCertification(raw: string | null | undefined): BrazilCertification | null {
+  if (typeof raw !== 'string') return null;
+  const key = raw.trim().toUpperCase().replace(/\s+/g, '');
+  return BR_CERT_MAP[key] ?? null;
+}
+
+/**
+ * Extracts the official Brazilian (ClassInd) rating from TMDB `release_dates` (movies)
+ * or `content_ratings` (series). Returns `null` when unavailable — never invents a rating.
+ */
+export function getBrazilCertification(
+  media: Pick<Movie, 'release_dates' | 'content_ratings'> | null | undefined,
+): BrazilCertification | null {
+  if (!media) return null;
+
+  const releaseResults = media.release_dates?.results;
+  if (Array.isArray(releaseResults)) {
+    const br = releaseResults.find((entry) => entry.iso_3166_1?.toUpperCase() === 'BR');
+    const entries = br?.release_dates ?? [];
+    // Prefer theatrical (3) or digital (4) releases, then any valid BR certification
+    const priorityOrder = [3, 4, 2, 5, 6, 1];
+    const sorted = [...entries].sort((a, b) => {
+      const ia = priorityOrder.indexOf(a.type ?? 99);
+      const ib = priorityOrder.indexOf(b.type ?? 99);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+    for (const item of sorted) {
+      const cert = normalizeBrazilCertification(item.certification);
+      if (cert) return cert;
+    }
+  }
+
+  const ratingResults = media.content_ratings?.results;
+  if (Array.isArray(ratingResults)) {
+    const br = ratingResults.find((entry) => entry.iso_3166_1?.toUpperCase() === 'BR');
+    const cert = normalizeBrazilCertification(br?.rating);
+    if (cert) return cert;
+  }
+
+  return null;
 }
