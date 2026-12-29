@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight, Clapperboard, Sparkles } from 'lucide-react';
+import { ArrowDown, Clapperboard, Sparkles } from 'lucide-react';
 import MovieCard from '../components/MovieCard';
 import { HeroBanner } from '../components/HeroBanner';
 import { ContentCarousel } from '../components/ContentCarousel';
@@ -87,18 +87,18 @@ const FilmesPage: React.FC = () => {
   if (error && movies.length === 0 && !featured.length) return <ErrorMessage message={error} onRetry={retryAll} />;
 
   return (
-    <main className="movies-page page-enter">
+    <main className="movies-page">
       <HeroBanner movies={featured} loading={loading || highlightsLoading} />
 
       <section className="movies-index section-container" aria-labelledby="movies-index-title">
         <div>
-          <p className="eyebrow"><Sparkles size={13}/> CATÁLOGO DE CINEMA</p>
+          <p className="eyebrow"><Sparkles size={13} aria-hidden="true"/> CATÁLOGO DE CINEMA</p>
           <h2 id="movies-index-title">Filmes para todos os momentos</h2>
           <p>Descubra lançamentos, títulos premiados e os favoritos do público em uma seleção atualizada.</p>
         </div>
         <div className="movies-index-actions">
-          <a href="#catalogo"><ArrowDown size={16}/> Ver catálogo</a>
-          <Link to="/explorar?type=movie">Filtrar filmes <ArrowUpRight size={15}/></Link>
+          <a href="#catalogo" className="glass-button"><ArrowDown size={16} aria-hidden="true"/> Ver catálogo</a>
+          <Link to="/explorar?type=movie" className="glass-button">Explorar filmes</Link>
         </div>
       </section>
 

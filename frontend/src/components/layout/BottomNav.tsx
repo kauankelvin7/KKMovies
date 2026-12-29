@@ -1,15 +1,15 @@
-/* KKMovies — Bottom Navigation (iOS Tab Bar) */
+/* KKMovies — Bottom Navigation (Mobile Tab Bar — 5 core destinations) */
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Search, Heart, Clock, Radio } from 'lucide-react';
+import { Home, Film, Tv, Radio, Bookmark } from 'lucide-react';
 import { prefetchRoute } from '../../utils/routePrefetch';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Início', icon: Home },
-  { to: '/canais', label: 'TV ao Vivo', icon: Radio },
-  { to: '/buscar', label: 'Buscar', icon: Search },
-  { to: '/minha-lista', label: 'Minha Lista', icon: Heart },
-  { to: '/explorar', label: 'Explorar', icon: Clock },
+  { to: '/filmes', label: 'Filmes', icon: Film },
+  { to: '/series', label: 'Séries', icon: Tv },
+  { to: '/canais', label: 'TV', icon: Radio },
+  { to: '/minha-lista', label: 'Minha Lista', icon: Bookmark },
 ];
 
 export const BottomNav: React.FC = () => {
@@ -33,8 +33,8 @@ export const BottomNav: React.FC = () => {
               <span className="ios-tab-bar-icon-wrap">
                 {isActive && <span className="ios-tab-bar-indicator" style={{ top: -6 }} />}
                 <Icon
-                  className={`w-6 h-6 ${isActive ? 'ios-tab-bar-icon-active' : ''}`}
-                  fill={isActive && (Icon === Heart) ? 'currentColor' : 'none'}
+                  className={`w-5 h-5 ${isActive ? 'ios-tab-bar-icon-active' : ''}`}
+                  fill={isActive && Icon === Bookmark ? 'currentColor' : 'none'}
                   strokeWidth={isActive ? 2.2 : 1.8}
                 />
               </span>

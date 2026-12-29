@@ -413,6 +413,11 @@ function sortLiveCategories(categories: LiveCategory[]): LiveCategory[] {
     });
 }
 
+function normalizeChannelCategory(raw: unknown): string {
+  const value = String(raw || 'Geral').trim() || 'Geral';
+  return /^realitys?$/i.test(value) ? 'Reality Shows' : value;
+}
+
 function normalizeRawChannels(raw: unknown): LiveChannel[] {
   const list = Array.isArray(raw)
     ? raw
@@ -428,7 +433,7 @@ function normalizeRawChannels(raw: unknown): LiveChannel[] {
   for (let i = 0; i < list.length; i++) {
     const entry = list[i] as Record<string, unknown> | null;
     if (!entry || typeof entry !== 'object' || entry.is_active === false) continue;
-    const category = String(entry.category || entry.genre || 'Geral').trim() || 'Geral';
+    const category = normalizeChannelCategory(entry.category || entry.genre);
     const name = String(entry.name || entry.title || `Canal ${i + 1}`).trim();
     if (!name || ADULT_CHANNEL_RE.test(category) || ADULT_CHANNEL_NAME_RE.test(name)) continue;
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, RotateCw, Film, Tv, Bookmark } from 'lucide-react';
+import { RotateCw, Film, Tv, Bookmark } from 'lucide-react';
 import { HeroBanner } from '../components/HeroBanner';
 import { ContentCarousel } from '../components/ContentCarousel';
 import { CatalogCollections } from '../components/CatalogCollections';
@@ -61,6 +61,9 @@ export default function HomePage() {
 
   const data = useHomeMovies();
   const history = useLibraryStore((s) => s.history);
+  const getProgressPercentage = useLibraryStore((s) => s.getProgressPercentage);
+  const revision = useLibraryStore((s) => s.revision);
+  void revision;
   const [activatedSections, setActivatedSections] = useState<Partial<Record<HomeSection, boolean>>>({});
 
   const activateSections = useCallback(
@@ -110,6 +113,24 @@ export default function HomePage() {
       })),
     [history],
   );
+
+  const hasSavedTimeProgress = useMemo(
+    () =>
+      history.slice(0, 12).some((item) => {
+        const pct = getProgressPercentage(
+          item.id,
+          item.type === 'tv' ? item.season : undefined,
+          item.type === 'tv' ? item.episode : undefined,
+        );
+        return pct > 0 && pct < 100;
+      }),
+    [history, getProgressPercentage],
+  );
+
+  const latestRecentEpisodeHint = useMemo(() => {
+    const firstSeries = history.find((item) => item.type === 'tv' && item.season !== undefined && item.episode !== undefined);
+    return firstSeries ? `Último episódio: T${firstSeries.season} · E${firstSeries.episode}` : 'Títulos abertos recentemente';
+  }, [history]);
 
   const featured = data.trending.length
     ? data.trending
@@ -171,13 +192,13 @@ export default function HomePage() {
         <span>Explore o catálogo</span>
         <div>
           <Link to="/filmes" onMouseEnter={() => prefetchRoute('/filmes')} onFocus={() => prefetchRoute('/filmes')}>
-            <Film size={16} /> Filmes <ArrowUpRight size={14} />
+            <Film size={16} aria-hidden="true" /> Filmes
           </Link>
           <Link to="/series" onMouseEnter={() => prefetchRoute('/series')} onFocus={() => prefetchRoute('/series')}>
-            <Tv size={16} /> Séries <ArrowUpRight size={14} />
+            <Tv size={16} aria-hidden="true" /> Séries
           </Link>
           <Link to="/minha-lista" onMouseEnter={() => prefetchRoute('/minha-lista')} onFocus={() => prefetchRoute('/minha-lista')}>
-            <Bookmark size={16} /> Minha lista <ArrowUpRight size={14} />
+            <Bookmark size={16} aria-hidden="true" /> Minha lista
           </Link>
         </div>
       </div>
@@ -196,8 +217,8 @@ export default function HomePage() {
       <div className="home-shelves">
         {recent.length > 0 && (
           <ContentCarousel
-            title="Continuar assistindo"
-            description="Retome de onde parou"
+            title={hasSavedTimeProgress ? 'Continuar assistindo' : 'Assistidos recentemente'}
+            description={hasSavedTimeProgress ? 'Retome de onde parou' : latestRecentEpisodeHint}
             movies={recent}
             landscape
             viewAllLink="/minha-lista?tab=history"

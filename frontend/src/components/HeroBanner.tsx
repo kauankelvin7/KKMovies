@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Play, Plus, Check, ArrowRight, ChevronLeft, ChevronRight, Pause } from 'lucide-react';
+import { Play, Plus, Check, ChevronLeft, ChevronRight, Pause } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getImageUrl, getStreamingUrl, getSeriesStreamingUrl } from '../services/movieService';
 import { usePlayerStore } from '../store/usePlayerStore';
@@ -115,7 +115,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
         </span>
         <h1 className="hero-title mt-4">Filmes e séries para explorar.</h1>
         <Link className="glass-button mt-6" to="/explorar">
-          Explorar catálogo <ArrowRight size={18} />
+          Explorar catálogo
         </Link>
       </section>
     );
@@ -285,7 +285,7 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
                 {inList ? <Check size={19} /> : <Plus size={19} />} Minha lista
               </button>
               <Link className="hero-details" to={`/${isTV ? 'series' : 'filme'}/${movie.id}`}>
-                Detalhes <ArrowRight size={17} />
+                Detalhes
               </Link>
             </div>
           </div>

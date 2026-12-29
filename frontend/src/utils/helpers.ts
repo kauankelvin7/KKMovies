@@ -190,3 +190,40 @@ export function deduplicateWithFloor<T extends Pick<Movie, 'id' | 'media_type'>>
 
   return out;
 }
+
+const GENRE_PT_BR_MAP: Record<string, string> = {
+  'action': 'Ação',
+  'adventure': 'Aventura',
+  'action & adventure': 'Ação e Aventura',
+  'animation': 'Animação',
+  'comedy': 'Comédia',
+  'crime': 'Crime',
+  'documentary': 'Documentário',
+  'drama': 'Drama',
+  'family': 'Família',
+  'fantasy': 'Fantasia',
+  'history': 'História',
+  'horror': 'Terror',
+  'kids': 'Infantil',
+  'music': 'Música',
+  'mystery': 'Mistério',
+  'news': 'Notícias',
+  'reality': 'Reality Show',
+  'romance': 'Romance',
+  'sci-fi & fantasy': 'Ficção Científica e Fantasia',
+  'science fiction': 'Ficção Científica',
+  'soap': 'Novela',
+  'talk': 'Talk Show',
+  'thriller': 'Suspense',
+  'tv movie': 'Cinema TV',
+  'war': 'Guerra',
+  'war & politics': 'Guerra e Política',
+  'western': 'Faroeste',
+};
+
+/** Ensures TMDB genre labels are consistently displayed in PT-BR without leaking English terms. */
+export function translateGenreName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return trimmed;
+  return GENRE_PT_BR_MAP[trimmed.toLowerCase()] ?? trimmed;
+}

@@ -168,7 +168,7 @@ export const GlassModal: React.FC<GlassModalProps> = React.memo(({
       >
         {/* Header */}
         {(header || title || showCloseButton) && (
-          <div className="flex items-start justify-between gap-4 px-5 md:px-6 pt-5 md:pt-6 pb-3 border-b border-[var(--glass-separator)]">
+          <div className="flex items-center justify-between gap-4 px-5 md:px-6 pt-5 md:pt-6 pb-3 border-b border-[var(--glass-separator)]">
             {header || (
               <div className="min-w-0 flex-1">
                 {typeof title === 'string' ? (

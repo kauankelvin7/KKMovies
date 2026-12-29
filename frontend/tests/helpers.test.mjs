@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deduplicateWithFloor, getBrazilCertification, getMovieTitle, truncateText } from '../src/utils/helpers.ts';
+import { deduplicateWithFloor, getBrazilCertification, getMovieTitle, translateGenreName, truncateText } from '../src/utils/helpers.ts';
 
 test('getBrazilCertification extracts real BR rating for movies (e.g. Toy Story -> L) and never invents 14+', () => {
   const toyStory = {
@@ -71,4 +71,12 @@ test('deduplicateWithFloor enforces minimum 8 cards even when most items overlap
   const tiny = [{ id: 1, media_type: 'movie' }, { id: 2, media_type: 'movie' }, { id: 2, media_type: 'movie' }, { id: 3, media_type: 'movie' }];
   const tinyResult = deduplicateWithFloor(tiny, new Set(['movie-1', 'movie-2']), 'movie', 8);
   assert.deepEqual(tinyResult.map((m) => m.id), [3, 1, 2]);
+});
+
+test('translateGenreName localizes English TMDB TV/Movie genres to PT-BR', () => {
+  assert.equal(translateGenreName('Sci-Fi & Fantasy'), 'Ficção Científica e Fantasia');
+  assert.equal(translateGenreName('Action & Adventure'), 'Ação e Aventura');
+  assert.equal(translateGenreName('War & Politics'), 'Guerra e Política');
+  assert.equal(translateGenreName('Kids'), 'Infantil');
+  assert.equal(translateGenreName('Drama'), 'Drama');
 });

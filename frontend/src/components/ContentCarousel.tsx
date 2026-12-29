@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useId, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import MovieCard from './MovieCard';
 import { SkeletonRow } from './ui/Skeleton';
@@ -28,7 +28,7 @@ export function ContentCarousel({ title, description, movies, loading, landscape
   const move = (direction: number) => { const el = rail.current; if (el) el.scrollBy({ left: direction * el.clientWidth * .85, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   if (!loading && !movies.length) return null;
   return <section className={`content-shelf ${ranked ? 'ranked-shelf' : ''}`} aria-labelledby={label} aria-busy={loading || undefined}>
-    <div className="shelf-heading section-container"><div className="shelf-heading-copy">{ranked && <span className="shelf-rank-label" aria-hidden="true">TOP 10</span>}<div><h2 id={label}>{title}</h2>{description && <p className="shelf-description">{description}</p>}</div></div><div className="shelf-actions">{viewAllLink && <Link to={viewAllLink}>Ver tudo <ArrowUpRight size={15} /></Link>}<button className="glass-icon-btn" onClick={() => move(-1)} disabled={!position.left || loading} aria-label={`Anteriores em ${title}`}><ChevronLeft size={18} /></button><button className="glass-icon-btn" onClick={() => move(1)} disabled={!position.right || loading} aria-label={`Próximos em ${title}`}><ChevronRight size={18} /></button></div></div>
+    <div className="shelf-heading section-container"><div className="shelf-heading-copy">{ranked && <span className="shelf-rank-label" aria-hidden="true">TOP 10</span>}<div><h2 id={label}>{title}</h2>{description && <p className="shelf-description">{description}</p>}</div></div><div className="shelf-actions">{viewAllLink && <Link to={viewAllLink}>Ver tudo</Link>}<button type="button" className="glass-icon-btn" onClick={() => move(-1)} disabled={!position.left || loading} aria-label={`Anteriores em ${title}`}><ChevronLeft size={18} /></button><button type="button" className="glass-icon-btn" onClick={() => move(1)} disabled={!position.right || loading} aria-label={`Próximos em ${title}`}><ChevronRight size={18} /></button></div></div>
     {loading && !movies.length ? <div className="section-container"><SkeletonRow count={6} landscape={landscape} /></div> : <div ref={rail} className={`shelf-rail ${landscape ? 'landscape-rail' : ''}`} data-tv-row={label} tabIndex={0} aria-label={`${title}. Use as setas ou arraste para navegar.`}
       onKeyDown={event => { if (event.target === event.currentTarget && ['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1); } }}
       onDragStart={event => event.preventDefault()}

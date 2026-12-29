@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Grid3X3,
   List,
@@ -8,12 +8,15 @@ import {
   Tv,
   RotateCcw,
   Loader2,
+  Star,
 } from 'lucide-react';
 import MovieCard from '../components/MovieCard';
 import { SkeletonGrid } from '../components/ui/Skeleton';
 import * as movieService from '../services/movieService';
 import type { Movie, Genre } from '../types/movie';
 import { readCatalogFilters } from '../utils/catalogFilters';
+import { getMovieTitle, getYear, translateGenreName } from '../utils/helpers';
+import { prefetchRoute } from '../utils/routePrefetch';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -243,7 +246,7 @@ const CatalogPage: React.FC = () => {
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <main className="explore-page section-container page-enter">
+    <main className="explore-page section-container">
 
       {/* Page header */}
       <header className="page-heading">
@@ -336,7 +339,7 @@ const CatalogPage: React.FC = () => {
               <option value="">Todos os gêneros</option>
               {genres.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.name}
+                  {translateGenreName(g.name)}
                 </option>
               ))}
             </select>
@@ -429,15 +432,62 @@ const CatalogPage: React.FC = () => {
       {loading ? (
         <SkeletonGrid />
       ) : movies.length > 0 ? (
-        <div className={viewMode === 'grid' ? 'catalog-grid' : 'explore-landscape-grid'}>
-          {movies.map((movie) => (
-            <MovieCard
-              key={`${movie.media_type ?? contentType}-${movie.id}`}
-              movie={movie}
-              landscape={viewMode === 'list'}
-            />
-          ))}
-        </div>
+        viewMode === 'grid' ? (
+          <div className="catalog-grid">
+            {movies.map((movie) => (
+              <MovieCard
+                key={`${movie.media_type ?? contentType}-${movie.id}`}
+                movie={movie}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="explore-list" role="list" aria-label="Lista de títulos">
+            {movies.map((movie) => {
+              const isSeries = (movie.media_type ?? contentType) === 'tv';
+              const detailHref = `/${isSeries ? 'series' : 'filme'}/${movie.id}`;
+              const displayTitle = getMovieTitle(movie);
+              const year = getYear(movie.release_date || movie.first_air_date);
+              const posterUrl = movieService.getImageUrl(movie.poster_path || movie.backdrop_path, 'w342');
+              return (
+                <Link
+                  key={`${movie.media_type ?? contentType}-${movie.id}`}
+                  to={detailHref}
+                  role="listitem"
+                  className="explore-list-item"
+                  onMouseEnter={() => prefetchRoute(detailHref)}
+                  onFocus={() => prefetchRoute(detailHref)}
+                >
+                  <div className="explore-list-poster">
+                    {posterUrl ? (
+                      <img src={posterUrl} alt="" loading="lazy" decoding="async" />
+                    ) : (
+                      <Film size={22} className="text-white/40" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className="explore-list-body">
+                    <div className="explore-list-head">
+                      <h2>{displayTitle}</h2>
+                      <div className="explore-list-meta">
+                        <span className="badge badge-category">{isSeries ? 'Série' : 'Filme'}</span>
+                        {year && <span>{year}</span>}
+                        {movie.vote_average > 0 && (
+                          <span className="explore-list-rating">
+                            <Star size={13} fill="currentColor" aria-hidden="true" />
+                            {movie.vote_average.toFixed(1)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <p className="explore-list-overview">
+                      {movie.overview?.trim() || 'Sinopse ainda não disponível.'}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )
       ) : !error ? (
         <div className="collection-empty">
           <Film size={32} aria-hidden="true" />

@@ -60,9 +60,9 @@ const SeriesPage: React.FC = () => {
   }
 
   return (
-    <main className="min-h-screen pb-24">
+    <main className="min-h-screen pb-12">
       <HeroBanner movies={trending.length ? trending : popular.length ? popular : rated} loading={loading} />
-      <section className="movies-index section-container"><div><p className="eyebrow">TEMPORADAS E EPISÓDIOS</p><h2>O universo das séries</h2><p>Os destaques da semana e as séries mais bem avaliadas, com temporadas e episódios organizados em cada título.</p></div><div className="movies-index-actions"><Link to="/explorar?type=tv">Todas as séries</Link><Link to="/buscar?type=tv">Buscar uma série</Link></div></section>
+      <section className="movies-index section-container"><div><p className="eyebrow">TEMPORADAS E EPISÓDIOS</p><h2>O universo das séries</h2><p>Os destaques da semana e as séries mais bem avaliadas, com temporadas e episódios organizados em cada título.</p></div><div className="movies-index-actions"><Link to="/explorar?type=tv" className="glass-button">Explorar séries</Link><Link to="/buscar?type=tv" className="glass-button">Buscar série</Link></div></section>
 
       {loading ? (
         <div className="movies-curation section-container">

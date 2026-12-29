@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Github, Heart } from 'lucide-react';
 
 export const Footer: React.FC = () => (
-  <footer className="border-t border-[var(--glass-separator)] mt-16 bg-[var(--surface-0)]/40 backdrop-blur-xl transition-colors duration-200">
+  <footer className="site-footer border-t border-[var(--glass-separator)] mt-8 bg-[var(--surface-0)]/90 transition-colors duration-200">
     <div className="section-container py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-[var(--text-muted)]">
 
       {/* Brand */}

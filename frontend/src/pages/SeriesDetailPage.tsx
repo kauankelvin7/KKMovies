@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Star, Calendar, Clock, ChevronLeft, ChevronDown, Plus, Check, Tv, Film } from 'lucide-react';
+import { Play, Star, Calendar, Clock, ChevronLeft, ChevronDown, Plus, Check, Tv, Film, Share2, ArrowDownNarrowWide, ArrowUpNarrowWide } from 'lucide-react';
 import { getSeriesDetails, getSeriesSeasonDetails, getSeriesVideos, getBackdropUrl, getSeriesStreamingUrl } from '../services/movieService';
-import { getBrazilCertification, getMovieTitle } from '../utils/helpers';
+import { formatNumber, getBrazilCertification, getMovieTitle, translateGenreName } from '../utils/helpers';
 import { prefetchHls, scheduleIdle } from '../utils/routePrefetch';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { SkeletonDetail } from '../components/ui/Skeleton';
+import { StarRating } from '../components/ui/StarRating';
 import { TrailerModal } from '../components/TrailerModal';
 import { Synopsis } from '../components/Synopsis';
 import { Artwork } from '../components/Artwork';
@@ -120,7 +121,7 @@ const SeriesDetailPage: React.FC = () => {
     const added = toggleWatchlist({
       id: series.id,
       type: 'tv',
-      title: series.name,
+      title: getMovieTitle(series),
       posterPath: series.poster_path,
       backdropPath: series.backdrop_path,
       voteAverage: series.vote_average,
@@ -129,13 +130,24 @@ const SeriesDetailPage: React.FC = () => {
     addToast(added ? 'Adicionado à sua lista ✓' : 'Removido da sua lista', added ? 'success' : 'info');
   };
 
+  const handleShare = async () => {
+    try {
+      if (navigator.share && series) await navigator.share({ title: getMovieTitle(series), url: window.location.href });
+      else { await navigator.clipboard.writeText(window.location.href); addToast('Link copiado!', 'success'); }
+    } catch (err) {
+      if (!(err instanceof DOMException && err.name === 'AbortError')) {
+        addToast('Não foi possível compartilhar o link.', 'error');
+      }
+    }
+  };
+
   if (loading) return <SkeletonDetail />;
 
   if (error || !series) {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center section-container text-center bg-[var(--surface-0)]">
         <p className="text-[var(--text-secondary)] text-lg mb-4">{error || 'Série não encontrada'}</p>
-        <button onClick={() => setRetry(value => value + 1)} className="glass-button">Tentar novamente</button>
+        <button type="button" onClick={() => setRetry(value => value + 1)} className="glass-button">Tentar novamente</button>
       </main>
     );
   }
@@ -143,10 +155,16 @@ const SeriesDetailPage: React.FC = () => {
   const backdropUrl = getBackdropUrl(series.backdrop_path);
   const displayTitle = getMovieTitle(series);
   const certification = getBrazilCertification(series);
+  const selectedSeasonOverview = seasons.find(season => season.season_number === selectedSeason)?.overview?.trim() || '';
+  const seriesOverviewTrimmed = (series.overview || '').trim();
+  const distinctSeasonOverview =
+    selectedSeasonOverview && selectedSeasonOverview !== seriesOverviewTrimmed
+      ? selectedSeasonOverview
+      : '';
 
 
   return (
-    <main className="detail-page min-h-screen bg-[var(--surface-0)] page-enter pb-24">
+    <main className="detail-page min-h-screen bg-[var(--surface-0)] pb-12">
       
       {/* Hero Backdrop (Cinematographic Glass Gradients) */}
       <div className="detail-backdrop relative w-full h-[52svh] min-h-[380px] overflow-hidden">
@@ -161,15 +179,16 @@ const SeriesDetailPage: React.FC = () => {
 
         {/* Back button */}
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="detail-back absolute left-4 md:left-8 z-20 glass-icon-btn bg-black/20 backdrop-blur-md"
+          className="detail-back absolute left-4 md:left-8 z-20 glass-icon-btn"
           aria-label="Voltar"
         >
           <ChevronLeft className="w-6 h-6 text-white" />
         </button>
       </div>
 
-      {/* Series Info Container */}
+      {/* Series Info Container (Unified Block Order with MovieDetailsPage) */}
       <div className="detail-overview section-container -mt-32 md:-mt-48 relative z-10">
         <div className="detail-summary flex flex-col md:flex-row gap-8 lg:gap-12 items-start min-w-0">
           
@@ -177,28 +196,24 @@ const SeriesDetailPage: React.FC = () => {
           {(
             <div className="detail-poster flex-shrink-0 hidden md:block">
               <div className="glass-card p-1 rounded-2xl">
-                <Artwork paths={[series.poster_path, series.backdrop_path]} title={displayTitle} className="w-48 lg:w-64 aspect-[2/3] rounded-xl object-cover shadow-2xl" />
+                <Artwork paths={[series.poster_path, series.backdrop_path]} title={displayTitle} className="w-64 lg:w-72 aspect-[2/3] rounded-xl object-cover shadow-2xl" />
               </div>
             </div>
           )}
 
-          <div className="detail-copy flex-1 min-w-0 w-full max-w-4xl pt-4">
-            <span className="badge badge-category mb-3">
-              <Tv className="w-3.5 h-3.5 mr-1.5" /> Série
-            </span>
-            
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white mb-4 lg:mb-5 break-words">
+          <div className="detail-copy flex-1 min-w-0 w-full max-w-4xl pt-2 md:pt-4">
+            <h1 className="detail-title text-3xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-white mb-2 lg:mb-3 break-words">
               {displayTitle}
             </h1>
 
-            {/* Meta */}
-            <div className="flex flex-wrap items-center gap-3 lg:gap-4 mb-6 text-xs md:text-sm font-medium text-[var(--text-secondary)]">
+            {/* Meta (rating with votes, year, seasons, episodes, real BR certification) */}
+            <div className="detail-meta flex flex-wrap items-center gap-3 lg:gap-4 mb-6 text-xs md:text-sm font-medium text-[var(--text-secondary)] tabular-nums">
               {series.vote_average > 0 && (
                 <>
-                  <span className="flex items-center gap-1.5 text-[var(--accent-gold)]">
-                    <Star className="w-4 h-4" fill="currentColor" />
-                    {series.vote_average?.toFixed(1)}
-                  </span>
+                  <StarRating rating={series.vote_average} />
+                  {series.vote_count > 0 && (
+                    <span className="text-[var(--text-muted)]">({formatNumber(series.vote_count)})</span>
+                  )}
                   <span className="w-1 h-1 rounded-full bg-[var(--text-hint)] hidden sm:block" />
                 </>
               )}
@@ -224,12 +239,11 @@ const SeriesDetailPage: React.FC = () => {
               )}
             </div>
 
-            <Synopsis text={series.overview} />
-
-            {/* Action buttons (Unified across Movies & Series) */}
-            <div className="flex flex-wrap items-center gap-3" data-tv-row="detail-actions">
+            {/* Action buttons (Unified across Movies & Series, including Share) */}
+            <div className="flex flex-wrap items-center gap-3 mb-6" data-tv-row="detail-actions">
               {lastEp ? (
                 <button
+                  type="button"
                   onClick={() => handlePlayEpisode(lastEp.season, lastEp.episode)}
                   onMouseEnter={prefetchHls}
                   onFocus={prefetchHls}
@@ -240,6 +254,7 @@ const SeriesDetailPage: React.FC = () => {
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={() => handlePlayEpisode(seasons[0]?.season_number ?? 1, 1)}
                   onMouseEnter={prefetchHls}
                   onFocus={prefetchHls}
@@ -251,6 +266,7 @@ const SeriesDetailPage: React.FC = () => {
               )}
 
               <button
+                type="button"
                 onClick={handleToggleList}
                 className={`glass-button text-[15px] px-5 py-2.5 ${inList ? 'border-white/35 bg-white/15 text-white' : ''}`}
                 aria-pressed={inList}
@@ -261,39 +277,46 @@ const SeriesDetailPage: React.FC = () => {
               </button>
 
               {videos.some(video => video.site === 'YouTube') && (
-                <button onClick={() => setTrailerOpen(true)} className="glass-button text-[15px] px-5 py-2.5">
+                <button type="button" onClick={() => setTrailerOpen(true)} className="glass-button text-[15px] px-5 py-2.5">
                   <Film className="w-4 h-4 mr-2" />
                   Trailer
                 </button>
               )}
+
+              <button type="button" onClick={handleShare} className="glass-icon-btn" aria-label="Compartilhar">
+                <Share2 className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Genres */}
+            {/* Genres (100% PT-BR) */}
             {series.genres && series.genres.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-8">
+              <div className="detail-genres flex flex-wrap gap-2 mb-6">
                 {series.genres.map((g) => (
-                  <span key={g.id} className="badge badge-sub border border-[var(--glass-separator)] bg-[rgba(255,255,255,0.05)] text-[var(--text-secondary)] px-3 py-1 rounded-full font-medium">
-                    {g.name}
+                  <span key={g.id} className="badge badge-sub border border-[var(--glass-separator)] bg-[rgba(255,255,255,0.06)] text-[var(--text-secondary)] px-3 py-1 rounded-full font-medium">
+                    {translateGenreName(g.name)}
                   </span>
                 ))}
               </div>
             )}
+
+            {/* Single Synopsis (never duplicated below in episode toolbar) */}
+            <Synopsis text={series.overview} />
           </div>
         </div>
       </div>
 
       {/* Season Selector & Episodes Grid */}
-      <div id="episode-panel" className="section-container episode-panel mt-12 lg:mt-16">
+      <div id="episode-panel" className="section-container episode-panel mt-10 lg:mt-14">
         
-        {/* Header with Custom iOS Select */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-          <h2 className="text-xl md:text-2xl font-light tracking-wide text-white m-0">Episódios</h2>
-          <div className="relative">
+        {/* Header with Season Select */}
+        <div className="episode-panel-head flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <h2 className="text-xl md:text-2xl font-semibold tracking-tight text-white m-0">Episódios</h2>
+          <div className="relative z-10">
             <select
               aria-label="Selecionar temporada"
               value={selectedSeason}
               onChange={(e) => { setSelectedSeason(Number(e.target.value)); setEpisodeQuery(''); }}
-              className="w-full sm:w-auto min-w-[200px] h-11 pl-4 pr-10 text-sm font-medium bg-[rgba(118,118,128,0.12)] rounded-xl border-none text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent-blue-glow)] transition-all appearance-none cursor-pointer shadow-sm"
+              className="w-full sm:w-auto min-w-[210px] h-11 pl-4 pr-10 text-sm font-medium bg-[rgba(255,255,255,0.08)] rounded-xl border border-white/15 text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent-blue-glow)] transition-all appearance-none cursor-pointer shadow-sm"
             >
               {seasons.map((s) => (
                 <option key={s.season_number} value={s.season_number} className="bg-[var(--surface-1)]">
@@ -305,7 +328,30 @@ const SeriesDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="episode-toolbar"><p>{seasons.find(season => season.season_number === selectedSeason)?.overview || 'Escolha um episódio para assistir.'}</p><div data-tv-row="episode-toolbar"><input aria-label="Buscar episódio nesta temporada" placeholder="Nome ou número do episódio" value={episodeQuery} onChange={event => setEpisodeQuery(event.target.value)}/><button className="glass-button" onClick={() => setReverseEpisodes(value => !value)}>{reverseEpisodes ? 'Mais recentes primeiro' : 'Ordem dos episódios'}</button></div></div>
+        <div className="episode-toolbar">
+          {distinctSeasonOverview && <p>{distinctSeasonOverview}</p>}
+          <div data-tv-row="episode-toolbar">
+            <input aria-label="Buscar episódio nesta temporada" placeholder="Nome ou número do episódio" value={episodeQuery} onChange={event => setEpisodeQuery(event.target.value)}/>
+            <button
+              type="button"
+              className="glass-button episode-order-btn"
+              aria-pressed={reverseEpisodes}
+              onClick={() => setReverseEpisodes(value => !value)}
+            >
+              {reverseEpisodes ? (
+                <>
+                  <ArrowUpNarrowWide size={16} aria-hidden="true" />
+                  <span>Mais recentes primeiro</span>
+                </>
+              ) : (
+                <>
+                  <ArrowDownNarrowWide size={16} aria-hidden="true" />
+                  <span>Episódio 1 ao último</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
 
         {/* Episode Grid */}
         {loadingEpisodes ? (

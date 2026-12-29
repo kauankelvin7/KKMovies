@@ -370,9 +370,10 @@ function normalizeCategories(raw: any): LiveCategory[] {
   const seen = new Set<string>();
   const out: LiveCategory[] = [];
   for (const entry of list) {
-    const name = typeof entry === 'string'
+    const rawName = typeof entry === 'string'
       ? entry.trim()
       : String(entry?.name || entry?.title || entry?.category || entry?.genre || entry?.sport || entry?.label || '').trim();
+    const name = /^realitys?$/i.test(rawName) ? 'Reality Shows' : rawName;
     if (!name || ADULT_CATEGORY_RE.test(name)) continue;
     const id = typeof entry === 'object' && entry !== null && (entry.slug || entry.id)
       ? String(entry.slug ?? entry.id).trim()
@@ -390,7 +391,8 @@ function normalizeCategories(raw: any): LiveCategory[] {
 
 function normalizeChannel(raw: any, index: number): LiveChannel | null {
   if (!raw || typeof raw !== 'object' || raw.is_active === false) return null;
-  const category = String(raw.category || raw.genre || raw.group || raw.categoria || 'Geral').trim() || 'Geral';
+  const rawCategory = String(raw.category || raw.genre || raw.group || raw.categoria || 'Geral').trim() || 'Geral';
+  const category = /^realitys?$/i.test(rawCategory) ? 'Reality Shows' : rawCategory;
   const name = String(raw.name || raw.title || raw.channel || raw.canal || '').trim() || `Canal ${index + 1}`;
   if (ADULT_CATEGORY_RE.test(category) || ADULT_NAME_RE.test(name)) return null;
   const slug = typeof raw.slug === 'string' && /^[a-z0-9_-]+$/i.test(raw.slug.trim()) ? raw.slug.trim() : null;

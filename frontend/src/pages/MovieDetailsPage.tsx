@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import * as movieService from '../services/movieService';
 import { getImageUrl, getStreamingUrl } from '../services/movieService';
-import { formatRuntime, getYear, formatNumber, getBrazilCertification, getMovieTitle } from '../utils/helpers';
+import { formatRuntime, getYear, formatNumber, getBrazilCertification, getMovieTitle, translateGenreName } from '../utils/helpers';
 import { prefetchHls, scheduleIdle } from '../utils/routePrefetch';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { usePlayerStore } from '../store/usePlayerStore';
@@ -136,7 +136,7 @@ const MovieDetailsPage: React.FC = () => {
 
 
   return (
-    <main className="detail-page min-h-screen bg-[var(--surface-0)] page-enter pb-24">
+    <main className="detail-page min-h-screen bg-[var(--surface-0)] pb-12">
 
       {/* Backdrop (Cinematographic Glass Gradients) */}
       <div className="detail-backdrop relative w-full h-[52svh] min-h-[380px] overflow-hidden">
@@ -151,8 +151,9 @@ const MovieDetailsPage: React.FC = () => {
 
         {/* Back button */}
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="detail-back absolute left-4 md:left-8 z-20 glass-icon-btn bg-black/20 backdrop-blur-md"
+          className="detail-back absolute left-4 md:left-8 z-20 glass-icon-btn"
           aria-label="Voltar"
         >
           <ChevronLeft className="w-6 h-6 text-white" />
@@ -173,21 +174,23 @@ const MovieDetailsPage: React.FC = () => {
           )}
 
           {/* Info */}
-          <div className="detail-copy flex-1 min-w-0 w-full max-w-4xl pt-4">
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight text-white mb-2 lg:mb-3 break-words">
+          <div className="detail-copy flex-1 min-w-0 w-full max-w-4xl pt-2 md:pt-4">
+            <h1 className="detail-title text-3xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-white mb-2 lg:mb-3 break-words">
               {displayTitle}
             </h1>
 
             {movie.tagline && (
-              <p className="text-[var(--text-secondary)] italic mb-5 font-light text-base md:text-lg break-words">
+              <p className="text-[var(--text-secondary)] italic mb-4 font-normal text-base md:text-lg break-words">
                 "{movie.tagline}"
               </p>
             )}
 
             {/* Meta */}
-            <div className="flex flex-wrap items-center gap-3 lg:gap-4 mb-6 text-xs md:text-sm">
+            <div className="detail-meta flex flex-wrap items-center gap-3 lg:gap-4 mb-6 text-xs md:text-sm tabular-nums">
               <StarRating rating={movie.vote_average} />
-              <span className="text-[var(--text-muted)]">({formatNumber(movie.vote_count)})</span>
+              {movie.vote_count > 0 && (
+                <span className="text-[var(--text-muted)]">({formatNumber(movie.vote_count)})</span>
+              )}
               <span className="w-1 h-1 rounded-full bg-[var(--text-hint)] hidden sm:block" />
               <span className="text-[var(--text-secondary)] flex items-center gap-1.5 font-medium">
                 <Calendar className="w-4 h-4" /> {getYear(movie.release_date)}
@@ -214,37 +217,27 @@ const MovieDetailsPage: React.FC = () => {
               )}
             </div>
 
-            {/* Genres */}
-            {movie.genres && movie.genres.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-6">
-                {movie.genres.map((g) => (
-                  <span key={g.id} className="badge badge-sub border border-[var(--glass-separator)] bg-[rgba(255,255,255,0.05)] text-[var(--text-secondary)] px-3 py-1 rounded-full font-medium">
-                    {g.name}
-                  </span>
-                ))}
-              </div>
-            )}
-
             {/* Watch progress indicator */}
             {watchProgressPercent > 0 && watchProgressPercent < 100 && (
               <div className="mb-6 flex items-center gap-3 bg-[rgba(118,118,128,0.12)] p-3 rounded-xl max-w-sm border border-[var(--glass-separator)]">
                 <div className="progress-bar flex-1 bg-black/40 rounded-full h-2">
                   <div className="progress-bar-fill rounded-full" style={{ width: `${watchProgressPercent}%` }} />
                 </div>
-                <span className="text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap">
+                <span className="text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap tabular-nums">
                   {Math.round(watchProgressPercent)}% Assistido
                 </span>
               </div>
             )}
 
             {/* Action buttons (Unified across Movies & Series) */}
-            <div className="flex flex-wrap items-center gap-3 mb-8" data-tv-row="detail-actions">
-              <button onClick={handlePlay} onMouseEnter={prefetchHls} onFocus={prefetchHls} className="glass-button primary text-[15px] px-6 py-2.5" aria-label="Assistir">
+            <div className="flex flex-wrap items-center gap-3 mb-6" data-tv-row="detail-actions">
+              <button type="button" onClick={handlePlay} onMouseEnter={prefetchHls} onFocus={prefetchHls} className="glass-button primary text-[15px] px-6 py-2.5" aria-label="Assistir">
                 <Play className="w-4 h-4 mr-2" fill="currentColor" />
                 {watchProgressPercent > 5 ? 'Continuar' : 'Assistir'}
               </button>
 
               <button
+                type="button"
                 onClick={handleToggleList}
                 className={`glass-button text-[15px] px-5 py-2.5 ${inList ? 'text-[var(--accent-blue)] border-[var(--accent-blue-border)]' : ''}`}
                 aria-pressed={inList}
@@ -255,16 +248,27 @@ const MovieDetailsPage: React.FC = () => {
               </button>
 
               {videos.some(video => video.site === 'YouTube') && (
-                <button onClick={() => setTrailerOpen(true)} className="glass-button text-[15px] px-5 py-2.5">
+                <button type="button" onClick={() => setTrailerOpen(true)} className="glass-button text-[15px] px-5 py-2.5">
                   <FilmIcon className="w-4 h-4 mr-2" />
                   Trailer
                 </button>
               )}
 
-              <button onClick={handleShare} className="glass-icon-btn" aria-label="Compartilhar">
+              <button type="button" onClick={handleShare} className="glass-icon-btn" aria-label="Compartilhar">
                 <Share2 className="w-4 h-4" />
               </button>
             </div>
+
+            {/* Genres (100% PT-BR) */}
+            {movie.genres && movie.genres.length > 0 && (
+              <div className="detail-genres flex flex-wrap gap-2 mb-6">
+                {movie.genres.map((g) => (
+                  <span key={g.id} className="badge badge-sub border border-[var(--glass-separator)] bg-[rgba(255,255,255,0.06)] text-[var(--text-secondary)] px-3 py-1 rounded-full font-medium">
+                    {translateGenreName(g.name)}
+                  </span>
+                ))}
+              </div>
+            )}
 
             <Synopsis text={movie.overview} />
 
