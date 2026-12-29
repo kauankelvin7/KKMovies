@@ -52,3 +52,20 @@ export function prefetchHls(): void {
     hlsPrefetched = false;
   });
 }
+
+/**
+ * Schedules a low-priority task during browser idle time with a safe setTimeout
+ * fallback for Safari/iOS and Smart TV browsers that lack requestIdleCallback.
+ */
+export function scheduleIdle(task: () => void, timeoutMs = 1500, fallbackDelayMs = 600): () => void {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.requestIdleCallback === 'function' &&
+    typeof window.cancelIdleCallback === 'function'
+  ) {
+    const id = window.requestIdleCallback(() => task(), { timeout: timeoutMs });
+    return () => window.cancelIdleCallback(id);
+  }
+  const timer = setTimeout(task, fallbackDelayMs);
+  return () => clearTimeout(timer);
+}

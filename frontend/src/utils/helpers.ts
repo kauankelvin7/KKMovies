@@ -145,3 +145,48 @@ export function getBrazilCertification(
 
   return null;
 }
+
+export const DEFAULT_MIN_SHELF_CARDS = 8;
+
+function mediaItemKey(item: Pick<Movie, 'id' | 'media_type'>, defaultType: 'movie' | 'tv'): string {
+  const media = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : defaultType;
+  return `${media}-${item.id}`;
+}
+
+/**
+ * Deduplicates titles across shelves while guaranteeing a minimum number of cards
+ * per shelf (up to `items.length`) so no shelf looks sparse or empty.
+ */
+export function deduplicateWithFloor<T extends Pick<Movie, 'id' | 'media_type'>>(
+  items: T[],
+  seen: Set<string>,
+  defaultType: 'movie' | 'tv',
+  minCards = DEFAULT_MIN_SHELF_CARDS,
+): T[] {
+  const out: T[] = [];
+  const inRow = new Set<string>();
+  const deferred: T[] = [];
+
+  for (const item of items) {
+    const key = mediaItemKey(item, defaultType);
+    if (inRow.has(key)) continue;
+    if (seen.has(key)) {
+      deferred.push(item);
+      continue;
+    }
+    seen.add(key);
+    inRow.add(key);
+    out.push(item);
+  }
+
+  const floor = Math.min(minCards, items.length);
+  for (const item of deferred) {
+    if (out.length >= floor) break;
+    const key = mediaItemKey(item, defaultType);
+    if (inRow.has(key)) continue;
+    inRow.add(key);
+    out.push(item);
+  }
+
+  return out;
+}

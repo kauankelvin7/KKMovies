@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getBrazilCertification, getMovieTitle, truncateText } from '../src/utils/helpers.ts';
+import { deduplicateWithFloor, getBrazilCertification, getMovieTitle, truncateText } from '../src/utils/helpers.ts';
 
 test('getBrazilCertification extracts real BR rating for movies (e.g. Toy Story -> L) and never invents 14+', () => {
   const toyStory = {
@@ -56,4 +56,19 @@ test('getMovieTitle falls back through title -> name -> original_title -> origin
 test('truncateText avoids cutting words in half', () => {
   assert.equal(truncateText('Uma aventura mágica no espaço sideral', 17), 'Uma aventura…');
   assert.equal(truncateText('Curto', 20), 'Curto');
+});
+
+test('deduplicateWithFloor enforces minimum 8 cards even when most items overlap prior shelves', () => {
+  const seen = new Set(Array.from({ length: 18 }, (_, i) => `movie-${i + 1}`));
+  const candidateShelf = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, media_type: 'movie' }));
+  // Only 2 unseen items (19, 20); floor of 8 must top up 6 deferred items without intra-row duplicates
+  const result = deduplicateWithFloor(candidateShelf, seen, 'movie', 8);
+  assert.equal(result.length, 8);
+  assert.deepEqual(result.slice(0, 2).map((m) => m.id), [19, 20]);
+  assert.equal(new Set(result.map((m) => m.id)).size, 8);
+
+  // Small shelf (< 8 total) returns all available unique items without crashing
+  const tiny = [{ id: 1, media_type: 'movie' }, { id: 2, media_type: 'movie' }, { id: 2, media_type: 'movie' }, { id: 3, media_type: 'movie' }];
+  const tinyResult = deduplicateWithFloor(tiny, new Set(['movie-1', 'movie-2']), 'movie', 8);
+  assert.deepEqual(tinyResult.map((m) => m.id), [3, 1, 2]);
 });

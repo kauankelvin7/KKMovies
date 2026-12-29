@@ -7,6 +7,7 @@ type MediaType = 'movie' | 'tv';
 type Params = Record<string, string | number | undefined>;
 type Availability = { ids: Set<number>; filtered: boolean };
 const cache = new Map<string, { expires: number; value: any }>();
+const relaxedVoteFloor = new Map<string, { expires: number; floor: number }>();
 const pending = new Map<string, Promise<any>>();
 let active = 0;
 const MAX_UPSTREAM_CONCURRENCY = 8;
@@ -233,24 +234,32 @@ export async function catalogRoute(type: MediaType, parts: string[], query: Para
     if (query.sortBy) params.sort_by = query.sortBy;
     if (media === 'tv' && typeof params.sort_by === 'string') params.sort_by = params.sort_by.replace('primary_release_date', 'first_air_date').replace('release_date', 'first_air_date').replace('original_title', 'original_name');
     let injectedMinVotes = false;
+    const voteFloorKey = `${media}:${params.sort_by || ''}:${params.with_genres || ''}:${params.primary_release_year || ''}:${params.first_air_date_year || ''}:${params.with_original_language || ''}:${params['vote_average.gte'] || ''}`;
     if (typeof params.sort_by === 'string' && params.sort_by.startsWith('vote_average') && params['vote_count.gte'] === undefined) {
-      const narrowingCount = [
-        params.with_genres,
-        params.primary_release_year,
-        params.first_air_date_year,
-        params.with_original_language,
-      ].filter((v) => v !== undefined && String(v).trim() !== '').length;
-      const safeFloor =
-        narrowingCount >= 2
-          ? (media === 'tv' ? 10 : 20)
-          : narrowingCount === 1
-            ? (media === 'tv' ? 30 : 50)
-            : (media === 'tv' ? 100 : 200);
-      params['vote_count.gte'] = safeFloor;
-      injectedMinVotes = true;
+      const remembered = relaxedVoteFloor.get(voteFloorKey);
+      if (remembered && remembered.expires > Date.now()) {
+        params['vote_count.gte'] = remembered.floor;
+      } else {
+        const narrowingCount = [
+          params.with_genres,
+          params.primary_release_year,
+          params.first_air_date_year,
+          params.with_original_language,
+        ].filter((v) => v !== undefined && String(v).trim() !== '').length;
+        const safeFloor =
+          narrowingCount >= 2
+            ? (media === 'tv' ? 10 : 20)
+            : narrowingCount === 1
+              ? (media === 'tv' ? 30 : 50)
+              : (media === 'tv' ? 100 : 200);
+        params['vote_count.gte'] = safeFloor;
+        injectedMinVotes = true;
+      }
     }
     const result = await catalogList(media, `/discover/${media}`, params);
     if (injectedMinVotes && page === 1 && Array.isArray(result.results) && result.results.length === 0 && Number(params['vote_count.gte']) > 5) {
+      if (relaxedVoteFloor.size >= 200) relaxedVoteFloor.delete(relaxedVoteFloor.keys().next().value!);
+      relaxedVoteFloor.set(voteFloorKey, { floor: 5, expires: Date.now() + 600_000 });
       return catalogList(media, `/discover/${media}`, { ...params, 'vote_count.gte': 5 });
     }
     return result;

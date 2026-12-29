@@ -160,14 +160,17 @@ test('discover applies tiered safe vote_count.gte only on vote_average sort and 
     await catalog.catalogRoute('tv', ['discover'], { sort_by: 'vote_average.desc' });
     await catalog.catalogRoute('movie', ['discover'], { sort_by: 'vote_average.desc', with_genres: '99' });
     await catalog.catalogRoute('movie', ['discover'], { sort_by: 'vote_average.desc', with_genres: '99', with_original_language: 'ja' });
+    await catalog.catalogRoute('movie', ['discover'], { sort_by: 'vote_average.desc', with_genres: '99', with_original_language: 'ja', page: '2' });
     await catalog.catalogRoute('movie', ['discover'], { sort_by: 'popularity.desc', with_genres: '99' });
 
     assert.equal(captured[0].params['vote_count.gte'], 200);
     assert.equal(captured[1].params['vote_count.gte'], 100);
     assert.equal(captured[2].params['vote_count.gte'], 50);
     assert.equal(captured[3].params['vote_count.gte'], 20);
-    assert.equal(captured[4].params['vote_count.gte'], 5, 'niche empty query should retry with floor 5');
-    assert.equal(captured[5].params['vote_count.gte'], undefined, 'popularity sort must not inject vote_count.gte');
+    assert.equal(captured[4].params['vote_count.gte'], 5, 'niche empty query on page 1 should retry with floor 5');
+    assert.equal(captured[5].params.page, 2);
+    assert.equal(captured[5].params['vote_count.gte'], 5, 'page 2 must keep consistent relaxed floor 5');
+    assert.equal(captured[6].params['vote_count.gte'], undefined, 'popularity sort must not inject vote_count.gte');
   } finally {
     axios.get = original;
     delete process.env.TMDB_API_KEY;

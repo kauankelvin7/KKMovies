@@ -7,7 +7,7 @@ import {
 import * as movieService from '../services/movieService';
 import { getImageUrl, getStreamingUrl } from '../services/movieService';
 import { formatRuntime, getYear, formatNumber, getBrazilCertification, getMovieTitle } from '../utils/helpers';
-import { prefetchHls } from '../utils/routePrefetch';
+import { prefetchHls, scheduleIdle } from '../utils/routePrefetch';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
@@ -84,14 +84,11 @@ const MovieDetailsPage: React.FC = () => {
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    const idleId = typeof requestIdleCallback === 'function'
-      ? requestIdleCallback(() => prefetchHls(), { timeout: 1500 })
-      : window.setTimeout(() => prefetchHls(), 600);
+    const cancelIdle = scheduleIdle(prefetchHls);
 
     return () => {
       cancelled = true;
-      if (typeof cancelIdleCallback === 'function') cancelIdleCallback(idleId);
-      else window.clearTimeout(idleId);
+      cancelIdle();
       document.title = 'KKMovies — Seu cinema, do seu jeito';
     };
   }, [id, retry]);

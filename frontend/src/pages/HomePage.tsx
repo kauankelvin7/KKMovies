@@ -9,9 +9,8 @@ import { ErrorMessage } from '../components/ui/ErrorBoundary';
 import { useHomeMovies, type HomeSection } from '../hooks/useMovies';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { prefetchRoute } from '../utils/routePrefetch';
+import { deduplicateWithFloor } from '../utils/helpers';
 import type { Movie } from '../types/movie';
-
-const MIN_SHELF_CARDS = 8;
 
 function LazyShelf({
   section,
@@ -53,49 +52,6 @@ function LazyShelf({
       {children(activated)}
     </div>
   );
-}
-
-function itemKey(item: Movie, defaultType: 'movie' | 'tv'): string {
-  const media = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : defaultType;
-  return `${media}-${item.id}`;
-}
-
-/**
- * Deduplicates titles across shelves while guaranteeing a minimum number of cards
- * per shelf (up to `items.length`) so no shelf looks sparse or empty.
- */
-function deduplicateWithFloor(
-  items: Movie[],
-  seen: Set<string>,
-  defaultType: 'movie' | 'tv',
-  minCards = MIN_SHELF_CARDS,
-): Movie[] {
-  const out: Movie[] = [];
-  const inRow = new Set<string>();
-  const deferred: Movie[] = [];
-
-  for (const item of items) {
-    const key = itemKey(item, defaultType);
-    if (inRow.has(key)) continue;
-    if (seen.has(key)) {
-      deferred.push(item);
-      continue;
-    }
-    seen.add(key);
-    inRow.add(key);
-    out.push(item);
-  }
-
-  const floor = Math.min(minCards, items.length);
-  for (const item of deferred) {
-    if (out.length >= floor) break;
-    const key = itemKey(item, defaultType);
-    if (inRow.has(key)) continue;
-    inRow.add(key);
-    out.push(item);
-  }
-
-  return out;
 }
 
 export default function HomePage() {

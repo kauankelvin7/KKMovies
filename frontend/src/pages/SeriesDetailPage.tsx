@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Play, Star, Calendar, Clock, ChevronLeft, ChevronDown, Plus, Check, Tv, Film } from 'lucide-react';
 import { getSeriesDetails, getSeriesSeasonDetails, getSeriesVideos, getBackdropUrl, getSeriesStreamingUrl } from '../services/movieService';
 import { getBrazilCertification, getMovieTitle } from '../utils/helpers';
-import { prefetchHls } from '../utils/routePrefetch';
+import { prefetchHls, scheduleIdle } from '../utils/routePrefetch';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
 import { useLibraryStore } from '../store/useLibraryStore';
@@ -73,14 +73,11 @@ const SeriesDetailPage: React.FC = () => {
       .then((vids) => { if (!cancelled) setVideos(vids); })
       .catch(() => { if (!cancelled) setVideos([]); });
 
-    const idleId = typeof requestIdleCallback === 'function'
-      ? requestIdleCallback(() => prefetchHls(), { timeout: 1500 })
-      : window.setTimeout(() => prefetchHls(), 600);
+    const cancelIdle = scheduleIdle(prefetchHls);
 
     return () => {
       cancelled = true;
-      if (typeof cancelIdleCallback === 'function') cancelIdleCallback(idleId);
-      else window.clearTimeout(idleId);
+      cancelIdle();
       document.title = 'KKMovies — Seu cinema, do seu jeito';
     };
   }, [id, retry, getLastEpisode]);
