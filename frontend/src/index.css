@@ -44,10 +44,13 @@
   --text-muted: rgba(235, 235, 255, 0.56);
   --text-hint: rgba(235, 235, 255, 0.38);
 
-  --font-base: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  --font-base: 'DM Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-display: 'DM Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
   --font-brand: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --text-hero: clamp(36px, 5.6vw, 78px);
+  --text-hero: clamp(38px, 5.2vw, 76px);
+  --text-section: clamp(20px, 1.85vw, 26px);
+  --text-card: 13.5px;
+  --text-meta: 12px;
 
   /* Rhythm & Radii */
   --section-padding: clamp(20px, 4.6vw, 88px);
@@ -194,7 +197,7 @@
     font-weight: 800;
     line-height: 1;
     letter-spacing: 0.02em;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums lining-nums;
   }
 
   .badge-rating-L {
@@ -335,25 +338,24 @@
     background: linear-gradient(90deg, rgba(255, 255, 255, 0.75), #ffffff);
   }
 
-  /* Mobile iOS Liquid Glass Floating Pill Tab Bar */
+  /* Mobile Bottom Navigation Bar — refined dark chrome, zero heavy blur */
   .ios-tab-bar {
     position: fixed;
-    left: 14px;
-    right: 14px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: 120;
-    border-radius: 999px;
-    background: var(--liquid-glass-bg-dense);
-    backdrop-filter: var(--liquid-glass-blur);
-    -webkit-backdrop-filter: var(--liquid-glass-blur);
-    border: var(--liquid-glass-border);
-    box-shadow: var(--liquid-glass-shadow);
+    border-radius: 26px;
+    background: rgba(11, 12, 19, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 36px rgba(0, 0, 0, 0.56);
   }
 
   .ios-tab-bar-inner {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 8px 6px;
+    padding: 6px 6px;
+    gap: 2px;
   }
 
   .ios-tab-bar-item {
@@ -363,15 +365,18 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    min-height: 44px;
-    padding: 4px 0;
-    color: var(--text-muted);
+    min-height: 48px;
+    min-width: 44px;
+    padding: 5px 2px;
+    color: rgba(235, 235, 245, 0.56);
     text-decoration: none;
-    border-radius: 16px;
+    border-radius: 18px;
+    transition: color var(--dur-fast) var(--ease-apple), background-color var(--dur-fast) var(--ease-apple);
   }
 
   .ios-tab-bar-item.active {
-    color: #fff;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.07);
   }
 
   .ios-tab-bar-icon-wrap {
@@ -383,28 +388,33 @@
 
   .ios-tab-bar-indicator {
     position: absolute;
-    width: 18px;
+    width: 16px;
     height: 2px;
     border-radius: 999px;
-    background: var(--accent-blue);
+    background: #ffffff;
   }
 
   .ios-tab-bar-icon-active {
-    color: #fff;
+    color: #ffffff;
   }
 
   .ios-tab-bar-label {
     font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.005em;
+    line-height: 1.15;
     white-space: nowrap;
+  }
+
+  .ios-tab-bar-item.active .ios-tab-bar-label {
+    font-weight: 600;
   }
 
   @media (max-width: 767px) {
     .ios-tab-bar {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      background: rgba(12, 13, 22, 0.95);
+      background: rgba(11, 12, 19, 0.96);
     }
   }
 

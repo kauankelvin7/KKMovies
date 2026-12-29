@@ -495,3 +495,16 @@ html.tv-mode *::after {
 .tv-mode .kkm-player-iframe {
   opacity: 1;
 }
+
+/* Phase 5 TV safeguards: keep edge arrows hidden (D-Pad drives rails) & align footer past collapsed rail */
+.tv-mode .shelf-edge-btn {
+  display: none !important;
+}
+
+.tv-mode .site-footer {
+  margin-top: 24px;
+}
+
+.tv-mode .site-footer-inner {
+  padding-left: calc(var(--tv-rail-collapsed) + 28px);
+}

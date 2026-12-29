@@ -3907,3 +3907,498 @@ button:disabled {
     max-width: none;
   }
 }
+
+/* ============================================================
+   Phase 5 — Art Direction & Visual Craft (Apple TV+ / Max / MUBI)
+   ============================================================ */
+
+/* 1. Editorial Typography Hierarchy (4 crisp tiers + tabular lining numerals) */
+.eyebrow {
+  text-transform: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  color: var(--text-muted);
+}
+
+.cinema-hero .hero-title {
+  font-size: var(--text-hero);
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.page-heading h1,
+.page-title,
+.detail-copy h1 {
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.shelf-heading h2,
+.collection-heading h2,
+.movies-index h2,
+.movies-catalog-heading h2 {
+  font-size: var(--text-section);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.hero-metadata,
+.hero-counter,
+.poster-meta,
+.detail-meta,
+.explore-list-meta,
+.library-summary strong,
+.ranking-number,
+.home-ranking-number,
+.badge-rating {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* 2. Desktop & Mobile Header — Top vs Scrolled State + 3-Zone Optical Alignment */
+.site-header {
+  transition:
+    background-color 0.28s var(--ease-apple),
+    border-color 0.28s var(--ease-apple),
+    box-shadow 0.28s var(--ease-apple);
+}
+
+.site-header[data-scrolled="false"] {
+  background: linear-gradient(180deg, rgba(6, 7, 12, 0.56) 0%, rgba(6, 7, 12, 0.24) 100%);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.site-header[data-scrolled="true"] {
+  background: rgba(10, 11, 18, 0.88);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 42px rgba(0, 0, 0, 0.52);
+}
+
+@media (min-width: 1024px) {
+  .site-header-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 0 22px;
+  }
+
+  .site-header-inner > .brand-link {
+    justify-self: start;
+  }
+
+  .site-header-inner > .desktop-links {
+    justify-self: center;
+  }
+
+  .site-header-inner > .header-actions {
+    justify-self: end;
+  }
+}
+
+.desktop-links {
+  gap: 4px;
+}
+
+.desktop-links a {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(245, 245, 247, 0.72);
+  padding: 8px 13px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: color 0.18s var(--ease-apple), background-color 0.18s var(--ease-apple);
+}
+
+.desktop-links a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.desktop-links a.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.site-header .glass-icon-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+
+.site-header .glass-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 767px) {
+  .site-header[data-scrolled="false"] {
+    background: rgba(10, 11, 18, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  }
+
+  .site-header[data-scrolled="true"] {
+    background: rgba(10, 11, 18, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 14px 36px rgba(0, 0, 0, 0.56);
+  }
+
+  .site-header .glass-icon-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+/* 3. MovieCard Craft + Desktop Carousel Edge-Fade Arrows */
+.media-card .card-movie {
+  border-radius: var(--radius-md);
+  border: 0;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 10px 26px rgba(0, 0, 0, 0.38);
+  transition: transform var(--dur-base) var(--ease-apple), box-shadow var(--dur-base) var(--ease-apple);
+}
+
+.media-card .card-movie.card-landscape {
+  border-radius: 16px;
+}
+
+.media-card .card-movie::after {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+@media (hover: hover) {
+  .media-card .card-movie:hover,
+  .media-card .card-movie:focus-within {
+    transform: translateY(-3px) scale(1.022);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 20px 44px rgba(0, 0, 0, 0.56);
+  }
+}
+
+@media (hover: none) {
+  .media-card .card-movie:hover,
+  .media-card .card-movie:focus-within {
+    transform: none;
+  }
+}
+
+.media-card .card-overlay {
+  background: linear-gradient(180deg, rgba(6, 7, 12, 0.22) 0%, rgba(6, 7, 12, 0.78) 100%);
+  gap: 12px;
+}
+
+.media-card .poster-caption {
+  font-size: var(--text-card);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.34;
+  margin-top: 10px;
+}
+
+.media-card .poster-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-meta);
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.poster-meta-sep {
+  opacity: 0.45;
+}
+
+.poster-meta-rating {
+  color: var(--accent-gold);
+  font-weight: 500;
+}
+
+/* Carousel stage with edge-fade hover arrows (desktop) */
+.shelf-stage {
+  position: relative;
+}
+
+.shelf-edge-btn {
+  position: absolute;
+  top: 10px;
+  bottom: 48px;
+  width: 54px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease-apple), color 0.18s var(--ease-apple);
+}
+
+.shelf-edge-prev {
+  left: 0;
+  background: linear-gradient(90deg, rgba(6, 7, 12, 0.92) 0%, rgba(6, 7, 12, 0.56) 55%, transparent 100%);
+}
+
+.shelf-edge-next {
+  right: 0;
+  background: linear-gradient(270deg, rgba(6, 7, 12, 0.92) 0%, rgba(6, 7, 12, 0.56) 55%, transparent 100%);
+}
+
+.shelf-stage.can-scroll-left:hover .shelf-edge-prev,
+.shelf-stage.can-scroll-left:focus-within .shelf-edge-prev,
+.shelf-stage.can-scroll-right:hover .shelf-edge-next,
+.shelf-stage.can-scroll-right:focus-within .shelf-edge-next {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.shelf-edge-btn:disabled {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.shelf-edge-btn:hover svg {
+  transform: scale(1.12);
+}
+
+.shelf-edge-btn svg {
+  transition: transform 0.18s var(--ease-apple);
+}
+
+@media (hover: none), (max-width: 767px) {
+  .shelf-edge-btn {
+    display: none;
+  }
+}
+
+/* 4. HeroBanner 2-Layer Cinema Vignette + Balanced Actions */
+.cinema-hero-fallback {
+  background:
+    radial-gradient(ellipse 72% 62% at 74% 28%, rgba(255, 255, 255, 0.08), rgba(24, 27, 38, 0.42) 50%, transparent 78%),
+    linear-gradient(160deg, #161822 0%, #0b0d15 54%, var(--surface-0) 100%);
+}
+
+.cinema-hero-art {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+}
+
+.cinema-hero-shade {
+  background:
+    linear-gradient(180deg, rgba(6, 7, 12, 0.44) 0%, rgba(6, 7, 12, 0.08) 18%, transparent 34%),
+    linear-gradient(90deg, rgba(6, 7, 12, 0.94) 0%, rgba(6, 7, 12, 0.76) 32%, rgba(6, 7, 12, 0.24) 56%, transparent 78%),
+    linear-gradient(0deg, var(--surface-0) 0%, rgba(6, 7, 12, 0.86) 20%, rgba(6, 7, 12, 0.32) 45%, transparent 72%);
+}
+
+.hero-actions {
+  gap: 12px;
+}
+
+.hero-actions .glass-button,
+.hero-actions .hero-details {
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.hero-actions .glass-button.primary {
+  background: linear-gradient(180deg, #ffffff 0%, #ececf2 100%);
+  color: #06070c;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 #ffffff;
+  padding: 0 26px;
+}
+
+.hero-actions .glass-button:not(.primary),
+.hero-actions .hero-details {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.26);
+  padding: 0 22px;
+  text-decoration: none;
+  transition: background-color 0.18s var(--ease-apple), border-color 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
+}
+
+.hero-actions .glass-button:not(.primary):hover,
+.hero-actions .hero-details:hover {
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 767px) {
+  .hero-actions .hero-details {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-self: stretch;
+  }
+}
+
+/* 5. Compact Editorial Footer + Tight Pre-Footer Rhythm */
+.home-shelves {
+  padding-bottom: 32px;
+}
+
+.site-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin-top: 20px;
+  background: var(--surface-0);
+}
+
+.site-footer-inner {
+  padding-top: 36px;
+  padding-bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.site-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+}
+
+.site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.site-footer-tagline {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.site-footer-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.site-footer-nav a,
+.site-footer-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  padding: 4px 2px;
+  cursor: pointer;
+  transition: color 0.18s var(--ease-apple);
+}
+
+.site-footer-nav a:hover,
+.site-footer-settings:hover {
+  color: #ffffff;
+}
+
+.site-footer-settings {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.site-footer-settings:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.site-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  color: var(--text-hint);
+}
+
+.site-footer-bottom p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.site-footer-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.site-footer-credit a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.site-footer-credit a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .site-footer-inner {
+    padding-top: 28px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    gap: 20px;
+  }
+
+  .site-footer-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-footer-nav {
+    gap: 4px 16px;
+  }
+
+  .site-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

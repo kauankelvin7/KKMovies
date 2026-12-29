@@ -251,7 +251,7 @@ const CatalogPage: React.FC = () => {
       {/* Page header */}
       <header className="page-heading">
         <div>
-          <p className="eyebrow">O CATÁLOGO COMPLETO</p>
+          <p className="eyebrow">O catálogo completo</p>
           <h1>Explore à sua maneira</h1>
           <p>Filtre por gênero, época e idioma para encontrar o que combina com você.</p>
         </div>

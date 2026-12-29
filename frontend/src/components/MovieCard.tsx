@@ -256,24 +256,24 @@ const MovieCard: React.FC<Props> = ({
                 <Info className="w-3.5 h-3.5 text-white" />
               </Link>
             </div>
-
-            <div className="card-meta justify-center">
-              {movie.vote_average > 0 && (
-                <span className="text-[var(--accent-gold)] flex items-center gap-0.5 font-medium text-[11px]">
-                  ★ {movie.vote_average.toFixed(1)}
-                </span>
-              )}
-              {movie.vote_average > 0 && year && <span className="text-[var(--text-hint)]">·</span>}
-              <span className="text-[var(--text-secondary)] text-[11px] font-medium">{year}</span>
-            </div>
           </div>
         )}
       </div>
 
       <p className="poster-caption">{displayTitle}</p>
       <div className="poster-meta">
-        <span>{isSeries ? 'Série' : 'Filme'}</span>
-        {year && <span>{year}</span>}
+        {isSeries && movie.season !== undefined && movie.episode !== undefined ? (
+          <span>T{movie.season} · E{movie.episode}</span>
+        ) : (
+          <>
+            {year && <span>{year}</span>}
+            {year && movie.vote_average > 0 && <span className="poster-meta-sep" aria-hidden="true">•</span>}
+            {movie.vote_average > 0 && (
+              <span className="poster-meta-rating">★ {movie.vote_average.toFixed(1)}</span>
+            )}
+            {!year && movie.vote_average <= 0 && <span>{isSeries ? 'Série' : 'Filme'}</span>}
+          </>
+        )}
       </div>
     </div>
   );

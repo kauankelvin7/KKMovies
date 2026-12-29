@@ -92,7 +92,7 @@ const FilmesPage: React.FC = () => {
 
       <section className="movies-index section-container" aria-labelledby="movies-index-title">
         <div>
-          <p className="eyebrow"><Sparkles size={13} aria-hidden="true"/> CATÁLOGO DE CINEMA</p>
+          <p className="eyebrow"><Sparkles size={13} aria-hidden="true"/> Catálogo de cinema</p>
           <h2 id="movies-index-title">Filmes para todos os momentos</h2>
           <p>Descubra lançamentos, títulos premiados e os favoritos do público em uma seleção atualizada.</p>
         </div>
@@ -114,7 +114,7 @@ const FilmesPage: React.FC = () => {
       <section id="catalogo" className="movies-catalog section-container" aria-labelledby="catalog-title">
         <header className="movies-catalog-heading">
           <div>
-            <p className="eyebrow"><Clapperboard size={13}/> TODOS OS FILMES</p>
+            <p className="eyebrow"><Clapperboard size={13}/> Todos os filmes</p>
             <h2 id="catalog-title">Populares no catálogo</h2>
           </div>
           {!loading && <span>{movies.length} títulos carregados</span>}

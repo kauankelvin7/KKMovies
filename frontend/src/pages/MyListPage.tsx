@@ -54,7 +54,7 @@ export default function MyListPage() {
     <main className="library-page section-container">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">SUA COLEÇÃO, NO SEU RITMO</p>
+          <p className="eyebrow">Sua coleção, no seu ritmo</p>
           <h1>
             Minha Lista<span className="title-dot">.</span>
           </h1>

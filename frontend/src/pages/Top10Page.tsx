@@ -51,7 +51,7 @@ export default function Top10Page() {
     <main className="ranking-page section-container">
       <div className="ranking-heading">
         <div>
-          <p className="eyebrow">EM ALTA NO CATÁLOGO</p>
+          <p className="eyebrow">Em alta no catálogo</p>
           <h1>
             TOP <span>10</span>
           </h1>
