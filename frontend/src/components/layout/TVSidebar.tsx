@@ -4,6 +4,7 @@ import { remoteKey } from '../../tv/navigation';
 import { Home, Film, Tv, Radio, Search, Compass, Bookmark, Trophy, Settings } from 'lucide-react';
 import { Brand } from './Brand';
 import { useAppStore } from '../../store/useAppStore';
+import { prefetchRoute } from '../../utils/routePrefetch';
 
 const links = [
   { to: '/', label: 'Início', icon: Home },
@@ -84,6 +85,8 @@ export function TVSidebar({
               end={to === '/'}
               tabIndex={open ? 0 : -1}
               onClick={onClose}
+              onMouseEnter={() => prefetchRoute(to)}
+              onFocus={() => prefetchRoute(to)}
               title={label}
             >
               <Icon aria-hidden="true" size={22} />

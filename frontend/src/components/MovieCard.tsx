@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Play, Plus, Check, Info, Film } from 'lucide-react';
 import { getImageUrl, getStreamingUrl, getSeriesStreamingUrl } from '../services/movieService';
 import { getMovieTitle, getYear, isNewRelease } from '../utils/helpers';
+import { prefetchRoute } from '../utils/routePrefetch';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
@@ -45,7 +46,15 @@ const MovieCard: React.FC<Props> = ({
   const primaryPath = landscape ? movie.backdrop_path : movie.poster_path;
   const alternatePath = landscape ? movie.poster_path : movie.backdrop_path;
   const imagePath = useAlternate ? alternatePath : primaryPath || alternatePath;
-  const imgSrc = getImageUrl(imagePath, landscape ? 'w780' : 'w500');
+  const imgSrc = getImageUrl(imagePath, landscape ? 'w780' : 'w342');
+  const imgSrcSet = imagePath
+    ? landscape
+      ? `${getImageUrl(imagePath, 'w300')} 300w, ${getImageUrl(imagePath, 'w780')} 780w`
+      : `${getImageUrl(imagePath, 'w342')} 342w, ${getImageUrl(imagePath, 'w500')} 500w`
+    : undefined;
+  const imgSizes = landscape
+    ? '(max-width: 767px) 80vw, 380px'
+    : '(max-width: 767px) 44vw, (max-width: 1100px) 24vw, 17vw';
 
   useEffect(() => {
     setImgError(false);
@@ -160,6 +169,8 @@ const MovieCard: React.FC<Props> = ({
           to={detailHref}
           className="card-movie-link"
           aria-label={`${rank ? `${rank}. ` : ''}${displayTitle}`}
+          onMouseEnter={() => prefetchRoute(detailHref)}
+          onFocus={() => prefetchRoute(detailHref)}
         >
           {/* Animated shimmer skeleton while image loads */}
           {imgSrc && !imgLoaded && !imgError && (
@@ -170,10 +181,13 @@ const MovieCard: React.FC<Props> = ({
             <img
               ref={imgRef}
               src={imgSrc}
+              srcSet={imgSrcSet}
+              sizes={imgSizes}
               alt={displayTitle}
+              loading="lazy"
               decoding="async"
-              width={landscape ? 780 : 500}
-              height={landscape ? 439 : 750}
+              width={landscape ? 780 : 342}
+              height={landscape ? 439 : 513}
               onLoad={() => setImgLoaded(true)}
               onError={() => {
                 if (!useAlternate && alternatePath && alternatePath !== imagePath) {

@@ -6,7 +6,6 @@
 import api from './api';
 import type { Movie, Genre, Credits, Video, TMDBResponse } from '../types/movie';
 import axios from 'axios';
-import localChannelsSnapshot from '../data/liveChannels.json';
 import { sanitizeLiveEmbedUrl } from '../player/policy';
 
 
@@ -142,7 +141,7 @@ export function clearApiCache() {
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
-export function getImageUrl(path: string | null, size: 'w200' | 'w300' | 'w500' | 'w780' | 'w1280' | 'original' = 'w500'): string {
+export function getImageUrl(path: string | null, size: 'w200' | 'w300' | 'w342' | 'w500' | 'w780' | 'w1280' | 'original' = 'w500'): string {
   if (!path) return '';
   if (path.startsWith('https://image.tmdb.org/t/p/')) return path.replace(/\/t\/p\/[^/]+\//, `/t/p/${size}/`);
   if (/^https?:\/\//.test(path)) return path;
@@ -276,14 +275,22 @@ export async function discoverMovies(params: {
   with_genres?: string;
   sort_by?: string;
   'vote_average.gte'?: number;
+  'vote_count.gte'?: number;
   primary_release_year?: number;
   first_air_date_year?: number;
   with_original_language?: string;
   language?: string;
 }): Promise<TMDBResponse<Movie>> {
-  const key = `discover-${JSON.stringify(params)}`;
+  const normalizedParams = { ...params };
+  if (
+    normalizedParams.sort_by?.startsWith('vote_average') &&
+    normalizedParams['vote_count.gte'] === undefined
+  ) {
+    normalizedParams['vote_count.gte'] = normalizedParams.type === 'tv' ? 150 : 300;
+  }
+  const key = `discover-${JSON.stringify(normalizedParams)}`;
   return fetchCached(key, async () => {
-    const { data } = await api.get('/api/movies/discover', { params });
+    const { data } = await api.get('/api/movies/discover', { params: normalizedParams });
     return data.results ? data : { page: 1, results: data, total_pages: 1, total_results: data.length };
   });
 }
@@ -490,7 +497,8 @@ async function loadAllLiveChannels(forceRefresh = false): Promise<LiveChannel[]>
       /* Proceed to Layer 3 (CORS or network error) */
     }
 
-    // Layer 3: Bundled local snapshot (always available offline/serverless)
+    // Layer 3: Bundled local snapshot (lazy-loaded only when /canais needs it)
+    const { default: localChannelsSnapshot } = await import('../data/liveChannels.json');
     const fallbackItems = normalizeRawChannels(localChannelsSnapshot);
     cachedAllChannels = { items: fallbackItems, expiresAt: Date.now() + 5 * 60_000 };
     return fallbackItems;

@@ -219,6 +219,12 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
           key={`${movie.id}-${activeArtPath}`}
           className={`cinema-hero-art ${artClass}${isPosterArt ? ' is-poster-art' : ''}`}
           src={getImageUrl(activeArtPath, isPosterArt ? 'w780' : 'w1280')}
+          srcSet={
+            isPosterArt
+              ? `${getImageUrl(activeArtPath, 'w342')} 342w, ${getImageUrl(activeArtPath, 'w500')} 500w, ${getImageUrl(activeArtPath, 'w780')} 780w`
+              : `${getImageUrl(activeArtPath, 'w780')} 780w, ${getImageUrl(activeArtPath, 'w1280')} 1280w`
+          }
+          sizes="100vw"
           alt=""
           aria-hidden={artFailed || undefined}
           decoding="async"

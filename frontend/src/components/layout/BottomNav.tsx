@@ -2,6 +2,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, Search, Heart, Clock, Radio } from 'lucide-react';
+import { prefetchRoute } from '../../utils/routePrefetch';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Início', icon: Home },
@@ -26,6 +27,8 @@ export const BottomNav: React.FC = () => {
               className={`ios-tab-bar-item ${isActive ? 'active' : ''}`}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
+              onMouseEnter={() => prefetchRoute(to)}
+              onFocus={() => prefetchRoute(to)}
             >
               <span className="ios-tab-bar-icon-wrap">
                 {isActive && <span className="ios-tab-bar-indicator" style={{ top: -6 }} />}

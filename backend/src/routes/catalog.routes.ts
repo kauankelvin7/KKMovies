@@ -44,7 +44,9 @@ export function contentRouter(type: 'movie' | 'tv' | 'streaming') {
       }
 
       const data = type === 'streaming' ? await streamingRoute(parts, query) : await catalogRoute(type, parts, query);
-      res.setHeader('Cache-Control', 'public, max-age=60');
+      const isStaticMetadata = type !== 'streaming' && (parts[0] === 'genres' || (/^\d+$/.test(parts[0] || '') && parts[1] !== 'similar' && parts[1] !== 'recommendations'));
+      const maxAge = type === 'streaming' ? 120 : isStaticMetadata ? 1800 : 600;
+      res.setHeader('Cache-Control', `public, max-age=${maxAge}`);
       res.json(data);
     } catch (error) {
       res.setHeader('Cache-Control', 'no-store');

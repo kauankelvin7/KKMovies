@@ -14,7 +14,10 @@ export function CatalogSpotlight({ movie, label = 'Escolha da curadoria' }: { mo
       <Link to={`/${movie.media_type === 'tv' ? 'series' : 'filme'}/${movie.id}`} className="spotlight-card">
         <img
           src={getImageUrl(movie.backdrop_path, 'w1280')}
+          srcSet={`${getImageUrl(movie.backdrop_path, 'w780')} 780w, ${getImageUrl(movie.backdrop_path, 'w1280')} 1280w`}
+          sizes="(max-width: 767px) 100vw, 90vw"
           alt=""
+          loading="lazy"
           decoding="async"
           onError={(event) => {
             event.currentTarget.style.visibility = 'hidden';

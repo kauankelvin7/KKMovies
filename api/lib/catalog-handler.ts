@@ -43,7 +43,14 @@ export function contentHandler(type: 'movie' | 'tv' | 'streaming') {
       }
 
       const data = type === 'streaming' ? await streamingRoute(parts, query) : await catalogRoute(type, parts, query);
-      res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
+      const isStaticMetadata = type !== 'streaming' && (parts[0] === 'genres' || (/^\d+$/.test(parts[0] || '') && parts[1] !== 'similar' && parts[1] !== 'recommendations'));
+      const cacheHeader =
+        type === 'streaming'
+          ? 'public, s-maxage=120, stale-while-revalidate=300'
+          : isStaticMetadata
+            ? 'public, s-maxage=1800, stale-while-revalidate=3600'
+            : 'public, s-maxage=600, stale-while-revalidate=1800';
+      res.setHeader('Cache-Control', cacheHeader);
       return res.status(200).json(data);
     } catch (error) {
       res.setHeader('Cache-Control', 'no-store');

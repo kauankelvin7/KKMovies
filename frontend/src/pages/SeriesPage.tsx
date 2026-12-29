@@ -28,7 +28,7 @@ const SeriesPage: React.FC = () => {
         const [trendingRes, popularRes, ratedRes] = await Promise.allSettled([
           movieService.getTrendingSeries(),
           movieService.getPopularSeries(),
-          movieService.discoverMovies({ type: 'tv', sort_by: 'vote_average.desc', 'vote_average.gte': 7 }),
+          movieService.discoverMovies({ type: 'tv', sort_by: 'vote_average.desc', 'vote_average.gte': 7, 'vote_count.gte': 150 }),
         ]);
         if (cancelled) return;
         if (trendingRes.status === 'rejected' && popularRes.status === 'rejected' && ratedRes.status === 'rejected') throw trendingRes.reason;

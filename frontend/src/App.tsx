@@ -14,21 +14,21 @@ import { ApiStatusBar } from './components/ApiStatusBar';
 import { InstallBanner } from './components/ui/InstallBanner';
 import { SkeletonCard } from './components/ui/Skeleton';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import * as movieService from './services/movieService';
 import { useAppStore } from './store/useAppStore';
 import { parseWatchTarget, watchDocumentPath } from './player/policy';
+import { routeLoaders } from './utils/routePrefetch';
 
 /* Lazy-loaded pages */
-const MovieDetailsPage = lazy(() => import('./pages/MovieDetailsPage'));
-const HomePage = lazy(() => import('./pages/HomePage'));
-const SearchPage = lazy(() => import('./pages/SearchPage'));
-const CatalogPage = lazy(() => import('./pages/CatalogPage'));
-const FilmesPage = lazy(() => import('./pages/FilmesPage'));
-const SeriesPage = lazy(() => import('./pages/SeriesPage'));
-const SeriesDetailPage = lazy(() => import('./pages/SeriesDetailPage')); // <-- IMPORTADO AQUI
-const MyListPage = lazy(() => import('./pages/MyListPage'));
-const Top10Page = lazy(() => import('./pages/Top10Page'));
-const LiveTVPage = lazy(() => import('./pages/LiveTVPage'));
+const MovieDetailsPage = lazy(routeLoaders.movieDetail);
+const HomePage = lazy(routeLoaders.home);
+const SearchPage = lazy(routeLoaders.buscar);
+const CatalogPage = lazy(routeLoaders.explorar);
+const FilmesPage = lazy(routeLoaders.filmes);
+const SeriesPage = lazy(routeLoaders.series);
+const SeriesDetailPage = lazy(routeLoaders.seriesDetail);
+const MyListPage = lazy(routeLoaders.minhaLista);
+const Top10Page = lazy(routeLoaders.top10);
+const LiveTVPage = lazy(routeLoaders.canais);
 
 /* Loading fallback — minimal spinner */
 function PageLoader() {
@@ -46,15 +46,9 @@ function AnimatedPage({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
-  const setGenres = useAppStore((s) => s.setGenres);
-
-  useEffect(() => {
-    movieService.getGenres().then(setGenres).catch(() => { });
-  }, [setGenres]);
-
   return (
     <ErrorBoundary>
-      <Router>
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AppShell />
       </Router>
     </ErrorBoundary>

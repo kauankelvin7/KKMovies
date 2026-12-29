@@ -34,6 +34,7 @@ type DiscoverParams = {
   primary_release_year?: number;
   first_air_date_year?: number;
   'vote_average.gte'?: number;
+  'vote_count.gte'?: number;
   with_original_language?: string;
 };
 
@@ -150,6 +151,9 @@ const CatalogPage: React.FC = () => {
             Number(selectedYear);
         }
         if (minRating) params['vote_average.gte'] = Number(minRating);
+        if (sortBy.startsWith('vote_average')) {
+          params['vote_count.gte'] = contentType === 'tv' ? 150 : 300;
+        }
         if (language) params.with_original_language = language;
 
         const res = await movieService.discoverMovies(params);

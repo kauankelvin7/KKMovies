@@ -15,6 +15,7 @@ import { usePlayerStore } from '../store/usePlayerStore';
 import { useDebounce } from '../hooks/useDebounce';
 
 type LiveTab = 'channels' | 'events';
+const CHANNELS_BATCH_SIZE = 36;
 
 function getChannelMonogram(name: string): string {
   const cleaned = name.replace(/[|•·–—-]+/g, ' ').trim();
@@ -79,8 +80,10 @@ export default function LiveTVPage() {
   const [channelCategories, setChannelCategories] = useState<LiveCategory[]>([]);
   const [selectedGenre, setSelectedGenre] = useState('');
   const [channels, setChannels] = useState<LiveChannel[]>([]);
+  const [visibleCount, setVisibleCount] = useState(CHANNELS_BATCH_SIZE);
   const [loadingChannels, setLoadingChannels] = useState(true);
   const [channelsUnavailable, setChannelsUnavailable] = useState(false);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
 
   // Events state
   const [eventCategories, setEventCategories] = useState<LiveCategory[]>([]);
@@ -138,6 +141,7 @@ export default function LiveTVPage() {
       .then((res) => {
         if (cancelled) return;
         setChannels(res.items);
+        setVisibleCount(CHANNELS_BATCH_SIZE);
         setChannelsUnavailable(Boolean(res.unavailable));
       })
       .catch(() => {
@@ -173,6 +177,25 @@ export default function LiveTVPage() {
   }, [tab, debouncedQuery, selectedSport, liveOnly, reloadTick]);
 
   const liveEventsCount = useMemo(() => events.filter((e) => e.status === 'live').length, [events]);
+  const visibleChannels = useMemo(() => channels.slice(0, visibleCount), [channels, visibleCount]);
+  const remainingChannels = Math.max(0, channels.length - visibleChannels.length);
+
+  // Progressively load next batch of channels on scroll to keep initial DOM lightweight
+  useEffect(() => {
+    if (tab !== 'channels' || remainingChannels === 0) return;
+    const el = loadMoreRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(channels.length, prev + CHANNELS_BATCH_SIZE));
+        }
+      },
+      { rootMargin: '320px 0px', threshold: 0.01 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [tab, remainingChannels, channels.length]);
 
   const playChannel = (channel: LiveChannel) => {
     openPlayer({
@@ -341,26 +364,40 @@ export default function LiveTVPage() {
               ) : null}
             </div>
           ) : (
-            <div className="live-grid" data-tv-row="live-channels-grid">
-              {channels.map((channel) => (
-                <button
-                  key={channel.id}
-                  type="button"
-                  className="live-channel-card"
-                  onClick={() => playChannel(channel)}
-                  aria-label={`Assistir ${channel.name}`}
-                >
-                  <ChannelLogo logo={channel.logo} name={channel.name} />
-                  <div className="live-channel-meta">
-                    <span className="live-channel-name">{channel.name}</span>
-                    <span className="live-channel-cat">{channel.category}</span>
-                  </div>
-                  <span className="live-play-pill" aria-hidden="true">
-                    <Play size={14} fill="currentColor" /> Assistir
-                  </span>
-                </button>
-              ))}
-            </div>
+            <>
+              <div className="live-grid" data-tv-row="live-channels-grid">
+                {visibleChannels.map((channel) => (
+                  <button
+                    key={channel.id}
+                    type="button"
+                    className="live-channel-card"
+                    onClick={() => playChannel(channel)}
+                    aria-label={`Assistir ${channel.name}`}
+                  >
+                    <ChannelLogo logo={channel.logo} name={channel.name} />
+                    <div className="live-channel-meta">
+                      <span className="live-channel-name">{channel.name}</span>
+                      <span className="live-channel-cat">{channel.category}</span>
+                    </div>
+                    <span className="live-play-pill" aria-hidden="true">
+                      <Play size={14} fill="currentColor" /> Assistir
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {remainingChannels > 0 && (
+                <div className="load-more-row">
+                  <button
+                    type="button"
+                    className="glass-button"
+                    onClick={() => setVisibleCount((prev) => Math.min(channels.length, prev + CHANNELS_BATCH_SIZE))}
+                  >
+                    Carregar mais canais ({remainingChannels} restantes)
+                  </button>
+                </div>
+              )}
+              <div ref={loadMoreRef} className="catalog-sentinel" aria-hidden="true" />
+            </>
           )}
         </section>
       )}

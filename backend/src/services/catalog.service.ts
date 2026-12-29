@@ -226,12 +226,15 @@ export async function catalogRoute(type: MediaType, parts: string[], query: Para
   if (first === 'genre' || first === 'discover') {
     const media = query.type === 'tv' ? 'tv' : type;
     const params: Params = { page };
-    for (const key of ['sort_by', 'with_genres', 'primary_release_year', 'first_air_date_year', 'vote_average.gte', 'with_original_language']) {
+    for (const key of ['sort_by', 'with_genres', 'primary_release_year', 'first_air_date_year', 'vote_average.gte', 'vote_count.gte', 'with_original_language']) {
       if (query[key] !== undefined) params[key] = query[key];
     }
     if (query.genreId) params.with_genres = query.genreId;
     if (query.sortBy) params.sort_by = query.sortBy;
     if (media === 'tv' && typeof params.sort_by === 'string') params.sort_by = params.sort_by.replace('primary_release_date', 'first_air_date').replace('release_date', 'first_air_date').replace('original_title', 'original_name');
+    if (typeof params.sort_by === 'string' && params.sort_by.startsWith('vote_average') && params['vote_count.gte'] === undefined) {
+      params['vote_count.gte'] = media === 'tv' ? 150 : 300;
+    }
     return catalogList(media, `/discover/${media}`, params);
   }
   const routes: Record<string, string> = { trending: `/trending/${type}/week`, popular: `/${type}/popular`, 'top-rated': `/${type}/top_rated`, latest: `/${type}/${type === 'movie' ? 'now_playing' : 'on_the_air'}`, 'now-playing': `/${type}/${type === 'movie' ? 'now_playing' : 'on_the_air'}`, upcoming: `/${type}/${type === 'movie' ? 'upcoming' : 'on_the_air'}` };

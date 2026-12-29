@@ -141,3 +141,25 @@ test('live channels and events validate provider origin and normalize payloads',
     axios.get = original;
   }
 });
+
+test('discover sorted by vote_average enforces minimum vote_count.gte', async () => {
+  const original = axios.get;
+  process.env.TMDB_API_KEY = 'test-only';
+  const captured = [];
+  axios.get = async (url, options) => {
+    if (url.endsWith('/lista')) throw { isAxiosError: true, response: { status: 503 } };
+    captured.push({ url, params: options.params });
+    return { data: { page: 1, total_pages: 1, results: [] } };
+  };
+  try {
+    await catalog.catalogRoute('movie', ['discover'], { sort_by: 'vote_average.desc' });
+    await catalog.catalogRoute('tv', ['discover'], { sort_by: 'vote_average.desc' });
+    const movieReq = captured.find((c) => c.url.endsWith('/discover/movie'));
+    const tvReq = captured.find((c) => c.url.endsWith('/discover/tv'));
+    assert.equal(movieReq.params['vote_count.gte'], 300);
+    assert.equal(tvReq.params['vote_count.gte'], 150);
+  } finally {
+    axios.get = original;
+    delete process.env.TMDB_API_KEY;
+  }
+});
