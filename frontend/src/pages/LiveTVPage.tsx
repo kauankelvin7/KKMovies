@@ -13,6 +13,7 @@ import {
 } from '../services/movieService';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useDebounce } from '../hooks/useDebounce';
+import { prefetchHls } from '../utils/routePrefetch';
 
 type LiveTab = 'channels' | 'events';
 const CHANNELS_BATCH_SIZE = 36;
@@ -84,6 +85,8 @@ export default function LiveTVPage() {
   const [loadingChannels, setLoadingChannels] = useState(true);
   const [channelsUnavailable, setChannelsUnavailable] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const focusNextIndexRef = useRef<number | null>(null);
 
   // Events state
   const [eventCategories, setEventCategories] = useState<LiveCategory[]>([]);
@@ -180,9 +183,27 @@ export default function LiveTVPage() {
   const visibleChannels = useMemo(() => channels.slice(0, visibleCount), [channels, visibleCount]);
   const remainingChannels = Math.max(0, channels.length - visibleChannels.length);
 
-  // Progressively load next batch of channels on scroll to keep initial DOM lightweight
+  // Move focus directly to the first newly revealed channel after activating "Carregar mais canais"
   useEffect(() => {
-    if (tab !== 'channels' || remainingChannels === 0) return;
+    const targetIdx = focusNextIndexRef.current;
+    if (targetIdx === null) return;
+    const cards = gridRef.current?.querySelectorAll<HTMLButtonElement>('.live-channel-card');
+    const nextCard = cards?.[targetIdx];
+    if (nextCard) {
+      focusNextIndexRef.current = null;
+      nextCard.focus({ preventScroll: true });
+      nextCard.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' });
+    }
+  }, [visibleChannels.length]);
+
+  const handleLoadMoreChannels = () => {
+    focusNextIndexRef.current = visibleChannels.length;
+    setVisibleCount((prev) => Math.min(channels.length, prev + CHANNELS_BATCH_SIZE));
+  };
+
+  // Progressively load next batch of channels on scroll (desktop/mobile; TV uses explicit button for predictable D-Pad focus)
+  useEffect(() => {
+    if (isTV || tab !== 'channels' || remainingChannels === 0) return;
     const el = loadMoreRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
@@ -195,7 +216,7 @@ export default function LiveTVPage() {
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [tab, remainingChannels, channels.length]);
+  }, [isTV, tab, remainingChannels, channels.length]);
 
   const playChannel = (channel: LiveChannel) => {
     openPlayer({
@@ -365,13 +386,15 @@ export default function LiveTVPage() {
             </div>
           ) : (
             <>
-              <div className="live-grid" data-tv-row="live-channels-grid">
+              <div ref={gridRef} className="live-grid" data-tv-row="live-channels-grid">
                 {visibleChannels.map((channel) => (
                   <button
                     key={channel.id}
                     type="button"
                     className="live-channel-card"
                     onClick={() => playChannel(channel)}
+                    onMouseEnter={prefetchHls}
+                    onFocus={prefetchHls}
                     aria-label={`Assistir ${channel.name}`}
                   >
                     <ChannelLogo logo={channel.logo} name={channel.name} />
@@ -390,7 +413,7 @@ export default function LiveTVPage() {
                   <button
                     type="button"
                     className="glass-button"
-                    onClick={() => setVisibleCount((prev) => Math.min(channels.length, prev + CHANNELS_BATCH_SIZE))}
+                    onClick={handleLoadMoreChannels}
                   >
                     Carregar mais canais ({remainingChannels} restantes)
                   </button>
@@ -532,6 +555,8 @@ export default function LiveTVPage() {
                         type="button"
                         className={`glass-button${isLiveNow ? ' primary' : ''} w-full justify-center`}
                         onClick={() => playEvent(event)}
+                        onMouseEnter={prefetchHls}
+                        onFocus={prefetchHls}
                       >
                         <Play size={16} fill="currentColor" aria-hidden="true" />
                         Assistir

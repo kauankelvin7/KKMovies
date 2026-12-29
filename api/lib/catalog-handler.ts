@@ -19,12 +19,12 @@ export function contentHandler(type: 'movie' | 'tv' | 'streaming') {
           if (!query.url) throw new CatalogError('Endereço de transmissão inválido.', 400);
           if (parts[0] === 'resolve') {
             const resolved = await resolveLiveStream(query.type as 'channel' | 'event', query.url);
-            res.setHeader('Cache-Control', 'private, s-maxage=120');
+            res.setHeader('Cache-Control', 'private, no-store');
             return res.status(200).json(resolved);
           }
           const { html, status } = await fetchSanitizedLiveEmbed(query.url);
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
-          res.setHeader('Cache-Control', 'no-store');
+          res.setHeader('Cache-Control', 'private, no-store');
           res.setHeader('X-Content-Type-Options', 'nosniff');
           return res.status(status).send(html);
         }
@@ -32,25 +32,30 @@ export function contentHandler(type: 'movie' | 'tv' | 'streaming') {
         if (!mediaType || !query.id) throw new CatalogError('Parâmetros de reprodução inválidos.', 400);
         if (parts[0] === 'resolve') {
           const resolved = await resolveStream(mediaType, query.id, query.season, query.episode);
-          res.setHeader('Cache-Control', 'private, s-maxage=180');
+          res.setHeader('Cache-Control', 'private, no-store');
           return res.status(200).json(resolved);
         }
         const { html, status } = await fetchSanitizedEmbed(mediaType, query.id, query.season, query.episode);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Cache-Control', 'private, no-store');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         return res.status(status).send(html);
       }
 
       const data = type === 'streaming' ? await streamingRoute(parts, query) : await catalogRoute(type, parts, query);
-      const isStaticMetadata = type !== 'streaming' && (parts[0] === 'genres' || (/^\d+$/.test(parts[0] || '') && parts[1] !== 'similar' && parts[1] !== 'recommendations'));
-      const cacheHeader =
-        type === 'streaming'
-          ? 'public, s-maxage=120, stale-while-revalidate=300'
-          : isStaticMetadata
+      if (type === 'streaming') {
+        res.setHeader('Cache-Control', 'private, no-store');
+      } else {
+        const isStaticMetadata =
+          parts[0] === 'genres' ||
+          (/^\d+$/.test(parts[0] || '') && parts[1] !== 'similar' && parts[1] !== 'recommendations');
+        res.setHeader(
+          'Cache-Control',
+          isStaticMetadata
             ? 'public, s-maxage=1800, stale-while-revalidate=3600'
-            : 'public, s-maxage=600, stale-while-revalidate=1800';
-      res.setHeader('Cache-Control', cacheHeader);
+            : 'public, s-maxage=600, stale-while-revalidate=1800',
+        );
+      }
       return res.status(200).json(data);
     } catch (error) {
       res.setHeader('Cache-Control', 'no-store');

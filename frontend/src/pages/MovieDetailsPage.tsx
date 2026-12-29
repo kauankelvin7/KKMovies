@@ -7,6 +7,7 @@ import {
 import * as movieService from '../services/movieService';
 import { getImageUrl, getStreamingUrl } from '../services/movieService';
 import { formatRuntime, getYear, formatNumber, getBrazilCertification, getMovieTitle } from '../utils/helpers';
+import { prefetchHls } from '../utils/routePrefetch';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
@@ -83,7 +84,16 @@ const MovieDetailsPage: React.FC = () => {
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    return () => { cancelled = true; document.title = 'KKMovies — Seu cinema, do seu jeito'; };
+    const idleId = typeof requestIdleCallback === 'function'
+      ? requestIdleCallback(() => prefetchHls(), { timeout: 1500 })
+      : window.setTimeout(() => prefetchHls(), 600);
+
+    return () => {
+      cancelled = true;
+      if (typeof cancelIdleCallback === 'function') cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+      document.title = 'KKMovies — Seu cinema, do seu jeito';
+    };
   }, [id, retry]);
 
   const handlePlay = () => {
@@ -232,7 +242,7 @@ const MovieDetailsPage: React.FC = () => {
 
             {/* Action buttons (Unified across Movies & Series) */}
             <div className="flex flex-wrap items-center gap-3 mb-8" data-tv-row="detail-actions">
-              <button onClick={handlePlay} className="glass-button primary text-[15px] px-6 py-2.5" aria-label="Assistir">
+              <button onClick={handlePlay} onMouseEnter={prefetchHls} onFocus={prefetchHls} className="glass-button primary text-[15px] px-6 py-2.5" aria-label="Assistir">
                 <Play className="w-4 h-4 mr-2" fill="currentColor" />
                 {watchProgressPercent > 5 ? 'Continuar' : 'Assistir'}
               </button>

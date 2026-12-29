@@ -6,6 +6,7 @@ import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { getMovieTitle } from '../utils/helpers';
+import { prefetchHls } from '../utils/routePrefetch';
 import type { Movie } from '../types/movie';
 
 const SLIDE_DURATION_MS = 8000;
@@ -268,7 +269,13 @@ export function HeroBanner({ movies, loading }: { movies: Movie[]; loading?: boo
             </div>
             <p className="hero-synopsis">{movie.overview}</p>
             <div className="hero-actions" data-tv-row="hero-actions">
-              <button type="button" className="glass-button primary" onClick={handlePlay}>
+              <button
+                type="button"
+                className="glass-button primary"
+                onClick={handlePlay}
+                onMouseEnter={prefetchHls}
+                onFocus={prefetchHls}
+              >
                 <Play size={19} fill="currentColor" />
                 {isTV && lastEp
                   ? `Continuar T${lastEp.season} · E${lastEp.episode}`

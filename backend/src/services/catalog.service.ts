@@ -232,10 +232,28 @@ export async function catalogRoute(type: MediaType, parts: string[], query: Para
     if (query.genreId) params.with_genres = query.genreId;
     if (query.sortBy) params.sort_by = query.sortBy;
     if (media === 'tv' && typeof params.sort_by === 'string') params.sort_by = params.sort_by.replace('primary_release_date', 'first_air_date').replace('release_date', 'first_air_date').replace('original_title', 'original_name');
+    let injectedMinVotes = false;
     if (typeof params.sort_by === 'string' && params.sort_by.startsWith('vote_average') && params['vote_count.gte'] === undefined) {
-      params['vote_count.gte'] = media === 'tv' ? 150 : 300;
+      const narrowingCount = [
+        params.with_genres,
+        params.primary_release_year,
+        params.first_air_date_year,
+        params.with_original_language,
+      ].filter((v) => v !== undefined && String(v).trim() !== '').length;
+      const safeFloor =
+        narrowingCount >= 2
+          ? (media === 'tv' ? 10 : 20)
+          : narrowingCount === 1
+            ? (media === 'tv' ? 30 : 50)
+            : (media === 'tv' ? 100 : 200);
+      params['vote_count.gte'] = safeFloor;
+      injectedMinVotes = true;
     }
-    return catalogList(media, `/discover/${media}`, params);
+    const result = await catalogList(media, `/discover/${media}`, params);
+    if (injectedMinVotes && page === 1 && Array.isArray(result.results) && result.results.length === 0 && Number(params['vote_count.gte']) > 5) {
+      return catalogList(media, `/discover/${media}`, { ...params, 'vote_count.gte': 5 });
+    }
+    return result;
   }
   const routes: Record<string, string> = { trending: `/trending/${type}/week`, popular: `/${type}/popular`, 'top-rated': `/${type}/top_rated`, latest: `/${type}/${type === 'movie' ? 'now_playing' : 'on_the_air'}`, 'now-playing': `/${type}/${type === 'movie' ? 'now_playing' : 'on_the_air'}`, upcoming: `/${type}/${type === 'movie' ? 'upcoming' : 'on_the_air'}` };
   if (!routes[first]) throw new CatalogError('Rota não encontrada.', 404);

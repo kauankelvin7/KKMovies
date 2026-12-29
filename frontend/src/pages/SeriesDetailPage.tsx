@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Play, Star, Calendar, Clock, ChevronLeft, ChevronDown, Plus, Check, Tv, Film } from 'lucide-react';
 import { getSeriesDetails, getSeriesSeasonDetails, getSeriesVideos, getBackdropUrl, getSeriesStreamingUrl } from '../services/movieService';
 import { getBrazilCertification, getMovieTitle } from '../utils/helpers';
+import { prefetchHls } from '../utils/routePrefetch';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
 import { useLibraryStore } from '../store/useLibraryStore';
@@ -72,7 +73,16 @@ const SeriesDetailPage: React.FC = () => {
       .then((vids) => { if (!cancelled) setVideos(vids); })
       .catch(() => { if (!cancelled) setVideos([]); });
 
-    return () => { cancelled = true; document.title = 'KKMovies — Seu cinema, do seu jeito'; };
+    const idleId = typeof requestIdleCallback === 'function'
+      ? requestIdleCallback(() => prefetchHls(), { timeout: 1500 })
+      : window.setTimeout(() => prefetchHls(), 600);
+
+    return () => {
+      cancelled = true;
+      if (typeof cancelIdleCallback === 'function') cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+      document.title = 'KKMovies — Seu cinema, do seu jeito';
+    };
   }, [id, retry, getLastEpisode]);
 
   /* Ignore stale responses when switching seasons or series. */
@@ -224,6 +234,8 @@ const SeriesDetailPage: React.FC = () => {
               {lastEp ? (
                 <button
                   onClick={() => handlePlayEpisode(lastEp.season, lastEp.episode)}
+                  onMouseEnter={prefetchHls}
+                  onFocus={prefetchHls}
                   className="glass-button primary text-[15px] px-6 py-2.5"
                 >
                   <Play className="w-4 h-4 mr-2" fill="currentColor" />
@@ -232,6 +244,8 @@ const SeriesDetailPage: React.FC = () => {
               ) : (
                 <button
                   onClick={() => handlePlayEpisode(seasons[0]?.season_number ?? 1, 1)}
+                  onMouseEnter={prefetchHls}
+                  onFocus={prefetchHls}
                   className="glass-button primary text-[15px] px-6 py-2.5"
                 >
                   <Play className="w-4 h-4 mr-2" fill="currentColor" />

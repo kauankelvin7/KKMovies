@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Play, Plus, Check, Info, Film } from 'lucide-react';
 import { getImageUrl, getStreamingUrl, getSeriesStreamingUrl } from '../services/movieService';
 import { getMovieTitle, getYear, isNewRelease } from '../utils/helpers';
-import { prefetchRoute } from '../utils/routePrefetch';
+import { prefetchRoute, prefetchHls } from '../utils/routePrefetch';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useAppStore } from '../store/useAppStore';
@@ -227,6 +227,8 @@ const MovieCard: React.FC<Props> = ({
               type="button"
               className="card-play-btn glass-card hover:scale-105 active:scale-95 transition-transform"
               onClick={handlePlay}
+              onMouseEnter={prefetchHls}
+              onFocus={prefetchHls}
               aria-label={`Assistir ${displayTitle}`}
             >
               <Play className="w-5 h-5 text-white ml-0.5" fill="currentColor" />

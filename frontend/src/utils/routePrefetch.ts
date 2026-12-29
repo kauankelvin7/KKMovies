@@ -41,3 +41,14 @@ export function prefetchRoute(path: string): void {
     prefetched.delete(key);
   });
 }
+
+let hlsPrefetched = false;
+
+/** Silently prefetches the lazy hls.js chunk ahead of first play without precaching it in the SW. */
+export function prefetchHls(): void {
+  if (hlsPrefetched) return;
+  hlsPrefetched = true;
+  void import('hls.js').catch(() => {
+    hlsPrefetched = false;
+  });
+}

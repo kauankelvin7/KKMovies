@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, RotateCw, Film, Tv, Bookmark } from 'lucide-react';
 import { HeroBanner } from '../components/HeroBanner';
@@ -11,55 +11,90 @@ import { useLibraryStore } from '../store/useLibraryStore';
 import { prefetchRoute } from '../utils/routePrefetch';
 import type { Movie } from '../types/movie';
 
+const MIN_SHELF_CARDS = 8;
+
 function LazyShelf({
   section,
+  activated,
   onVisible,
+  onFocusCapture,
   children,
 }: {
   section: HomeSection;
+  activated: boolean;
   onVisible: (section: HomeSection) => void;
-  children: (activated: boolean) => ReactNode;
+  onFocusCapture?: () => void;
+  children: (isActivated: boolean) => ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [activated, setActivated] = useState(false);
 
   useEffect(() => {
     if (activated) return;
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setActivated(true);
       onVisible(section);
       return;
     }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setActivated(true);
           onVisible(section);
           observer.disconnect();
         }
       },
-      { rootMargin: '320px 0px', threshold: 0.01 },
+      { rootMargin: '420px 0px', threshold: 0.01 },
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, [activated, onVisible, section]);
 
   return (
-    <div ref={ref} style={activated ? undefined : { minHeight: 280 }}>
+    <div ref={ref} onFocusCapture={onFocusCapture} style={activated ? undefined : { minHeight: 280 }}>
       {children(activated)}
     </div>
   );
 }
 
-function deduplicateWithSeen(items: Movie[], seen: Set<string>, defaultType: 'movie' | 'tv'): Movie[] {
+function itemKey(item: Movie, defaultType: 'movie' | 'tv'): string {
+  const media = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : defaultType;
+  return `${media}-${item.id}`;
+}
+
+/**
+ * Deduplicates titles across shelves while guaranteeing a minimum number of cards
+ * per shelf (up to `items.length`) so no shelf looks sparse or empty.
+ */
+function deduplicateWithFloor(
+  items: Movie[],
+  seen: Set<string>,
+  defaultType: 'movie' | 'tv',
+  minCards = MIN_SHELF_CARDS,
+): Movie[] {
   const out: Movie[] = [];
+  const inRow = new Set<string>();
+  const deferred: Movie[] = [];
+
   for (const item of items) {
-    const key = `${item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : defaultType}-${item.id}`;
-    if (seen.has(key)) continue;
+    const key = itemKey(item, defaultType);
+    if (inRow.has(key)) continue;
+    if (seen.has(key)) {
+      deferred.push(item);
+      continue;
+    }
     seen.add(key);
+    inRow.add(key);
     out.push(item);
   }
+
+  const floor = Math.min(minCards, items.length);
+  for (const item of deferred) {
+    if (out.length >= floor) break;
+    const key = itemKey(item, defaultType);
+    if (inRow.has(key)) continue;
+    inRow.add(key);
+    out.push(item);
+  }
+
   return out;
 }
 
@@ -70,6 +105,34 @@ export default function HomePage() {
 
   const data = useHomeMovies();
   const history = useLibraryStore((s) => s.history);
+  const [activatedSections, setActivatedSections] = useState<Partial<Record<HomeSection, boolean>>>({});
+
+  const activateSections = useCallback(
+    (...sections: HomeSection[]) => {
+      setActivatedSections((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const section of sections) {
+          if (!next[section]) {
+            next[section] = true;
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+      for (const section of sections) {
+        data.loadSection(section);
+      }
+    },
+    [data],
+  );
+
+  const handleShelfVisible = useCallback(
+    (section: HomeSection) => {
+      activateSections(section);
+    },
+    [activateSections],
+  );
 
   const recent = useMemo<Movie[]>(
     () =>
@@ -100,26 +163,26 @@ export default function HomePage() {
 
   const shelves = useMemo(() => {
     const seenMovies = new Set<string>();
-    const trendingTop10 = deduplicateWithSeen(data.trending.slice(0, 10), seenMovies, 'movie');
-    const popular = deduplicateWithSeen(data.popular, seenMovies, 'movie');
-    const nowPlaying = deduplicateWithSeen(data.nowPlaying, seenMovies, 'movie');
-    const topRated = deduplicateWithSeen(data.topRated, seenMovies, 'movie');
-    const actionMovies = deduplicateWithSeen(data.actionMovies, seenMovies, 'movie');
-    const comedyMovies = deduplicateWithSeen(data.comedyMovies, seenMovies, 'movie');
+    const trendingTop10 = deduplicateWithFloor(data.trending.slice(0, 10), seenMovies, 'movie', 10);
+    const popular = deduplicateWithFloor(data.popular, seenMovies, 'movie');
+    const nowPlaying = deduplicateWithFloor(data.nowPlaying, seenMovies, 'movie');
+    const topRated = deduplicateWithFloor(data.topRated, seenMovies, 'movie');
+    const actionMovies = deduplicateWithFloor(data.actionMovies, seenMovies, 'movie');
+    const comedyMovies = deduplicateWithFloor(data.comedyMovies, seenMovies, 'movie');
 
     const seenSeries = new Set<string>();
-    const trendingSeriesTop10 = deduplicateWithSeen(data.trendingSeries.slice(0, 10), seenSeries, 'tv');
-    const series = deduplicateWithSeen(data.series, seenSeries, 'tv');
+    const trendingSeriesTop10 = deduplicateWithFloor(data.trendingSeries.slice(0, 10), seenSeries, 'tv', 10);
+    const series = deduplicateWithFloor(data.series, seenSeries, 'tv');
 
     return {
       trendingTop10,
-      popular: popular.length ? popular : data.popular,
-      nowPlaying: nowPlaying.length ? nowPlaying : data.nowPlaying,
-      topRated: topRated.length ? topRated : data.topRated,
-      actionMovies: actionMovies.length ? actionMovies : data.actionMovies,
-      comedyMovies: comedyMovies.length ? comedyMovies : data.comedyMovies,
+      popular,
+      nowPlaying,
+      topRated,
+      actionMovies,
+      comedyMovies,
       trendingSeriesTop10,
-      series: series.length ? series : data.series,
+      series,
     };
   }, [
     data.trending,
@@ -184,22 +247,31 @@ export default function HomePage() {
             viewAllLink="/minha-lista?tab=history"
           />
         )}
-        <ContentCarousel
-          title="O cinema do momento"
-          description="Uma seleção dos filmes populares no catálogo"
-          movies={shelves.popular}
-          loading={data.pending.includes('popular')}
-          viewAllLink="/filmes"
-        />
-        <ContentCarousel
-          title="Filmes em alta"
-          description="Os dez destaques da semana"
-          movies={shelves.trendingTop10}
-          ranked
-          loading={data.pending.includes('trending')}
-          viewAllLink="/top10"
-        />
-        <LazyShelf section="series" onVisible={data.loadSection}>
+        <div onFocusCapture={() => activateSections('series')}>
+          <ContentCarousel
+            title="O cinema do momento"
+            description="Uma seleção dos filmes populares no catálogo"
+            movies={shelves.popular}
+            loading={data.pending.includes('popular')}
+            viewAllLink="/filmes"
+          />
+        </div>
+        <div onFocusCapture={() => activateSections('series', 'nowPlaying')}>
+          <ContentCarousel
+            title="Filmes em alta"
+            description="Os dez destaques da semana"
+            movies={shelves.trendingTop10}
+            ranked
+            loading={data.pending.includes('trending')}
+            viewAllLink="/top10"
+          />
+        </div>
+        <LazyShelf
+          section="series"
+          activated={Boolean(activatedSections.series)}
+          onVisible={handleShelfVisible}
+          onFocusCapture={() => activateSections('nowPlaying', 'topRated')}
+        >
           {(activated) => (
             <ContentCarousel
               title="Uma série para começar"
@@ -209,8 +281,15 @@ export default function HomePage() {
             />
           )}
         </LazyShelf>
-        <CatalogCollections />
-        <LazyShelf section="nowPlaying" onVisible={data.loadSection}>
+        <div onFocusCapture={() => activateSections('nowPlaying', 'topRated', 'trendingSeries')}>
+          <CatalogCollections />
+        </div>
+        <LazyShelf
+          section="nowPlaying"
+          activated={Boolean(activatedSections.nowPlaying)}
+          onVisible={handleShelfVisible}
+          onFocusCapture={() => activateSections('topRated', 'trendingSeries')}
+        >
           {(activated) => (
             <ContentCarousel
               title="Na temporada de lançamentos"
@@ -220,7 +299,12 @@ export default function HomePage() {
             />
           )}
         </LazyShelf>
-        <LazyShelf section="topRated" onVisible={data.loadSection}>
+        <LazyShelf
+          section="topRated"
+          activated={Boolean(activatedSections.topRated)}
+          onVisible={handleShelfVisible}
+          onFocusCapture={() => activateSections('trendingSeries', 'actionMovies')}
+        >
           {() => (
             <CatalogSpotlight
               movie={data.topRated.find((item) => item.backdrop_path && item.overview)}
@@ -228,7 +312,12 @@ export default function HomePage() {
             />
           )}
         </LazyShelf>
-        <LazyShelf section="trendingSeries" onVisible={data.loadSection}>
+        <LazyShelf
+          section="trendingSeries"
+          activated={Boolean(activatedSections.trendingSeries)}
+          onVisible={handleShelfVisible}
+          onFocusCapture={() => activateSections('topRated', 'actionMovies')}
+        >
           {(activated) => (
             <ContentCarousel
               title="Séries em alta"
@@ -240,7 +329,12 @@ export default function HomePage() {
             />
           )}
         </LazyShelf>
-        <LazyShelf section="topRated" onVisible={data.loadSection}>
+        <LazyShelf
+          section="topRated"
+          activated={Boolean(activatedSections.topRated)}
+          onVisible={handleShelfVisible}
+          onFocusCapture={() => activateSections('actionMovies', 'comedyMovies')}
+        >
           {(activated) => (
             <ContentCarousel
               title="Bem avaliados pelo público"
@@ -250,7 +344,12 @@ export default function HomePage() {
             />
           )}
         </LazyShelf>
-        <LazyShelf section="actionMovies" onVisible={data.loadSection}>
+        <LazyShelf
+          section="actionMovies"
+          activated={Boolean(activatedSections.actionMovies)}
+          onVisible={handleShelfVisible}
+          onFocusCapture={() => activateSections('comedyMovies')}
+        >
           {(activated) => (
             <ContentCarousel
               title="Uma dose de adrenalina"
@@ -260,7 +359,11 @@ export default function HomePage() {
             />
           )}
         </LazyShelf>
-        <LazyShelf section="comedyMovies" onVisible={data.loadSection}>
+        <LazyShelf
+          section="comedyMovies"
+          activated={Boolean(activatedSections.comedyMovies)}
+          onVisible={handleShelfVisible}
+        >
           {(activated) => (
             <ContentCarousel
               title="Para deixar o dia mais leve"

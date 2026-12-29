@@ -142,22 +142,68 @@ test('live channels and events validate provider origin and normalize payloads',
   }
 });
 
-test('discover sorted by vote_average enforces minimum vote_count.gte', async () => {
+test('discover applies tiered safe vote_count.gte only on vote_average sort and falls back if empty', async () => {
   const original = axios.get;
   process.env.TMDB_API_KEY = 'test-only';
   const captured = [];
   axios.get = async (url, options) => {
     if (url.endsWith('/lista')) throw { isAxiosError: true, response: { status: 503 } };
     captured.push({ url, params: options.params });
-    return { data: { page: 1, total_pages: 1, results: [] } };
+    // Simulate niche query returning empty at floor 20 so retry with 5 is verified
+    if (options.params.with_original_language === 'ja' && options.params['vote_count.gte'] === 20) {
+      return { data: { page: 1, total_pages: 1, results: [] } };
+    }
+    return { data: { page: 1, total_pages: 1, results: [{ id: 101, title: 'Ok' }] } };
   };
   try {
     await catalog.catalogRoute('movie', ['discover'], { sort_by: 'vote_average.desc' });
     await catalog.catalogRoute('tv', ['discover'], { sort_by: 'vote_average.desc' });
-    const movieReq = captured.find((c) => c.url.endsWith('/discover/movie'));
-    const tvReq = captured.find((c) => c.url.endsWith('/discover/tv'));
-    assert.equal(movieReq.params['vote_count.gte'], 300);
-    assert.equal(tvReq.params['vote_count.gte'], 150);
+    await catalog.catalogRoute('movie', ['discover'], { sort_by: 'vote_average.desc', with_genres: '99' });
+    await catalog.catalogRoute('movie', ['discover'], { sort_by: 'vote_average.desc', with_genres: '99', with_original_language: 'ja' });
+    await catalog.catalogRoute('movie', ['discover'], { sort_by: 'popularity.desc', with_genres: '99' });
+
+    assert.equal(captured[0].params['vote_count.gte'], 200);
+    assert.equal(captured[1].params['vote_count.gte'], 100);
+    assert.equal(captured[2].params['vote_count.gte'], 50);
+    assert.equal(captured[3].params['vote_count.gte'], 20);
+    assert.equal(captured[4].params['vote_count.gte'], 5, 'niche empty query should retry with floor 5');
+    assert.equal(captured[5].params['vote_count.gte'], undefined, 'popularity sort must not inject vote_count.gte');
+  } finally {
+    axios.get = original;
+    delete process.env.TMDB_API_KEY;
+  }
+});
+
+test('streaming routes return private, no-store while public TMDB catalog uses shared cache', async () => {
+  const { contentRouter } = require('../dist/routes/catalog.routes');
+  const original = axios.get;
+  process.env.TMDB_API_KEY = 'test-only';
+  axios.get = async (url) => {
+    if (url.endsWith('/lista')) return { data: [{ id: 'c1', name: 'Canal 1', category: 'Geral', url: 'https://warezcdn.sbs/canal/c1' }] };
+    if (url.includes('warezcdn.sbs')) return { status: 403, data: 'blocked' };
+    return { data: { page: 1, total_pages: 1, results: [{ id: 101, title: 'Filme' }] } };
+  };
+  const invoke = (type, path, query = {}) =>
+    new Promise((resolve, reject) => {
+      const router = contentRouter(type);
+      const headers = {};
+      const req = { method: 'GET', path, url: path, query };
+      const res = {
+        statusCode: 200,
+        setHeader(k, v) { headers[k.toLowerCase()] = v; },
+        status(code) { this.statusCode = code; return this; },
+        json(body) { resolve({ statusCode: this.statusCode, headers, body }); },
+        send(body) { resolve({ statusCode: this.statusCode, headers, body }); },
+      };
+      router(req, res, reject);
+    });
+  try {
+    const resolveRes = await invoke('streaming', '/resolve', { type: 'movie', id: '550' });
+    const channelsRes = await invoke('streaming', '/channels');
+    const movieListRes = await invoke('movie', '/popular');
+    assert.equal(resolveRes.headers['cache-control'], 'private, no-store');
+    assert.equal(channelsRes.headers['cache-control'], 'private, no-store');
+    assert.equal(movieListRes.headers['cache-control'], 'public, max-age=600');
   } finally {
     axios.get = original;
     delete process.env.TMDB_API_KEY;

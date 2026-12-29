@@ -286,7 +286,15 @@ export async function discoverMovies(params: {
     normalizedParams.sort_by?.startsWith('vote_average') &&
     normalizedParams['vote_count.gte'] === undefined
   ) {
-    normalizedParams['vote_count.gte'] = normalizedParams.type === 'tv' ? 150 : 300;
+    const narrowingCount = [
+      normalizedParams.with_genres,
+      normalizedParams.primary_release_year,
+      normalizedParams.first_air_date_year,
+      normalizedParams.with_original_language,
+    ].filter((v) => v !== undefined && String(v).trim() !== '').length;
+    const isTv = normalizedParams.type === 'tv';
+    normalizedParams['vote_count.gte'] =
+      narrowingCount >= 2 ? (isTv ? 10 : 20) : narrowingCount === 1 ? (isTv ? 30 : 50) : (isTv ? 100 : 200);
   }
   const key = `discover-${JSON.stringify(normalizedParams)}`;
   return fetchCached(key, async () => {
